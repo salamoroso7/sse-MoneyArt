@@ -105,6 +105,138 @@ Allinea i timestamp del CSV (`Time`) con quelli del JTL (`timeStamp`), perché
 il CSV può includere anche l'avvio di JMeter o il tempo successivo alle ultime
 richieste.
 
+## Metriche EnergiBridge
+
+Le metriche seguenti possono essere calcolate dai dati generati da
+EnergiBridge. Prima di usarle, limita i campioni alla finestra effettiva del
+test, cioè tra il timestamp della prima e quello dell'ultima richiesta riuscita
+nel JTL.
+
+### Energia CPU package
+
+Indica l'energia totale consumata dall'intero package della CPU durante la
+misura. È disponibile nella colonna `PACKAGE_ENERGY (J)`.
+
+Il valore è cumulativo: ogni campione contiene l'energia totale accumulata fino
+a quel momento. Per ottenere l'energia della finestra di test:
+
+```text
+energia package = ultimo PACKAGE_ENERGY (J) - primo PACKAGE_ENERGY (J)
+```
+
+L'unità è il joule (`J`). Per ottenere l'energia per richiesta riuscita, divide
+il risultato per il numero di richieste riuscite nel JTL.
+
+### Potenza CPU package
+
+Indica quanta energia il package CPU usa mediamente in un secondo. Non esiste
+una colonna separata: si ricava dividendo l'energia package per la durata della
+finestra.
+
+```text
+potenza media (W) =
+    energia package (J) / durata della finestra (secondi)
+
+durata della finestra (secondi) =
+    (timestamp finale - timestamp iniziale) / 1000
+```
+
+Il watt (`W`) corrisponde a `joule/secondo`. La derivazione dà una potenza
+media; il CSV non contiene direttamente una potenza istantanea del package.
+
+### Energia PP0
+
+Indica l'energia cumulativa consumata nel dominio PP0, principalmente associato
+alle core della CPU. È disponibile nella colonna `PP0_ENERGY (J)`.
+
+Per ricavare l'energia della finestra:
+
+```text
+energia PP0 = ultimo PP0_ENERGY (J) - primo PP0_ENERGY (J)
+```
+
+Anche in questo caso il valore è in joule. Può essere diviso per il numero di
+richieste riuscite per ottenere l'energia PP0 per richiesta.
+
+### CPU usage media e picco
+
+Il CSV contiene una colonna `CPU_USAGE_N` per ogni core. Nel sistema attuale
+sono presenti otto core, da `CPU_USAGE_0` a `CPU_USAGE_7`.
+
+La CPU usage media di una singola core si calcola facendo la media di tutti i
+campioni della sua colonna:
+
+```text
+media CPU della core N =
+    media di tutti i valori CPU_USAGE_N nella finestra
+```
+
+Per una CPU usage media complessiva, usa tutti i valori delle otto colonne:
+
+```text
+media CPU complessiva =
+    media di tutti i valori CPU_USAGE_0 ... CPU_USAGE_7
+```
+
+Il picco è il valore più alto registrato da una qualsiasi core:
+
+```text
+picco CPU =
+    massimo tra tutti i valori CPU_USAGE_0 ... CPU_USAGE_7
+```
+
+I valori sono percentuali. Nella relazione specifica se si utilizza la media
+di una singola core o la media complessiva delle core.
+
+### Frequenza CPU
+
+La frequenza di ogni core è disponibile nelle colonne da `CPU_FREQUENCY_0`
+a `CPU_FREQUENCY_7`, espresse in MHz.
+
+La frequenza media complessiva si ottiene con:
+
+```text
+frequenza media =
+    media di tutti i valori CPU_FREQUENCY_0 ... CPU_FREQUENCY_7
+```
+
+Si possono inoltre calcolare la frequenza minima e massima registrate tra tutti
+i campioni e tutte le core. In alternativa, è possibile riportare il valore
+medio di ogni singola core.
+
+### Memoria usata media e picco
+
+La memoria usata dall'intero host è disponibile nella colonna `USED_MEMORY`.
+Nel CSV il valore è espresso in byte.
+
+Per convertirlo in gigabyte:
+
+```text
+memoria in GB = USED_MEMORY in byte / 1024 / 1024 / 1024
+```
+
+La memoria usata media della finestra è quindi:
+
+```text
+memoria media (GB) =
+    media di USED_MEMORY in byte nella finestra / 1024 / 1024 / 1024
+```
+
+Il picco è:
+
+```text
+memoria picco (GB) =
+    massimo di USED_MEMORY in byte nella finestra / 1024 / 1024 / 1024
+```
+
+La colonna `TOTAL_MEMORY` indica la memoria totale disponibile e può essere
+usata per calcolare anche la percentuale di memoria utilizzata:
+
+```text
+memoria usata (%) =
+    USED_MEMORY / TOTAL_MEMORY * 100
+```
+
 Per ciascuna ripetizione calcola:
 
 ```text
