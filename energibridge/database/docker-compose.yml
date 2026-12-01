@@ -19,7 +19,7 @@ services:
         read_only: true
       - type: bind
         source: seed.sql
-        target: /docker-entrypoint-initdb.d/03_seed.sql
+        target: /benchmark/seed.sql
         read_only: true
       - type: bind
         source: ..\..\src\main\webapp\static\demo
