@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+  <graph edgedefault="undirected">
+    <node id="55916871+luigi-bozzoli@users.noreply.github.com" />
+    <node id="michaeldesantis1998@gmail.com" />
+    <node id="mariopeluso00@gmail.com" />
+    <node id="64324979+alfcan@users.noreply.github.com" />
+    <node id="mr.dario.mazza@gmail.com" />
+    <node id="michaeldesantis98@gmail.com" />
+    <node id="daniele.galloppo@protonmail.com" />
+    <node id="stefanozarro@gmail.com" />
+    <node id="aureliosepe01@gmail.com" />
+    <node id="63303412+xdaryamo@users.noreply.github.com" />
+    <node id="xzenitz@gmail.com" />
+    <node id="alfycan@gmail.com" />
+    <edge source="55916871+luigi-bozzoli@users.noreply.github.com" target="michaeldesantis1998@gmail.com" />
+    <edge source="55916871+luigi-bozzoli@users.noreply.github.com" target="mariopeluso00@gmail.com" />
+    <edge source="55916871+luigi-bozzoli@users.noreply.github.com" target="64324979+alfcan@users.noreply.github.com" />
+    <edge source="55916871+luigi-bozzoli@users.noreply.github.com" target="mr.dario.mazza@gmail.com" />
+    <edge source="55916871+luigi-bozzoli@users.noreply.github.com" target="michaeldesantis98@gmail.com" />
+    <edge source="55916871+luigi-bozzoli@users.noreply.github.com" target="daniele.galloppo@protonmail.com" />
+    <edge source="55916871+luigi-bozzoli@users.noreply.github.com" target="stefanozarro@gmail.com" />
+    <edge source="55916871+luigi-bozzoli@users.noreply.github.com" target="aureliosepe01@gmail.com" />
+    <edge source="55916871+luigi-bozzoli@users.noreply.github.com" target="63303412+xdaryamo@users.noreply.github.com" />
+    <edge source="55916871+luigi-bozzoli@users.noreply.github.com" target="xzenitz@gmail.com" />
+    <edge source="55916871+luigi-bozzoli@users.noreply.github.com" target="alfycan@gmail.com" />
+    <edge source="michaeldesantis1998@gmail.com" target="64324979+alfcan@users.noreply.github.com" />
+    <edge source="michaeldesantis1998@gmail.com" target="daniele.galloppo@protonmail.com" />
+    <edge source="michaeldesantis1998@gmail.com" target="63303412+xdaryamo@users.noreply.github.com" />
+    <edge source="michaeldesantis1998@gmail.com" target="alfycan@gmail.com" />
+    <edge source="michaeldesantis1998@gmail.com" target="mr.dario.mazza@gmail.com" />
+    <edge source="michaeldesantis1998@gmail.com" target="aureliosepe01@gmail.com" />
+    <edge source="michaeldesantis1998@gmail.com" target="stefanozarro@gmail.com" />
+    <edge source="michaeldesantis1998@gmail.com" target="mariopeluso00@gmail.com" />
+    <edge source="michaeldesantis1998@gmail.com" target="michaeldesantis98@gmail.com" />
+    <edge source="michaeldesantis1998@gmail.com" target="xzenitz@gmail.com" />
+    <edge source="mariopeluso00@gmail.com" target="64324979+alfcan@users.noreply.github.com" />
+    <edge source="mariopeluso00@gmail.com" target="daniele.galloppo@protonmail.com" />
+    <edge source="mariopeluso00@gmail.com" target="63303412+xdaryamo@users.noreply.github.com" />
+    <edge source="mariopeluso00@gmail.com" target="alfycan@gmail.com" />
+    <edge source="mariopeluso00@gmail.com" target="mr.dario.mazza@gmail.com" />
+    <edge source="mariopeluso00@gmail.com" target="aureliosepe01@gmail.com" />
+    <edge source="mariopeluso00@gmail.com" target="stefanozarro@gmail.com" />
+    <edge source="mariopeluso00@gmail.com" target="michaeldesantis98@gmail.com" />
+    <edge source="mariopeluso00@gmail.com" target="xzenitz@gmail.com" />
+    <edge source="64324979+alfcan@users.noreply.github.com" target="daniele.galloppo@protonmail.com" />
+    <edge source="64324979+alfcan@users.noreply.github.com" target="stefanozarro@gmail.com" />
+    <edge source="64324979+alfcan@users.noreply.github.com" target="aureliosepe01@gmail.com" />
+    <edge source="64324979+alfcan@users.noreply.github.com" target="63303412+xdaryamo@users.noreply.github.com" />
+    <edge source="64324979+alfcan@users.noreply.github.com" target="xzenitz@gmail.com" />
+    <edge source="64324979+alfcan@users.noreply.github.com" target="mr.dario.mazza@gmail.com" />
+    <edge source="64324979+alfcan@users.noreply.github.com" target="alfycan@gmail.com" />
+    <edge source="64324979+alfcan@users.noreply.github.com" target="michaeldesantis98@gmail.com" />
+    <edge source="mr.dario.mazza@gmail.com" target="daniele.galloppo@protonmail.com" />
+    <edge source="mr.dario.mazza@gmail.com" target="63303412+xdaryamo@users.noreply.github.com" />
+    <edge source="mr.dario.mazza@gmail.com" target="alfycan@gmail.com" />
+    <edge source="mr.dario.mazza@gmail.com" target="michaeldesantis98@gmail.com" />
+    <edge source="mr.dario.mazza@gmail.com" target="stefanozarro@gmail.com" />
+    <edge source="mr.dario.mazza@gmail.com" target="aureliosepe01@gmail.com" />
+    <edge source="mr.dario.mazza@gmail.com" target="xzenitz@gmail.com" />
+    <edge source="michaeldesantis98@gmail.com" target="daniele.galloppo@protonmail.com" />
+    <edge source="michaeldesantis98@gmail.com" target="63303412+xdaryamo@users.noreply.github.com" />
+    <edge source="michaeldesantis98@gmail.com" target="alfycan@gmail.com" />
+    <edge source="michaeldesantis98@gmail.com" target="aureliosepe01@gmail.com" />
+    <edge source="michaeldesantis98@gmail.com" target="stefanozarro@gmail.com" />
+    <edge source="michaeldesantis98@gmail.com" target="xzenitz@gmail.com" />
+    <edge source="daniele.galloppo@protonmail.com" target="stefanozarro@gmail.com" />
+    <edge source="daniele.galloppo@protonmail.com" target="aureliosepe01@gmail.com" />
+    <edge source="daniele.galloppo@protonmail.com" target="63303412+xdaryamo@users.noreply.github.com" />
+    <edge source="daniele.galloppo@protonmail.com" target="xzenitz@gmail.com" />
+    <edge source="daniele.galloppo@protonmail.com" target="alfycan@gmail.com" />
+    <edge source="stefanozarro@gmail.com" target="63303412+xdaryamo@users.noreply.github.com" />
+    <edge source="stefanozarro@gmail.com" target="alfycan@gmail.com" />
+    <edge source="stefanozarro@gmail.com" target="aureliosepe01@gmail.com" />
+    <edge source="stefanozarro@gmail.com" target="xzenitz@gmail.com" />
+    <edge source="aureliosepe01@gmail.com" target="63303412+xdaryamo@users.noreply.github.com" />
+    <edge source="aureliosepe01@gmail.com" target="alfycan@gmail.com" />
+    <edge source="aureliosepe01@gmail.com" target="xzenitz@gmail.com" />
+    <edge source="63303412+xdaryamo@users.noreply.github.com" target="xzenitz@gmail.com" />
+    <edge source="63303412+xdaryamo@users.noreply.github.com" target="alfycan@gmail.com" />
+    <edge source="xzenitz@gmail.com" target="alfycan@gmail.com" />
+  </graph>
+</graphml>

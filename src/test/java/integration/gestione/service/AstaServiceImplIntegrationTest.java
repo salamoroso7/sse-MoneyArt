@@ -95,14 +95,14 @@ class AstaServiceImplIntegrationTest {
   @BeforeEach
   public void setUp()
       throws SQLException, FileNotFoundException, InvocationTargetException, InstantiationException,
-      IllegalAccessException {
+      IllegalAccessException, NoSuchMethodException {
     notificaDao = new NotificaDaoImpl(dataSource);
     operaDao = new OperaDaoImpl(dataSource);
     utenteDao = new UtenteDaoImpl(dataSource);
     partecipazioneDao = new PartecipazioneDaoImpl(dataSource);
     astaDao = new AstaDaoImpl(dataSource);
 
-    Constructor constructor = TimerScheduler.class.getDeclaredConstructors()[1];
+    Constructor<?> constructor = TimerScheduler.class.getDeclaredConstructor();
 
     constructor.setAccessible(true);
 

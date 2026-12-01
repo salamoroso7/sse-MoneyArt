@@ -16,10 +16,11 @@ class AstaLockingSingletonUnitTest {
 
 
   @BeforeEach
-  void setUp() throws IllegalAccessException, InvocationTargetException, InstantiationException {
+  void setUp() throws IllegalAccessException, InvocationTargetException, InstantiationException,
+      NoSuchMethodException {
     //reinizializza il singleton
 
-    Constructor<?> constructor = AstaLockingSingleton.class.getDeclaredConstructors()[1];
+    Constructor<?> constructor = AstaLockingSingleton.class.getDeclaredConstructor();
 
     constructor.setAccessible(true);
 

@@ -8,7 +8,6 @@ import it.unisa.c02.moneyart.model.beans.Utente;
 import it.unisa.c02.moneyart.model.blockchain.MoneyArtNft;
 import it.unisa.c02.moneyart.model.dao.OperaDaoImpl;
 import it.unisa.c02.moneyart.model.dao.interfaces.OperaDao;
-import it.unisa.c02.moneyart.utils.production.ContractProducer;
 import org.apache.ibatis.jdbc.ScriptRunner;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -16,6 +15,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.ArgumentsProvider;
 import org.junit.jupiter.params.provider.ArgumentsSource;
+import org.mockito.Mockito;
+import org.web3j.protocol.core.RemoteFunctionCall;
+import org.web3j.protocol.core.methods.response.TransactionReceipt;
 
 import javax.naming.Context;
 import javax.naming.InitialContext;
@@ -29,6 +31,9 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.stream.Stream;
+
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
 
 
 class OperaServiceImplIntegrationTest {
@@ -71,7 +76,7 @@ class OperaServiceImplIntegrationTest {
   }
 
   @BeforeEach
-  public void setUp() throws SQLException, FileNotFoundException {
+  public void setUp() throws Exception {
     Connection connection = dataSource.getConnection();
     ScriptRunner runner = new ScriptRunner(connection);
     runner.setLogWriter(null);
@@ -80,9 +85,11 @@ class OperaServiceImplIntegrationTest {
     runner.runScript(reader);
     connection.close();
 
-    ContractProducer cp = new ContractProducer();
     operaDao = new OperaDaoImpl(dataSource);
-    MoneyArtNft moneyArtNft = cp.contractInizializer();
+    MoneyArtNft moneyArtNft = Mockito.mock(MoneyArtNft.class);
+    RemoteFunctionCall<TransactionReceipt> transaction = Mockito.mock(RemoteFunctionCall.class);
+    when(moneyArtNft.create(anyString())).thenReturn(transaction);
+    when(transaction.send()).thenReturn(null);
 
     operaService = new OperaServiceImpl(operaDao, moneyArtNft);
   }

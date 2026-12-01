@@ -71,10 +71,10 @@ class TimerSchedulerIntegrationTest {
   @BeforeEach
   void setUp()
       throws IllegalAccessException, InvocationTargetException, InstantiationException,
-      SQLException, FileNotFoundException {
+      NoSuchMethodException, SQLException, FileNotFoundException {
     //reinizializza il singleton
 
-    Constructor constructor = TimerScheduler.class.getDeclaredConstructors()[1];
+    Constructor<?> constructor = TimerScheduler.class.getDeclaredConstructor();
 
     constructor.setAccessible(true);
 
