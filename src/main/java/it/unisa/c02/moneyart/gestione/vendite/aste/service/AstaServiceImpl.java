@@ -26,7 +26,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.inject.Inject;
-import javax.servlet.http.Part;
 
 /**
  * Classe che implementa i metodi dell'interfaccia AstaService.
