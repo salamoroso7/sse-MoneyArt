@@ -59,6 +59,18 @@ public class AstaServiceImplUnitTest {
 		astaService = new AstaServiceImpl(astaDao, operaDao, utenteDao, partecipazioneDao, timerScheduler, astaLockingSingleton, notificaDao);
 	}
 
+	private static void assertDatesPreservedForSameAuctions(List<Asta> originalAuctions,
+			List<Asta> sortedAuctions) {
+		for (Asta sortedAuction : sortedAuctions) {
+			Asta originalAuction = originalAuctions.stream()
+					.filter(auction -> auction.getId() == sortedAuction.getId())
+					.findFirst()
+					.orElseThrow();
+			Assertions.assertEquals(originalAuction.getDataInizio(), sortedAuction.getDataInizio());
+			Assertions.assertEquals(originalAuction.getDataFine(), sortedAuction.getDataFine());
+		}
+	}
+
 	static class AstaProvider implements ArgumentsProvider {
 
 		@Override
@@ -216,11 +228,7 @@ public class AstaServiceImplUnitTest {
 			Assertions.assertEquals(oracle.get(0).getId(), requested.get(0).getId());
 			Assertions.assertEquals(oracle.get(1).getId(), requested.get(1).getId());
 
-			Assertions.assertEquals(oracle.get(0).getDataInizio(), requested.get(0).getDataInizio());
-			Assertions.assertEquals(oracle.get(1).getDataInizio(), requested.get(1).getDataInizio());
-
-			Assertions.assertEquals(oracle.get(0).getDataFine(), requested.get(0).getDataFine());
-			Assertions.assertEquals(oracle.get(1).getDataFine(), requested.get(1).getDataFine());
+			assertDatesPreservedForSameAuctions(ongoingAuctions, requested);
 
 			Assertions.assertEquals(oracle.get(0).getStato(), requested.get(0).getStato());
 			Assertions.assertEquals(oracle.get(1).getStato(), requested.get(1).getStato());
@@ -288,11 +296,7 @@ public class AstaServiceImplUnitTest {
 			Assertions.assertEquals(oracle.get(0).getId(), requested.get(0).getId());
 			Assertions.assertEquals(oracle.get(1).getId(), requested.get(1).getId());
 
-			Assertions.assertEquals(oracle.get(0).getDataInizio(), requested.get(0).getDataInizio());
-			Assertions.assertEquals(oracle.get(1).getDataInizio(), requested.get(1).getDataInizio());
-
-			Assertions.assertEquals(oracle.get(0).getDataFine(), requested.get(0).getDataFine());
-			Assertions.assertEquals(oracle.get(1).getDataFine(), requested.get(1).getDataFine());
+			assertDatesPreservedForSameAuctions(ongoingAuctions, requested);
 
 			Assertions.assertEquals(oracle.get(0).getStato(), requested.get(0).getStato());
 			Assertions.assertEquals(oracle.get(1).getStato(), requested.get(1).getStato());
@@ -360,11 +364,7 @@ public class AstaServiceImplUnitTest {
 			Assertions.assertEquals(oracle.get(0).getId(), requested.get(0).getId());
 			Assertions.assertEquals(oracle.get(1).getId(), requested.get(1).getId());
 
-			Assertions.assertEquals(oracle.get(0).getDataInizio(), requested.get(0).getDataInizio());
-			Assertions.assertEquals(oracle.get(1).getDataInizio(), requested.get(1).getDataInizio());
-
-			Assertions.assertEquals(oracle.get(0).getDataFine(), requested.get(0).getDataFine());
-			Assertions.assertEquals(oracle.get(1).getDataFine(), requested.get(1).getDataFine());
+			assertDatesPreservedForSameAuctions(endedAuctions, requested);
 
 			Assertions.assertEquals(oracle.get(0).getStato(), requested.get(0).getStato());
 			Assertions.assertEquals(oracle.get(1).getStato(), requested.get(1).getStato());

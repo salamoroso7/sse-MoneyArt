@@ -40,10 +40,11 @@ class TimerSchedulerUnitTest {
 
 
   @BeforeEach
-  void setUp() throws IllegalAccessException, InvocationTargetException, InstantiationException {
+  void setUp() throws IllegalAccessException, InvocationTargetException, InstantiationException,
+      NoSuchMethodException {
     //reinizializza il singleton
 
-    Constructor constructor = TimerScheduler.class.getDeclaredConstructors()[1];
+    Constructor<?> constructor = TimerScheduler.class.getDeclaredConstructor();
 
     constructor.setAccessible(true);
 
