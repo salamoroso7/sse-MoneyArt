@@ -54,7 +54,7 @@
                     <!-- Grid column -->
 
                     <!-- Grid column -->
-                    <div class="col-md-4 mb-md-0" style="text-align: center;">
+                    <div class="col-md-4 mb-md-0">
 
                         <!-- Links -->
                         <div class="container mb-3">
@@ -87,7 +87,7 @@
             <!-- Footer Links -->
             <div class="container contatti mt-3 pt-3">
                 <h6 class="d-inline-block">Contatti - </h6>
-                <a href="mailto:info@moneyart.com" style="font-size: 15px;">info@moneyart.com</a>
+                <a class="contact-email" href="mailto:info@moneyart.com">info@moneyart.com</a>
             </div>
             <div class="container">
                 <div class="row">

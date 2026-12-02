@@ -1,0 +1,37 @@
+package it.unisa.c02.moneyart.gestione.opere.control;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import javax.imageio.ImageIO;
+import org.junit.jupiter.api.Test;
+
+class ServletFotoOperaTest {
+
+  @Test
+  void resizePngReducesImageWhilePreservingAspectRatio() throws IOException {
+    BufferedImage image = new BufferedImage(800, 400, BufferedImage.TYPE_INT_ARGB);
+    ByteArrayOutputStream original = new ByteArrayOutputStream();
+    ImageIO.write(image, "png", original);
+
+    byte[] resizedBytes = ServletFotoOpera.resizePng(original.toByteArray());
+    BufferedImage resized = ImageIO.read(new ByteArrayInputStream(resizedBytes));
+
+    assertEquals(396, resized.getWidth());
+    assertEquals(198, resized.getHeight());
+  }
+
+  @Test
+  void resizePngDoesNotUpscaleSmallImages() throws IOException {
+    BufferedImage image = new BufferedImage(200, 100, BufferedImage.TYPE_INT_ARGB);
+    ByteArrayOutputStream original = new ByteArrayOutputStream();
+    ImageIO.write(image, "png", original);
+    byte[] originalBytes = original.toByteArray();
+
+    assertArrayEquals(originalBytes, ServletFotoOpera.resizePng(originalBytes));
+  }
+}

@@ -294,6 +294,10 @@ input:checked + .slider:before {
     color: #BB371A;
 }
 
+.page-footer a.contact-email {
+    font-size: 15px;
+}
+
 .social-buttons {
     text-align: center;
     display: flex;
