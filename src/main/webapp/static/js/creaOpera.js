@@ -97,6 +97,8 @@ function checkExtension(foto){
 }
 
 $(document).ready(function() {
+    $(".overlay").on("click", picClick);
+
 
     if ($(window).width() < 769) {
         $uploadCrop = $('#upload-input').croppie({

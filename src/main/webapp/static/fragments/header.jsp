@@ -179,11 +179,12 @@
                 <div class="content-wrapper">
                     <nav class="navbar navbar-expand-custom navbar-light bg-light sticky-top auction-navigation">
                         <a class="navbar-brand" href="${pageContext.servletContext.contextPath}/pages/home.jsp">
-                            <img src="${pageContext.servletContext.contextPath}/static/image/logo-moneyart-170.png"
-                                 srcset="${pageContext.servletContext.contextPath}/static/image/logo-moneyart-170.png 170w,
+                            <img src="${pageContext.servletContext.contextPath}/static/image/logo-moneyart-150.png"
+                                 srcset="${pageContext.servletContext.contextPath}/static/image/logo-moneyart-150.png 150w,
+                                         ${pageContext.servletContext.contextPath}/static/image/logo-moneyart-170.png 170w,
                                          ${pageContext.servletContext.contextPath}/static/image/logo-moneyart-240.png 240w,
                                          ${pageContext.servletContext.contextPath}/static/image/logo-moneyart-340.png 340w"
-                                 sizes="150px" width="170" height="55" decoding="async" alt="MoneyArt">
+                                 sizes="150px" width="150" height="49" decoding="async" alt="MoneyArt">
                         </a>
                         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>

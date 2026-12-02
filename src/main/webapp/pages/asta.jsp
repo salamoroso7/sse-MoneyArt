@@ -18,7 +18,8 @@
     <div class="container-fluid asta-container d-flex flex-wrap mb-3" data-auction-id="<c:out value="${asta.id}"/>">
         <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
             <div class="img-wrapper d-flex justify-content-center">
-                <img src="${pageContext.servletContext.contextPath}/artworkPicture?id=${asta.opera.id}" class="img-responsive">
+                <img src="${pageContext.servletContext.contextPath}/artworkPicture?id=${asta.opera.id}&amp;width=396"
+                     class="img-responsive" width="396" height="396" decoding="async" alt="Immagine dell'opera">
             </div>
         </div>
         <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
@@ -30,10 +31,10 @@
                     </div>
                     <div class="buttons d-flex">
                         <div id="share" class="mr-3 text-center">
-                            <a href="javascript:void(0)">
+                            <button type="button" class="share-action">
                                 <i class="fas fa-share-alt"></i>
                                 <p>Condividi</p>
-                            </a>
+                            </button>
                         </div>
                         <div id="report" class="ml-3 text-center">
                             <a class="report-link" data-toggle="modal" data-target="#segnalazioneModal">

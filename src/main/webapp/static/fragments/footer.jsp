@@ -19,6 +19,7 @@
                         <img class="footer-logo" src="<%=request.getContextPath()%>/static/image/logo-moneyart-170.png"
                              srcset="<%=request.getContextPath()%>/static/image/logo-moneyart-170.png 170w,
                                      <%=request.getContextPath()%>/static/image/logo-moneyart-240.png 240w,
+                                     <%=request.getContextPath()%>/static/image/logo-moneyart-260.png 260w,
                                      <%=request.getContextPath()%>/static/image/logo-moneyart-340.png 340w"
                              sizes="(min-width: 768px) 20vw, 60vw"
                              width="170" height="55" loading="lazy" decoding="async" alt="MoneyArt">

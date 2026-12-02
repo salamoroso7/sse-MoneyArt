@@ -1,5 +1,35 @@
-$(document).ready(function() {
+function loadSlideImages(slide) {
+    $(slide).find("img[data-src]").each(function () {
+        const image = $(this);
+        image.attr("src", image.attr("data-src")).removeAttr("data-src");
+    });
+}
 
+function activateVisibleCarousel() {
+    const carousels = $(".auction-carousel .carousel");
+    const visibleCarousel = $(".auction-carousel:visible .carousel");
+
+    carousels.not(visibleCarousel).carousel("pause");
+    visibleCarousel.each(function () {
+        const carousel = $(this);
+        loadSlideImages(carousel.find(".carousel-item.active"));
+        carousel.carousel("cycle");
+    });
+}
+
+$(document).ready(function() {
+    const carousels = $(".auction-carousel .carousel");
+    carousels.carousel({ interval: 7000, ride: false });
+    carousels.on("slide.bs.carousel", function (event) {
+        loadSlideImages(event.relatedTarget);
+    });
+    activateVisibleCarousel();
+
+    let resizeTimer;
+    $(window).on("resize", function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(activateVisibleCarousel, 150);
+    });
 
     $(".timer").each(function () {
 

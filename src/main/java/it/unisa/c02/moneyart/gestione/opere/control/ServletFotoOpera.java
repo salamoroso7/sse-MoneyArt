@@ -25,6 +25,7 @@ import javax.servlet.http.HttpServletResponse;
 @WebServlet(name = "ServletFotoOpera", value = "/artworkPicture")
 public class ServletFotoOpera extends HttpServlet {
   private static final int EXPLORE_IMAGE_WIDTH = 396;
+  private static final int EXPLORE_CARD_IMAGE_WIDTH = 360;
   private static final int CARD_IMAGE_WIDTH = 320;
   private static final int CACHE_SECONDS = 604800;
 
@@ -60,7 +61,9 @@ public class ServletFotoOpera extends HttpServlet {
         response.sendError(HttpServletResponse.SC_BAD_REQUEST, "larghezza immagine non valida");
         return;
       }
-      if (requestedWidth != EXPLORE_IMAGE_WIDTH && requestedWidth != CARD_IMAGE_WIDTH) {
+      if (requestedWidth != EXPLORE_IMAGE_WIDTH
+          && requestedWidth != EXPLORE_CARD_IMAGE_WIDTH
+          && requestedWidth != CARD_IMAGE_WIDTH) {
         response.sendError(HttpServletResponse.SC_BAD_REQUEST, "larghezza immagine non valida");
         return;
       }

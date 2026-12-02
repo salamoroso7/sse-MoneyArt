@@ -47,4 +47,17 @@ class ServletFotoOperaTest {
     assertEquals(320, resized.getWidth());
     assertEquals(160, resized.getHeight());
   }
+
+  @Test
+  void resizePngSupportsExploreCardWidth() throws IOException {
+    BufferedImage image = new BufferedImage(640, 320, BufferedImage.TYPE_INT_ARGB);
+    ByteArrayOutputStream original = new ByteArrayOutputStream();
+    ImageIO.write(image, "png", original);
+
+    BufferedImage resized = ImageIO.read(new ByteArrayInputStream(
+        ServletFotoOpera.resizePng(original.toByteArray(), 360)));
+
+    assertEquals(360, resized.getWidth());
+    assertEquals(180, resized.getHeight());
+  }
 }

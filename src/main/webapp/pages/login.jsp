@@ -21,8 +21,9 @@
         <img class="signup-logo" src="<c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-170.png"
              srcset="<c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-170.png 170w,
                      <c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-240.png 240w,
+                     <c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-260.png 260w,
                      <c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-340.png 340w"
-             sizes="(min-width: 1200px) 270px, (min-width: 768px) 173px, 150px"
+             sizes="(min-width: 1201px) 22.5vw, (min-width: 334px) 45vw, 150px"
              width="170" height="55" decoding="async" alt="Logo MoneyArt">
         <form class="signup" method="post" name="login" action="<c:out value="${pageContext.servletContext.contextPath}"/>/login">
             <div class="signup-input">

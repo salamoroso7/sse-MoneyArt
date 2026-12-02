@@ -53,7 +53,7 @@ $(document).ready(function() {
                 $('#report i').attr("class", "fas fa-check");
                 $('#report p').html('Segnalato!');
             } else {
-                $('.message').html(`<p class="mt-3" style="color: #BB371A !important;">Problema con la segnalazione</p>`);
+                $('.message').html('<p class="mt-3 auction-error">Problema con la segnalazione</p>');
             }
         });
     });
@@ -166,13 +166,13 @@ $(document).ready(function() {
 
             $.post(ctx+'/newOffer', $.param(params), function(response) {
                 if(response) {
-                    $('.message').html(`<p class="mt-3" style="color: #05cf48 !important;">Offerta registrata correttamente!</p>`);
+                    $('.message').html('<p class="mt-3 auction-message">Offerta registrata correttamente!</p>');
                     let prezzo = Number(params.offerta).toFixed(2);
                     prezzo = prezzo.toString().replace('.', ',');
                     prezzo = '€ '.concat(prezzo);
                     $('.best-offer-wrapper h5').html(prezzo);
                 } else {
-                    $('.message').html(`<p class="mt-3" style="color: #BB371A !important;">Problema con la registrazione dell'offerta</p>`);
+                    $('.message').html('<p class="mt-3 auction-error">Problema con la registrazione dell\'offerta</p>');
                 }
             });
 

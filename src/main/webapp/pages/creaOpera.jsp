@@ -31,8 +31,9 @@
 
             </div>
             <div class="pic d-flex justify-content-center mt-3 ml-auto mr-auto">
-                <img src="${pageContext.servletContext.contextPath}/static/image/noimage.jpg" alt="Foto Opera">
-                <div class="overlay" onclick="picClick()">
+                <img src="${pageContext.servletContext.contextPath}/static/image/noimage.jpg"
+                     width="448" height="448" alt="Foto Opera">
+                <div class="overlay">
                     <div class="text"><i class="fas fa-pen"></i></div>
                 </div>
             </div>

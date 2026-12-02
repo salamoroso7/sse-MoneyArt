@@ -93,8 +93,9 @@
                     <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3">
                         <div class="thumb-wrapper">
                             <div class="img-box">
-                                <img src="${pageContext.servletContext.contextPath}/artworkPicture?id=${asta.opera.id}&amp;width=396"
-                                     class="img-responsive" loading="lazy" decoding="async" alt="Immagine dell'opera">
+                                <img src="${pageContext.servletContext.contextPath}/artworkPicture?id=${asta.opera.id}&amp;width=360"
+                                     class="img-responsive" loading="lazy" decoding="async" width="360" height="360"
+                                     alt="Immagine dell'opera">
                             </div>
                             <div class="thumb-content">
                                 <h4><c:out value="${asta.opera.nome}"/></h4>
