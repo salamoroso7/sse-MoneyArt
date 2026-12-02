@@ -3,6 +3,9 @@ package it.unisa.c02.moneyart.model.dao;
 import it.unisa.c02.moneyart.model.beans.Asta;
 import it.unisa.c02.moneyart.model.beans.Opera;
 import it.unisa.c02.moneyart.model.dao.interfaces.AstaDao;
+import it.unisa.c02.moneyart.model.dto.ArtistSummaryDto;
+import it.unisa.c02.moneyart.model.dto.ArtworkSummaryDto;
+import it.unisa.c02.moneyart.model.dto.AuctionListItemDto;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -234,6 +237,69 @@ public class AstaDaoImpl implements AstaDao {
     }
 
     return aste;
+  }
+
+  @Override
+  public List<AuctionListItemDto> doRetrieveListByState(Asta.Stato s) {
+    return doRetrieveList(" WHERE a.stato = ? ", s);
+  }
+
+  @Override
+  public List<AuctionListItemDto> doRetrieveListAll() {
+    return doRetrieveList("", null);
+  }
+
+  private List<AuctionListItemDto> doRetrieveList(String whereClause, Asta.Stato state) {
+    String sql = "SELECT a.id AS asta_id, a.data_fine, a.stato AS asta_stato, "
+        + "o.id AS opera_id, o.nome AS opera_nome, "
+        + "artista.id AS artista_id, artista.username AS artista_username, "
+        + "COALESCE(follower_count.numero, 0) AS numero_followers, "
+        + "best_offer.prezzo_corrente "
+        + "FROM asta a "
+        + "JOIN opera o ON o.id = a.id_opera "
+        + "JOIN utente artista ON artista.id = o.id_artista "
+        + "LEFT JOIN (SELECT id_seguito, COUNT(*) AS numero "
+        + "FROM utente WHERE id_seguito IS NOT NULL GROUP BY id_seguito) follower_count "
+        + "ON follower_count.id_seguito = artista.id "
+        + "LEFT JOIN (SELECT id_asta, MAX(offerta) AS prezzo_corrente "
+        + "FROM partecipazione GROUP BY id_asta) best_offer "
+        + "ON best_offer.id_asta = a.id "
+        + whereClause
+        + " ORDER BY a.id";
+
+    List<AuctionListItemDto> auctionItems = new ArrayList<>();
+    try (Connection connection = ds.getConnection();
+         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+      if (state != null) {
+        preparedStatement.setString(1, state.name());
+      }
+
+      try (ResultSet rs = preparedStatement.executeQuery()) {
+        while (rs.next()) {
+          ArtistSummaryDto artist = new ArtistSummaryDto(
+              rs.getObject("artista_id", Integer.class),
+              rs.getObject("artista_username", String.class),
+              rs.getInt("numero_followers")
+          );
+          ArtworkSummaryDto artwork = new ArtworkSummaryDto(
+              rs.getObject("opera_id", Integer.class),
+              rs.getObject("opera_nome", String.class),
+              artist
+          );
+          auctionItems.add(new AuctionListItemDto(
+              rs.getObject("asta_id", Integer.class),
+              rs.getObject("data_fine", Date.class),
+              Asta.Stato.valueOf(rs.getObject("asta_stato", String.class).toUpperCase()),
+              artwork,
+              rs.getObject("prezzo_corrente", Double.class)
+          ));
+        }
+      }
+    } catch (SQLException e) {
+      throw new IllegalStateException("Unable to retrieve auction list", e);
+    }
+
+    return auctionItems;
   }
 
   /**

@@ -3,6 +3,9 @@ package it.unisa.c02.moneyart.model.dao;
 import it.unisa.c02.moneyart.model.beans.Opera;
 import it.unisa.c02.moneyart.model.beans.Rivendita;
 import it.unisa.c02.moneyart.model.dao.interfaces.RivenditaDao;
+import it.unisa.c02.moneyart.model.dto.ArtistSummaryDto;
+import it.unisa.c02.moneyart.model.dto.ArtworkSummaryDto;
+import it.unisa.c02.moneyart.model.dto.ResaleListItemDto;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -202,6 +205,65 @@ public class RivenditaDaoImpl implements RivenditaDao {
     }
 
     return  rivendite;
+  }
+
+  @Override
+  public List<ResaleListItemDto> doRetrieveListByState(Rivendita.Stato s) {
+    return doRetrieveList(" WHERE r.stato = ? ", s);
+  }
+
+  @Override
+  public List<ResaleListItemDto> doRetrieveListAll() {
+    return doRetrieveList("", null);
+  }
+
+  private List<ResaleListItemDto> doRetrieveList(String whereClause, Rivendita.Stato state) {
+    String sql = "SELECT r.id AS rivendita_id, r.prezzo AS prezzo, "
+        + "r.stato AS rivendita_stato, o.id AS opera_id, o.nome AS opera_nome, "
+        + "artista.id AS artista_id, artista.username AS artista_username, "
+        + "COALESCE(follower_count.numero, 0) AS numero_followers "
+        + "FROM rivendita r "
+        + "JOIN opera o ON o.id = r.id_opera "
+        + "JOIN utente artista ON artista.id = o.id_artista "
+        + "LEFT JOIN (SELECT id_seguito, COUNT(*) AS numero "
+        + "FROM utente WHERE id_seguito IS NOT NULL GROUP BY id_seguito) follower_count "
+        + "ON follower_count.id_seguito = artista.id "
+        + whereClause
+        + " ORDER BY r.id";
+
+    List<ResaleListItemDto> resaleItems = new ArrayList<>();
+    try (Connection connection = ds.getConnection();
+         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+      if (state != null) {
+        preparedStatement.setString(1, state.name());
+      }
+
+      try (ResultSet rs = preparedStatement.executeQuery()) {
+        while (rs.next()) {
+          ArtistSummaryDto artist = new ArtistSummaryDto(
+              rs.getObject("artista_id", Integer.class),
+              rs.getObject("artista_username", String.class),
+              rs.getInt("numero_followers")
+          );
+          ArtworkSummaryDto artwork = new ArtworkSummaryDto(
+              rs.getObject("opera_id", Integer.class),
+              rs.getObject("opera_nome", String.class),
+              artist
+          );
+          resaleItems.add(new ResaleListItemDto(
+              rs.getObject("rivendita_id", Integer.class),
+              Rivendita.Stato.valueOf(
+                  rs.getObject("rivendita_stato", String.class).toUpperCase()),
+              artwork,
+              rs.getDouble("prezzo")
+          ));
+        }
+      }
+    } catch (SQLException e) {
+      throw new IllegalStateException("Unable to retrieve resale list", e);
+    }
+
+    return resaleItems;
   }
 
   /**

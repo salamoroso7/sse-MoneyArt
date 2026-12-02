@@ -79,10 +79,10 @@ $(document).ready(function (){
             $('#container-aste').html('');
             $.each(response, function (index, asta) {
                 let prezzo;
-                if(asta.partecipazioni.length == 0) {
+                if(asta.prezzoCorrente == null) {
                     prezzo = 'Nessuna offerta';
                 } else {
-                    prezzo = asta.partecipazioni[(asta.partecipazioni.length - 1)].offerta.toFixed(2);
+                    prezzo = asta.prezzoCorrente.toFixed(2);
                     prezzo = prezzo.toString().replace('.', ',');
                     prezzo = '€ '.concat(prezzo);
                 }
@@ -125,10 +125,10 @@ $(document).ready(function (){
             $('#container-aste').html('');
             $.each(response, function (index, asta) {
                 let prezzo
-                if(asta.partecipazioni.length == 0) {
+                if(asta.prezzoCorrente == null) {
                     prezzo = 'Nessuna offerta';
                 } else {
-                    prezzo = asta.partecipazioni[(asta.partecipazioni.length - 1)].offerta.toFixed(2);
+                    prezzo = asta.prezzoCorrente.toFixed(2);
                     prezzo = prezzo.toString().replace('.', ',');
                     prezzo = '€ '.concat(prezzo);
                 }
