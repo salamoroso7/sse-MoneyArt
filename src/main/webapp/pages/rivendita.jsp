@@ -6,9 +6,6 @@
 
 
     <c:set var="rivendita" value="${requestScope.rivendita}"/>
-    <script>let rivenditaId = "${rivendita.id}"</script>
-
-
     <div class="container-fluid asta-container d-flex flex-wrap mb-3">
         <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
             <div class="img-wrapper d-flex justify-content-center">
@@ -71,12 +68,12 @@
                         </div>
                         <div class="error">
                             <c:if test="${not empty requestScope.error}">
-                                <p class="mt-3" style="color: #BB371A !important;">${requestScope.error}</p>
+                                <p class="mt-3 error-message">${requestScope.error}</p>
                             </c:if>
                         </div>
                         <div class="message">
                             <c:if test="${not empty requestScope.message}">
-                                <p class="mt-3" style="color: #05cf48 !important;">${requestScope.message}</p>
+                                <p class="mt-3 success-message">${requestScope.message}</p>
                             </c:if>
                         </div>
                     </form>

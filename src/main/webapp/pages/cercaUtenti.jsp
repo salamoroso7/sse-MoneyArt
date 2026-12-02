@@ -26,8 +26,10 @@
                 <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3">
                     <div class="thumb-wrapper">
                         <div class="img-box">
-                            <div class="ratio img-responsive img-circle" style="background-image: url(../userPicture?id=${utente.id})">
-                            </div>
+                            <img class="ratio img-responsive img-circle user-search-picture"
+                                 src="${pageContext.servletContext.contextPath}/userPicture?id=${utente.id}"
+                                 loading="lazy" decoding="async" width="320" height="320"
+                                 alt="Foto profilo">
                         </div>
                         <div class="thumb-content">
                             <h4><c:out value="${utente.username}"/></h4>

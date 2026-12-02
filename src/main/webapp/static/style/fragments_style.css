@@ -25,6 +25,36 @@ h6{font-size: 15px !important; line-height: 1.3 !important; font-weight: 800 !im
 
 img{width: 100%; height: auto;}
 
+.sidebar-auto-height {
+    height: auto;
+}
+
+.os-resize-observer-left {
+    left: 0;
+    right: auto;
+}
+
+.os-size-auto-observer-left {
+    height: calc(100% + 1px);
+    float: left;
+}
+
+.os-content-padded {
+    padding: 0 8px;
+    height: 100%;
+    width: 100%;
+}
+
+.os-scrollbar-horizontal {
+    width: 100%;
+    transform: translate(0, 0);
+}
+
+.os-scrollbar-vertical {
+    height: 29.9017%;
+    transform: translate(0, 0);
+}
+
 a{text-decoration: none;}
 
 @media screen and (max-width: 1200px) {

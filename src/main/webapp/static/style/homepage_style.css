@@ -60,6 +60,15 @@ html {
 
 .hero-image {
     max-width: 100%;
+    border-radius: 50px;
+}
+
+.right-hero {
+    padding-right: 30px;
+}
+
+.auction-carousel-spacing {
+    margin-bottom: 10vh;
 }
 
 .wave {

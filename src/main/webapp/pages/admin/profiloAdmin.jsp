@@ -11,7 +11,7 @@
     <c:set var="user" value="${requestScope.admin}"/>
 
     <div class="content-wrapper">
-        <div class="row center-block" style="margin-top: 50px;">
+        <div class="row center-block admin-profile-summary">
             <div class="col-lg-3 col-6 mybox-info">
                 <!-- small box -->
                 <div class="small-box bg-warning">

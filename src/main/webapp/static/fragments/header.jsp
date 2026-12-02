@@ -68,46 +68,46 @@
 
                 <!-- STYLESHEETS -->
                 <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/fragments_style.min.css">
-                <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/print.css" media="print">
+                <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/print.min.css" media="print">
                 <c:choose>
                     <c:when test="${fn:contains(requestURI, '/login')}">
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/signup_style.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/signup_style.min.css">
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/signup')}">
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/signup_style.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/signup_style.min.css">
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/checkout')}">
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/checkout_style.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/checkout_style.min.css">
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/esplora')}">
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/explore_style.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/explore_style.min.css">
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/asta')}">
                         <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/pagina_asta_style.min.css">
                     </c:when>
 
                     <c:when test="${fn:contains(requestURI, '/home')}">
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/homepage_style.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/homepage_style.min.css">
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/marketplace')}">
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/marketplace_style.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/marketplace_style.min.css">
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/rivendita')}">
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/pagina_rivendita_style.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/pagina_rivendita_style.min.css">
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/artista')}">
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/artista.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/artista.min.css">
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/cercaOpere')}">
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/cercaOpere.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/cercaOpere.min.css">
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/cercaUtenti')}">
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/cercaUtenti.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/cercaUtenti.min.css">
                     </c:when>
                     <c:otherwise>
                         <!-- Caso con path /MoneyArt_war/ (all'avvio del server) -->
                         <!-- TODO: Trovare una soluzione migliore -->
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/homepage_style.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/homepage_style.min.css">
                     </c:otherwise>
                 </c:choose>
 
@@ -116,7 +116,7 @@
                 <link rel="icon" href="${pageContext.servletContext.contextPath}/static/favicon.ico" type="image/x-icon">
 
                 <!-- JQUERY CDN -->
-                <script src="${pageContext.servletContext.contextPath}/static/js/context.js"></script>
+                <script src="${pageContext.servletContext.contextPath}/static/js/context.min.js"></script>
                 <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
                 <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js" integrity="sha256-VazP97ZCwtekAsvgPBSUwPFKdrwD3unUfSGVYrahUqU=" crossorigin="anonymous"></script>
 
@@ -139,37 +139,37 @@
                 <!-- JS -->
                 <c:choose>
                     <c:when test="${fn:contains(requestURI, '/signup.jsp')}">
-                        <script src="${pageContext.servletContext.contextPath}/static/js/signup.js"></script>
+                        <script src="${pageContext.servletContext.contextPath}/static/js/signup.min.js"></script>
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/asteAdmin')}">
-                        <script src="${pageContext.servletContext.contextPath}/static/js/explore.js"></script>
+                        <script src="${pageContext.servletContext.contextPath}/static/js/explore.min.js"></script>
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/esplora')}">
-                        <script src="${pageContext.servletContext.contextPath}/static/js/explore.js"></script>
+                        <script src="${pageContext.servletContext.contextPath}/static/js/explore.min.js"></script>
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/asta')}">
                         <script src="${pageContext.servletContext.contextPath}/static/js/auction.min.js"></script>
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/marketplace')}">
-                        <script src="${pageContext.servletContext.contextPath}/static/js/marketplace.js"></script>
+                        <script src="${pageContext.servletContext.contextPath}/static/js/marketplace.min.js"></script>
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/rivendita')}">
                         <script src="${pageContext.servletContext.contextPath}/static/js/auction.min.js"></script>
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/artista')}">
-                        <script src="${pageContext.servletContext.contextPath}/static/js/artist.js"></script>
+                        <script src="${pageContext.servletContext.contextPath}/static/js/artist.min.js"></script>
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/home')}">
-                        <script src="${pageContext.servletContext.contextPath}/static/js/home.js"></script>
+                        <script src="${pageContext.servletContext.contextPath}/static/js/home.min.js"></script>
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/cercaOpere')}">
-                        <script src="${pageContext.servletContext.contextPath}/static/js/cercaOpere.js"></script>
+                        <script src="${pageContext.servletContext.contextPath}/static/js/cercaOpere.min.js"></script>
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/walletInfo')}">
-                        <script src="${pageContext.servletContext.contextPath}/static/js/wallet.js"></script>
+                        <script src="${pageContext.servletContext.contextPath}/static/js/wallet.min.js"></script>
                     </c:when>
                 </c:choose>
-                <script src="${pageContext.servletContext.contextPath}/static/js/header.js"></script>
+                <script src="${pageContext.servletContext.contextPath}/static/js/header.min.js"></script>
             </head>
 
             <body>

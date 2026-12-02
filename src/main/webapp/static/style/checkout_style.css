@@ -236,3 +236,7 @@ label {
         margin: auto;
     }
 }
+
+.checkout-submit {
+    cursor: pointer;
+}

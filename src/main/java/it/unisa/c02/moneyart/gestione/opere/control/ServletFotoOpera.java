@@ -25,6 +25,7 @@ import javax.servlet.http.HttpServletResponse;
 @WebServlet(name = "ServletFotoOpera", value = "/artworkPicture")
 public class ServletFotoOpera extends HttpServlet {
   private static final int EXPLORE_IMAGE_WIDTH = 396;
+  private static final int CARD_IMAGE_WIDTH = 320;
   private static final int CACHE_SECONDS = 604800;
 
 
@@ -52,12 +53,19 @@ public class ServletFotoOpera extends HttpServlet {
       return;
     }
     if (request.getParameter("width") != null) {
-      if (!Integer.toString(EXPLORE_IMAGE_WIDTH).equals(request.getParameter("width"))) {
+      int requestedWidth;
+      try {
+        requestedWidth = Integer.parseInt(request.getParameter("width"));
+      } catch (NumberFormatException e) {
+        response.sendError(HttpServletResponse.SC_BAD_REQUEST, "larghezza immagine non valida");
+        return;
+      }
+      if (requestedWidth != EXPLORE_IMAGE_WIDTH && requestedWidth != CARD_IMAGE_WIDTH) {
         response.sendError(HttpServletResponse.SC_BAD_REQUEST, "larghezza immagine non valida");
         return;
       }
       try {
-        imageBytes = resizePng(imageBytes);
+        imageBytes = resizePng(imageBytes, requestedWidth);
       } catch (IOException e) {
         response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
             "errore durante il ridimensionamento dell'immagine");
@@ -70,16 +78,20 @@ public class ServletFotoOpera extends HttpServlet {
   }
 
   static byte[] resizePng(byte[] imageBytes) throws IOException {
+    return resizePng(imageBytes, EXPLORE_IMAGE_WIDTH);
+  }
+
+  static byte[] resizePng(byte[] imageBytes, int targetWidth) throws IOException {
     BufferedImage source = ImageIO.read(new ByteArrayInputStream(imageBytes));
     if (source == null) {
       throw new IOException("Formato immagine non supportato");
     }
     int largestDimension = Math.max(source.getWidth(), source.getHeight());
-    if (largestDimension <= EXPLORE_IMAGE_WIDTH) {
+    if (largestDimension <= targetWidth) {
       return imageBytes;
     }
 
-    double scale = (double) EXPLORE_IMAGE_WIDTH / largestDimension;
+    double scale = (double) targetWidth / largestDimension;
     int width = Math.max(1, (int) Math.round(source.getWidth() * scale));
     int height = Math.max(1, (int) Math.round(source.getHeight() * scale));
     BufferedImage resized = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);

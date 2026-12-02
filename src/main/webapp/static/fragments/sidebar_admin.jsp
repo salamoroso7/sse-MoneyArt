@@ -21,16 +21,16 @@
 
     <!-- STYLESHEETS -->
     <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/fragments_style.min.css">
-    <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/print.css" media="print">
-    <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/admin_style.css">
+    <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/print.min.css" media="print">
+    <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/admin_style.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.1/dist/css/adminlte.min.css">
-    <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/profilo_utente_style.css">
+    <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/profilo_utente_style.min.css">
     <c:choose>
         <c:when test="${fn:contains(requestURI, '/asteAdmin')}">
-            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/explore_style.css">
+            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/explore_style.min.css">
         </c:when>
         <c:when test="${fn:contains(requestURI, '/segnalazioni')}">
-            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/notifiche.css">
+            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/notifiche.min.css">
         </c:when>
     </c:choose>
 
@@ -39,7 +39,7 @@
     <link rel="icon" href="${pageContext.servletContext.contextPath}/static/favicon.ico" type="image/x-icon">
 
     <!-- JQUERY CDN -->
-    <script src="${pageContext.servletContext.contextPath}/static/js/context.js"></script>
+    <script src="${pageContext.servletContext.contextPath}/static/js/context.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
     <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js" integrity="sha256-VazP97ZCwtekAsvgPBSUwPFKdrwD3unUfSGVYrahUqU=" crossorigin="anonymous"></script>
 
@@ -53,22 +53,22 @@
 
     <!-- JS -->
     <script src="${pageContext.servletContext.contextPath}/static/js/sidebar.min.js"></script>
-    <script src="${pageContext.servletContext.contextPath}/static/js/updateProfile.js"></script>
+    <script src="${pageContext.servletContext.contextPath}/static/js/updateProfile.min.js"></script>
     <c:choose>
         <c:when test="${fn:contains(requestURI, '/asteAdmin')}">
-            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/explore_style.css">
+            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/explore_style.min.css">
         </c:when>
         <c:when test="${fn:contains(requestURI, '/segnalazioni')}">
-            <script src="${pageContext.servletContext.contextPath}/static/js/segnalazione.js"></script>
+            <script src="${pageContext.servletContext.contextPath}/static/js/segnalazione.min.js"></script>
         </c:when>
         <c:when test="${fn:contains(requestURI, '/asteCreateUtente')}">
-            <script src="${pageContext.servletContext.contextPath}/static/js/asteCreateUtente.js"></script>
+            <script src="${pageContext.servletContext.contextPath}/static/js/asteCreateUtente.min.js"></script>
         </c:when>
     </c:choose>
 
 </head>
 
-<body class="sidebar-mini layout-fixed sidebar-collapse" style="height: auto;">
+<body class="sidebar-mini layout-fixed sidebar-collapse sidebar-auto-height">
     <div class="wrapper layout-top-nav sticky-top">
         <nav class="main-header navbar navbar-expand navbar-white navbar-light">
             <!-- Left navbar links -->
@@ -85,14 +85,14 @@
             <!-- Sidebar -->
             <div class="sidebar os-host os-theme-light os-host-overflow os-host-overflow-y os-host-resize-disabled os-host-transition os-host-scrollbar-horizontal-hidden">
                 <div class="os-resize-observer-host observed">
-                    <div class="os-resize-observer" style="left: 0px; right: auto;"></div>
+                    <div class="os-resize-observer os-resize-observer-left"></div>
                 </div>
-                <div class="os-size-auto-observer observed" style="height: calc(100% + 1px); float: left;">
+                <div class="os-size-auto-observer observed os-size-auto-observer-left">
                     <div class="os-resize-observer"></div>
                 </div>
                 <div class="os-padding">
                     <div class="os-viewport os-viewport-native-scrollbars-invisible">
-                        <div class="os-content" style="padding: 0px 8px; height: 100%; width: 100%;">
+                        <div class="os-content os-content-padded">
                             <!-- Sidebar Menu -->
                             <nav class="mt-2">
                                 <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
@@ -130,12 +130,12 @@
                 </div>
                 <div class="os-scrollbar os-scrollbar-horizontal os-scrollbar-unusable os-scrollbar-auto-hidden">
                     <div class="os-scrollbar-track">
-                        <div class="os-scrollbar-handle" style="width: 100%; transform: translate(0px, 0px);"></div>
+                        <div class="os-scrollbar-handle os-scrollbar-horizontal"></div>
                     </div>
                 </div>
                 <div class="os-scrollbar os-scrollbar-vertical os-scrollbar-auto-hidden">
                     <div class="os-scrollbar-track">
-                        <div class="os-scrollbar-handle" style="height: 29.9017%; transform: translate(0px, 0px);"></div>
+                        <div class="os-scrollbar-handle os-scrollbar-vertical"></div>
                     </div>
                 </div>
                 <div class="os-scrollbar-corner"></div>

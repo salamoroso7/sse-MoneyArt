@@ -109,3 +109,15 @@
     margin-bottom: 20px;
 }
 
+.artista-profile-picture {
+    aspect-ratio: 1 / 1;
+}
+
+.artist-stat {
+    color: #eba83a !important;
+}
+
+.artist-message {
+    color: #BB371A !important;
+}
+

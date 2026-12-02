@@ -27,14 +27,19 @@
             </div>
         </div>
 
-        <div class="col right-hero" style="padding-right: 30px">
-            <img class="hero-image" src="<c:out value="${pageContext.servletContext.contextPath}"/>/static/image/the-last-supper.jpg" width="800px" alt="The Last Supper" style="border-radius: 50px;">
+        <div class="col right-hero">
+            <img class="hero-image"
+                 src="<c:out value="${pageContext.servletContext.contextPath}"/>/static/image/the-last-supper-746.jpg"
+                 srcset="<c:out value="${pageContext.servletContext.contextPath}"/>/static/image/the-last-supper-746.jpg 746w,
+                         <c:out value="${pageContext.servletContext.contextPath}"/>/static/image/the-last-supper.jpg 807w"
+                 sizes="(max-width: 1130px) 70vw, 746px"
+                 width="746" height="406" alt="The Last Supper" decoding="async">
         </div>
     </div>
 
     <img class="wave" src="<c:out value="${pageContext.servletContext.contextPath}"/>/static/image/wave.svg">
 
-    <div class="container auction-carousel large" style="margin-bottom: 10vh">
+    <div class="container auction-carousel large auction-carousel-spacing">
         <div class="page-heading">
             <h2>Aste in corso</h2>
             <span class="line-break"></span>
@@ -123,7 +128,7 @@
         <!-- /Carousel Wrapper -->
     </div>
 
-    <div class="container auction-carousel medium" style="margin-bottom: 10vh">
+    <div class="container auction-carousel medium auction-carousel-spacing">
         <div class="page-heading">
             <h2>Aste in corso</h2>
             <span class="line-break"></span>
@@ -241,7 +246,7 @@
         <!-- /Carousel Wrapper -->
     </div>
 
-    <div class="container auction-carousel small" style="margin-bottom: 10vh">
+    <div class="container auction-carousel small auction-carousel-spacing">
         <div class="page-heading">
             <h2>Aste in corso</h2>
             <span class="line-break"></span>

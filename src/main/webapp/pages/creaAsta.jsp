@@ -16,7 +16,7 @@
         <div class="col-12">
             <div class="error">
                 <c:if test="${not empty requestScope.error}">
-                    <p class="text-center" style="color: #BB371A !important;">${requestScope.error}</p>
+                    <p class="text-center auction-error">${requestScope.error}</p>
                 </c:if>
             </div>
         </div>

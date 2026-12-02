@@ -155,3 +155,8 @@ body.loading .modal {
 body.loading .modal {
     display: block;
 }
+
+.user-search-picture {
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+}

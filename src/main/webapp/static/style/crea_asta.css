@@ -126,3 +126,7 @@ a.nav-link:hover p, a.nav-link:hover i {
         width: 100%;
     }
 }
+
+.auction-error {
+    color: #BB371A !important;
+}
