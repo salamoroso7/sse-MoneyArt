@@ -118,7 +118,9 @@
                 <!-- JQUERY CDN -->
                 <script src="${pageContext.servletContext.contextPath}/static/js/context.min.js"></script>
                 <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
-                <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js" integrity="sha256-VazP97ZCwtekAsvgPBSUwPFKdrwD3unUfSGVYrahUqU=" crossorigin="anonymous"></script>
+                <c:if test="${!fn:contains(requestURI, '/login') && !fn:contains(requestURI, '/signup')}">
+                    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js" integrity="sha256-VazP97ZCwtekAsvgPBSUwPFKdrwD3unUfSGVYrahUqU=" crossorigin="anonymous"></script>
+                </c:if>
 
                 <!-- BOOTSTRAP CDN -->
                 <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
@@ -181,7 +183,7 @@
                                  srcset="${pageContext.servletContext.contextPath}/static/image/logo-moneyart-170.png 170w,
                                          ${pageContext.servletContext.contextPath}/static/image/logo-moneyart-240.png 240w,
                                          ${pageContext.servletContext.contextPath}/static/image/logo-moneyart-340.png 340w"
-                                 sizes="150px" alt="MoneyArt">
+                                 sizes="150px" width="170" height="55" decoding="async" alt="MoneyArt">
                         </a>
                         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>

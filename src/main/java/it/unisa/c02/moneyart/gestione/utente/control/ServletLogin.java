@@ -31,19 +31,32 @@ public class ServletLogin extends HttpServlet {
   @Override
   protected void doGet(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
-    doPost(request, response);
+    RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/login.jsp");
+    dispatcher.forward(request, response);
   }
 
   @Override
   protected void doPost(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
-    HttpSession session = request.getSession();
-
     String username = request.getParameter("username");
     String password = request.getParameter("password");
 
+    if (username == null || password == null
+        || username.trim().isEmpty() || password.isEmpty()) {
+      request.setAttribute("error", "Inserisci username o email e password!");
+      RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/login.jsp");
+      dispatcher.forward(request, response);
+      return;
+    }
+
+    username = username.trim();
     Utente utente = utenteService.checkUser(username, password);
     if (utente != null) {
+      HttpSession oldSession = request.getSession(false);
+      if (oldSession != null) {
+        oldSession.invalidate();
+      }
+      HttpSession session = request.getSession(true);
 
       Set<Integer> idAmministratori = getAdminIds();
 

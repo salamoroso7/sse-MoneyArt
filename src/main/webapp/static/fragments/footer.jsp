@@ -20,7 +20,8 @@
                              srcset="<%=request.getContextPath()%>/static/image/logo-moneyart-170.png 170w,
                                      <%=request.getContextPath()%>/static/image/logo-moneyart-240.png 240w,
                                      <%=request.getContextPath()%>/static/image/logo-moneyart-340.png 340w"
-                             sizes="(min-width: 768px) 20vw, 60vw" alt="MoneyArt">
+                             sizes="(min-width: 768px) 20vw, 60vw"
+                             width="170" height="55" loading="lazy" decoding="async" alt="MoneyArt">
                         <br>
                         <p class="text-justify">Lorem ipsum dolor sit amet consectetur adipisicing elit. Iure autem ab nemo ad dolorem ut, sunt sit unde reprehenderit mollitia totam neque animi impedit doloremque rem. Quae velit est optio!
 
