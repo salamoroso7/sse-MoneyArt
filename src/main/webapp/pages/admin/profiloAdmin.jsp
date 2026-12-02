@@ -4,7 +4,6 @@
 
 <%@include file="../../static/fragments/sidebar_admin.jsp"%>
 
-    <script>let ctx = "${pageContext.servletContext.contextPath}"</script>
 
     <c:if test="${empty requestScope.admin}" >
         <c:redirect url="/adminPage"/>

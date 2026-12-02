@@ -5,7 +5,7 @@
 <c:set var = "requestURI" value = "${pageContext.request.requestURI}"/>
 
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" data-context-path="${pageContext.servletContext.contextPath}">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Content-type" content="text/html; charset=UTF-8">
@@ -47,7 +47,8 @@
 
 
     <!-- STYLESHEETS -->
-    <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/fragments_style.css">
+    <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/fragments_style.min.css">
+    <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/print.css" media="print">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.1/dist/css/adminlte.min.css">
 
     <!-- FAVICON -->
@@ -55,8 +56,9 @@
     <link rel="icon" href="${pageContext.servletContext.contextPath}/static/favicon.ico" type="image/x-icon">
 
     <!-- JQUERY CDN -->
-    <script src="https://code.jquery.com/jquery-3.6.0.js" integrity="sha256-H+K7U5CnXl1h5ywQfKtSj8PCmoN9aaq30gDh27Xc0jk=" crossorigin="anonymous"></script>
-    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js" integrity="sha256-T0Vest3yCU7pafRw9r+settMBX6JkKN06dqBnpQ8d30=" crossorigin="anonymous"></script>
+    <script src="${pageContext.servletContext.contextPath}/static/js/context.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js" integrity="sha256-VazP97ZCwtekAsvgPBSUwPFKdrwD3unUfSGVYrahUqU=" crossorigin="anonymous"></script>
 
     <!-- CROPPIE -->
     <script src="https://cdn.jsdelivr.net/npm/exif-js"></script>
@@ -79,8 +81,8 @@
         </c:when>
         <c:when test="${fn:contains(requestURI, '/wallet')}">
             <!-- JQUERY CDN -->
-            <script src="https://code.jquery.com/jquery-3.6.0.js" integrity="sha256-H+K7U5CnXl1h5ywQfKtSj8PCmoN9aaq30gDh27Xc0jk=" crossorigin="anonymous"></script>
-            <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js" integrity="sha256-T0Vest3yCU7pafRw9r+settMBX6JkKN06dqBnpQ8d30=" crossorigin="anonymous"></script>
+            <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+            <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js" integrity="sha256-VazP97ZCwtekAsvgPBSUwPFKdrwD3unUfSGVYrahUqU=" crossorigin="anonymous"></script>
 
             <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.1/dist/css/bootstrap.min.css">
             <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.1/dist/js/bootstrap.bundle.min.js"></script>
@@ -89,7 +91,7 @@
             <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/wallet.css">
         </c:when>
         <c:when test="${fn:contains(requestURI, '/creaOpera')}">
-            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/crea_opera.css">
+            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/crea_opera.min.css">
         </c:when>
         <c:when test="${fn:contains(requestURI, '/creaAsta')}">
             <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/crea_asta.css">
@@ -113,13 +115,13 @@
     </c:choose>
 
     <!-- JS -->
-        <script src="${pageContext.servletContext.contextPath}/static/js/sidebar.js"></script>
+        <script src="${pageContext.servletContext.contextPath}/static/js/sidebar.min.js"></script>
         <c:choose>
             <c:when test="${fn:contains(requestURI, '/profiloUtente')}">
                 <script src="${pageContext.servletContext.contextPath}/static/js/updateProfile.js"></script>
             </c:when>
             <c:when test="${fn:contains(requestURI, '/creaOpera')}">
-                <script src="${pageContext.servletContext.contextPath}/static/js/creaOpera.js"></script>
+                <script src="${pageContext.servletContext.contextPath}/static/js/creaOpera.min.js"></script>
             </c:when>
             <c:when test="${fn:contains(requestURI, '/creaAsta')}">
                 <script src="${pageContext.servletContext.contextPath}/static/js/creaAsta.js"></script>
@@ -139,20 +141,6 @@
 
 
         </c:choose>
-    <style>
-        .sidebar .nav-icon {
-            color: #EBA83A !important;
-        }
-
-        a.nav-link:hover p, a.nav-link:hover i {
-            color: #BB371A !important;
-        }
-
-        .content-wrapper{
-            background: none !important;
-        }
-    </style>
-
 </head>
 
 <body class="sidebar-mini layout-fixed sidebar-collapse" style="height: auto;">

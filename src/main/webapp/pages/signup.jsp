@@ -18,7 +18,11 @@
     </div>
 
     <div class="signup-box">
-        <img class="signup-logo" src="<c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart.png" alt="Logo MoneyArt">
+        <img class="signup-logo" src="<c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-170.png"
+             srcset="<c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-170.png 170w,
+                     <c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-240.png 240w,
+                     <c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-340.png 340w"
+             sizes="(min-width: 1200px) 270px, (min-width: 768px) 173px, 150px" alt="Logo MoneyArt">
         <!-- Form -->
         <form class="signup" method="post" name="signup" action="<c:out value="${pageContext.servletContext.contextPath}"/>/signup">
             <div class="signup-input">

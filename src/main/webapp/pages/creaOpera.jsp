@@ -3,8 +3,6 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <%@include file="../static/fragments/sidebar.jsp" %>
-    <script>let ctx = "${pageContext.servletContext.contextPath}"</script>
-
     <c:set var="utente" value="${sessionScope.utente}"/>
 
     <div class="page-heading">
@@ -16,7 +14,7 @@
         <div class="col-12">
             <div class="error">
                 <c:if test="${not empty requestScope.error}">
-                    <p class="text-center" style="color: #BB371A !important;">${requestScope.error}</p>
+                    <p class="text-center">${requestScope.error}</p>
                 </c:if>
             </div>
         </div>
@@ -24,7 +22,7 @@
     <div class="container d-flex flex-column mt-3 mb-3 align-items-center artwork-box">
         <div class="image-wrapper">
             <h2 class="text-center mb-3">Immagine</h2>
-            <div class="text-center d-none image-crop-wrap" style="padding-top:30px;">
+            <div class="text-center d-none image-crop-wrap">
                 <div id="upload-input"></div>
                 <div class="icons d-flex justify-content-center">
                     <i class="fas fa-times mr-3" id="cancel-crop"></i>
@@ -53,7 +51,7 @@
                 <div class="data-input">
                     <label for="description">Descrizione</label>
                     <div class="input-icon">
-                        <textarea name="description" id="description" placeholder="Inserisci una descrizione dell'opera" rows="5" style="resize: none;"></textarea>
+                        <textarea class="artwork-description" name="description" id="description" placeholder="Inserisci una descrizione dell'opera" rows="5"></textarea>
                     </div>
                 </div>
 

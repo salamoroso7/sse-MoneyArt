@@ -3,7 +3,6 @@
 
 <%@include file="../static/fragments/sidebar.jsp"%>
 
-<script>let ctx = "${pageContext.servletContext.contextPath}"</script>
 
 <c:if test="${empty requestScope.utente}" >
     <c:redirect url="/walletInfo"/>

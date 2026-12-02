@@ -16,7 +16,11 @@
                     <div class="col-md-4 mt-md-0 mt-3">
 
                         <!-- Content -->
-                        <img class="footer-logo" src="<%=request.getContextPath()%>/static/image/logo-moneyart.png" alt="MoneyArt" srcset="">
+                        <img class="footer-logo" src="<%=request.getContextPath()%>/static/image/logo-moneyart-170.png"
+                             srcset="<%=request.getContextPath()%>/static/image/logo-moneyart-170.png 170w,
+                                     <%=request.getContextPath()%>/static/image/logo-moneyart-240.png 240w,
+                                     <%=request.getContextPath()%>/static/image/logo-moneyart-340.png 340w"
+                             sizes="(min-width: 768px) 20vw, 60vw" alt="MoneyArt">
                         <br>
                         <p class="text-justify">Lorem ipsum dolor sit amet consectetur adipisicing elit. Iure autem ab nemo ad dolorem ut, sunt sit unde reprehenderit mollitia totam neque animi impedit doloremque rem. Quae velit est optio!
 

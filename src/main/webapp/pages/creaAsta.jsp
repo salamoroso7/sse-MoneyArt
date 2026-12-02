@@ -3,7 +3,6 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <%@include file="../static/fragments/sidebar.jsp"%>
-    <script>let ctx = "${pageContext.servletContext.contextPath}"</script>
 
     <c:set var="utente" value="${sessionScope.utente}"/>
     <c:set var="opera" value="${requestScope.opera}"/>

@@ -1,12 +1,10 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions"%>
-<script>let ctx = "${pageContext.servletContext.contextPath}"</script>
-
             <c:set var="requestURI" value="${pageContext.request.requestURI}" />
 
             <!DOCTYPE html>
-            <html lang="it">
+            <html lang="it" data-context-path="${pageContext.servletContext.contextPath}">
 
             <head>
                 <meta charset="UTF-8">
@@ -69,7 +67,8 @@
                 </c:choose>
 
                 <!-- STYLESHEETS -->
-                <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/fragments_style.css">
+                <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/fragments_style.min.css">
+                <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/print.css" media="print">
                 <c:choose>
                     <c:when test="${fn:contains(requestURI, '/login')}">
                         <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/signup_style.css">
@@ -117,8 +116,9 @@
                 <link rel="icon" href="${pageContext.servletContext.contextPath}/static/favicon.ico" type="image/x-icon">
 
                 <!-- JQUERY CDN -->
-                <script src="https://code.jquery.com/jquery-3.6.0.js" integrity="sha256-H+K7U5CnXl1h5ywQfKtSj8PCmoN9aaq30gDh27Xc0jk=" crossorigin="anonymous"></script>
-                <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js" integrity="sha256-T0Vest3yCU7pafRw9r+settMBX6JkKN06dqBnpQ8d30=" crossorigin="anonymous"></script>
+                <script src="${pageContext.servletContext.contextPath}/static/js/context.js"></script>
+                <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+                <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js" integrity="sha256-VazP97ZCwtekAsvgPBSUwPFKdrwD3unUfSGVYrahUqU=" crossorigin="anonymous"></script>
 
                 <!-- BOOTSTRAP CDN -->
                 <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
@@ -177,7 +177,11 @@
                 <div class="content-wrapper">
                     <nav class="navbar navbar-expand-custom navbar-light bg-light sticky-top" style="background-color: white !important;">
                         <a class="navbar-brand" href="${pageContext.servletContext.contextPath}/pages/home.jsp">
-                            <img src="${pageContext.servletContext.contextPath}/static/image/logo-moneyart.png" alt="MoneyArt" srcset="">
+                            <img src="${pageContext.servletContext.contextPath}/static/image/logo-moneyart-170.png"
+                                 srcset="${pageContext.servletContext.contextPath}/static/image/logo-moneyart-170.png 170w,
+                                         ${pageContext.servletContext.contextPath}/static/image/logo-moneyart-240.png 240w,
+                                         ${pageContext.servletContext.contextPath}/static/image/logo-moneyart-340.png 340w"
+                                 sizes="150px" alt="MoneyArt">
                         </a>
                         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>

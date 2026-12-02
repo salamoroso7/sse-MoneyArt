@@ -5,7 +5,7 @@
 <c:set var = "requestURI" value = "${pageContext.request.requestURI}"/>
 
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" data-context-path="${pageContext.servletContext.contextPath}">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -20,7 +20,8 @@
     </c:choose>
 
     <!-- STYLESHEETS -->
-    <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/fragments_style.css">
+    <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/fragments_style.min.css">
+    <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/print.css" media="print">
     <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/admin_style.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.1/dist/css/adminlte.min.css">
     <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/profilo_utente_style.css">
@@ -38,8 +39,9 @@
     <link rel="icon" href="${pageContext.servletContext.contextPath}/static/favicon.ico" type="image/x-icon">
 
     <!-- JQUERY CDN -->
-    <script src="https://code.jquery.com/jquery-3.6.0.js" integrity="sha256-H+K7U5CnXl1h5ywQfKtSj8PCmoN9aaq30gDh27Xc0jk=" crossorigin="anonymous"></script>
-    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js" integrity="sha256-T0Vest3yCU7pafRw9r+settMBX6JkKN06dqBnpQ8d30=" crossorigin="anonymous"></script>
+    <script src="${pageContext.servletContext.contextPath}/static/js/context.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js" integrity="sha256-VazP97ZCwtekAsvgPBSUwPFKdrwD3unUfSGVYrahUqU=" crossorigin="anonymous"></script>
 
     <!-- BOOTSTRAP CDN -->
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
@@ -50,7 +52,7 @@
     <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.10.0/css/all.css" integrity="sha384-AYmEC3Yw5cVb3ZcuHtOA93w35dYTsvhLPVnYs9eStHfGJvOvKxVfELGroGkvsg+p" crossorigin="anonymous" />
 
     <!-- JS -->
-    <script src="${pageContext.servletContext.contextPath}/static/js/sidebar.js"></script>
+    <script src="${pageContext.servletContext.contextPath}/static/js/sidebar.min.js"></script>
     <script src="${pageContext.servletContext.contextPath}/static/js/updateProfile.js"></script>
     <c:choose>
         <c:when test="${fn:contains(requestURI, '/asteAdmin')}">
@@ -63,20 +65,6 @@
             <script src="${pageContext.servletContext.contextPath}/static/js/asteCreateUtente.js"></script>
         </c:when>
     </c:choose>
-
-    <style>
-        .sidebar .nav-icon {
-            color: #EBA83A !important;
-        }
-
-        a.nav-link:hover p, a.nav-link:hover i {
-            color: #BB371A !important;
-        }
-
-        .content-wrapper{
-            background: none !important;
-        }
-    </style>
 
 </head>
 

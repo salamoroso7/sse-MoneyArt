@@ -374,7 +374,20 @@ p.payment-method {
     color: #9C9C9C !important;
 }
 
+.sidebar .nav-icon {
+    color: #EBA83A !important;
+}
+
 a.nav-link:hover p,
 a.nav-link:hover i {
     color: #EBA83A !important;
+}
+
+.sidebar a.nav-link:hover p,
+.sidebar a.nav-link:hover i {
+    color: #BB371A !important;
+}
+
+.content-wrapper {
+    background: none !important;
 }
