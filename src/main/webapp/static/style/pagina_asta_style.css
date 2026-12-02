@@ -108,4 +108,25 @@ a:hover {
     }
 }
 
+.report-link {
+    cursor: pointer;
+}
+
+.report-submit {
+    background-color: #BB371A;
+    border: none;
+}
+
+.auction-error {
+    color: #BB371A !important;
+}
+
+.auction-message {
+    color: #05cf48 !important;
+}
+
+.auction-history-row {
+    border-bottom: 1px solid lightgray;
+}
+
 

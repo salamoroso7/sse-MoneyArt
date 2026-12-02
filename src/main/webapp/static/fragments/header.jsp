@@ -83,7 +83,7 @@
                         <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/explore_style.css">
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/asta')}">
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/pagina_asta_style.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/pagina_asta_style.min.css">
                     </c:when>
 
                     <c:when test="${fn:contains(requestURI, '/home')}">
@@ -148,13 +148,13 @@
                         <script src="${pageContext.servletContext.contextPath}/static/js/explore.js"></script>
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/asta')}">
-                        <script src="${pageContext.servletContext.contextPath}/static/js/auction.js"></script>
+                        <script src="${pageContext.servletContext.contextPath}/static/js/auction.min.js"></script>
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/marketplace')}">
                         <script src="${pageContext.servletContext.contextPath}/static/js/marketplace.js"></script>
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/rivendita')}">
-                        <script src="${pageContext.servletContext.contextPath}/static/js/auction.js"></script>
+                        <script src="${pageContext.servletContext.contextPath}/static/js/auction.min.js"></script>
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/artista')}">
                         <script src="${pageContext.servletContext.contextPath}/static/js/artist.js"></script>
@@ -175,7 +175,7 @@
             <body>
                 <!-- Header -->
                 <div class="content-wrapper">
-                    <nav class="navbar navbar-expand-custom navbar-light bg-light sticky-top" style="background-color: white !important;">
+                    <nav class="navbar navbar-expand-custom navbar-light bg-light sticky-top auction-navigation">
                         <a class="navbar-brand" href="${pageContext.servletContext.contextPath}/pages/home.jsp">
                             <img src="${pageContext.servletContext.contextPath}/static/image/logo-moneyart-170.png"
                                  srcset="${pageContext.servletContext.contextPath}/static/image/logo-moneyart-170.png 170w,

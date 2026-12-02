@@ -21,6 +21,7 @@ function copyUrl() {
 }
 
 $(document).ready(function() {
+    const astaId = $('.asta-container').attr('data-auction-id');
 
     $('#share').click(function () {
         copyUrl();

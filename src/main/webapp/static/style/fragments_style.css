@@ -43,6 +43,10 @@ a{text-decoration: none;}
 
 /*Header & Navbar*/
 
+.auction-navigation {
+    background-color: white !important;
+}
+
 .navbar-brand img {
     margin-right: 30px;
     width: 150px;
