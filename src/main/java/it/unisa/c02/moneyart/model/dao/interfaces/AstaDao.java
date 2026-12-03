@@ -2,6 +2,7 @@ package it.unisa.c02.moneyart.model.dao.interfaces;
 
 import it.unisa.c02.moneyart.model.beans.Asta;
 import it.unisa.c02.moneyart.model.beans.Opera;
+import it.unisa.c02.moneyart.model.dto.AuctionListItemDto;
 import java.util.List;
 
 /**
@@ -19,6 +20,10 @@ public interface AstaDao extends GenericDao<Asta> {
    * @return tutte le aste che si trovano nello stato s
    */
   List<Asta> doRetrieveByStato(Asta.Stato s);
+
+  List<AuctionListItemDto> doRetrieveListByState(Asta.Stato s);
+
+  List<AuctionListItemDto> doRetrieveListAll();
 
   /**
    * Restituisce le aste associate ad una specifica opera.

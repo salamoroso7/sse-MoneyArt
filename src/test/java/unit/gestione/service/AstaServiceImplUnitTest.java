@@ -1,15 +1,11 @@
 package unit.gestione.service;
 
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import it.unisa.c02.moneyart.gestione.vendite.aste.service.AstaService;
 import it.unisa.c02.moneyart.gestione.vendite.aste.service.AstaServiceImpl;
 import it.unisa.c02.moneyart.model.beans.*;
 import it.unisa.c02.moneyart.model.dao.interfaces.*;
 import it.unisa.c02.moneyart.utils.locking.AstaLockingSingleton;
 import it.unisa.c02.moneyart.utils.timers.TimerScheduler;
-import net.bytebuddy.asm.Advice;
-import org.apache.ibatis.annotations.Param;
-import org.junit.Assert;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -19,17 +15,11 @@ import org.junit.jupiter.params.provider.ArgumentsProvider;
 import org.junit.jupiter.params.provider.ArgumentsSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
-import org.mockito.invocation.InvocationOnMock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.mockito.stubbing.Answer;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.Iterator;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Stream;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
@@ -65,7 +55,7 @@ public class AstaServiceImplUnitTest {
 			Asta originalAuction = originalAuctions.stream()
 					.filter(auction -> auction.getId() == sortedAuction.getId())
 					.findFirst()
-					.orElseThrow();
+					.orElseThrow(NoSuchElementException::new);
 			Assertions.assertEquals(originalAuction.getDataInizio(), sortedAuction.getDataInizio());
 			Assertions.assertEquals(originalAuction.getDataFine(), sortedAuction.getDataFine());
 		}
@@ -763,9 +753,9 @@ public class AstaServiceImplUnitTest {
 		@DisplayName("Get ended auctions sorted by artist's followers DESC")
 		@Test
 		void getEndedAuctionsSortedByArtistFollowerDescTest() {
-			List<Asta> oracle = AstaCreations.endedAstaTwoElementsListSortedByArtistFollowersDesc();
-
 			List<Asta> endedAuctions = AstaCreations.endedAstaTwoElementsWithArtistFollowersList();
+			List<Asta> oracle = new ArrayList<>(endedAuctions);
+			Collections.reverse(oracle);
 			when(astaDao.doRetrieveByStato(Asta.Stato.TERMINATA)).thenReturn(endedAuctions);
 
 			// for di getAuctionsByState(Stato s)

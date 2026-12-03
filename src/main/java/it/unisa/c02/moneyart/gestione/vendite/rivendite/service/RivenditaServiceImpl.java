@@ -13,6 +13,7 @@ import it.unisa.c02.moneyart.model.dao.interfaces.OperaDao;
 import it.unisa.c02.moneyart.model.dao.interfaces.PartecipazioneDao;
 import it.unisa.c02.moneyart.model.dao.interfaces.RivenditaDao;
 import it.unisa.c02.moneyart.model.dao.interfaces.UtenteDao;
+import it.unisa.c02.moneyart.model.dto.ResaleListItemDto;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -218,6 +219,30 @@ public class RivenditaServiceImpl implements RivenditaService {
       rivendita.setOpera(opera);
     }
 
+    return rivendite;
+  }
+
+  @Override
+  public List<ResaleListItemDto> getResaleList(Rivendita.Stato stato, String criteria,
+                                               String order) {
+    List<ResaleListItemDto> rivendite = stato == null
+        ? rivenditaDao.doRetrieveListAll() : rivenditaDao.doRetrieveListByState(stato);
+    Comparator<ResaleListItemDto> comparator;
+
+    if ("Prezzo".equals(criteria)) {
+      comparator = Comparator.comparingDouble(ResaleListItemDto::getPrezzo);
+    } else if ("Followers".equals(criteria)) {
+      comparator = Comparator.comparingInt(
+          rivendita -> rivendita.getOpera().getArtista().getnFollowers()
+      );
+    } else {
+      return rivendite;
+    }
+
+    rivendite.sort(comparator);
+    if ("DESC".equalsIgnoreCase(order)) {
+      Collections.reverse(rivendite);
+    }
     return rivendite;
   }
 

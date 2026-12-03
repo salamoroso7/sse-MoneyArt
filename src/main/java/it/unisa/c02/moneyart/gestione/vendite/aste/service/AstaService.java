@@ -3,6 +3,7 @@ package it.unisa.c02.moneyart.gestione.vendite.aste.service;
 import it.unisa.c02.moneyart.model.beans.Asta;
 import it.unisa.c02.moneyart.model.beans.Partecipazione;
 import it.unisa.c02.moneyart.model.beans.Utente;
+import it.unisa.c02.moneyart.model.dto.AuctionListItemDto;
 import java.util.List;
 
 /**
@@ -33,6 +34,8 @@ public interface AstaService {
    * @return la lista di tutte le aste presenti sulla piattaforma in un determinato stato.
    */
   List<Asta> getAuctionsByState(Asta.Stato s);
+
+  List<AuctionListItemDto> getAuctionList(Asta.Stato s, String criteria, String order);
 
   /**
    * Restituisce tutte le aste con un determinato stato ordinate in base al prezzo.

@@ -11,6 +11,7 @@ import it.unisa.c02.moneyart.model.dao.interfaces.NotificaDao;
 import it.unisa.c02.moneyart.model.dao.interfaces.OperaDao;
 import it.unisa.c02.moneyart.model.dao.interfaces.PartecipazioneDao;
 import it.unisa.c02.moneyart.model.dao.interfaces.UtenteDao;
+import it.unisa.c02.moneyart.model.dto.AuctionListItemDto;
 import it.unisa.c02.moneyart.utils.locking.AstaLockingSingleton;
 import it.unisa.c02.moneyart.utils.production.Sing;
 import it.unisa.c02.moneyart.utils.timers.TimedObject;
@@ -226,6 +227,36 @@ public class AstaServiceImpl implements AstaService, TimerService {
       asta.getOpera().getArtista().setnFollowers(
           getNumberOfFollowers(asta.getOpera().getArtista())
       );
+    }
+    return aste;
+  }
+
+  @Override
+  public List<AuctionListItemDto> getAuctionList(Asta.Stato s, String criteria, String order) {
+    List<AuctionListItemDto> aste = s == null
+        ? astaDao.doRetrieveListAll() : astaDao.doRetrieveListByState(s);
+    Comparator<AuctionListItemDto> comparator;
+
+    if ("Prezzo".equals(criteria)) {
+      comparator = Comparator.comparing(
+          asta -> asta.getPrezzoCorrente() != null ? asta.getPrezzoCorrente() : 0.0
+      );
+    } else if ("Followers".equals(criteria)) {
+      comparator = Comparator.comparingInt(
+          asta -> asta.getOpera().getArtista().getnFollowers()
+      );
+    } else if ("Scadenza".equals(criteria)) {
+      comparator = Comparator.comparing(
+          AuctionListItemDto::getDataFine,
+          Comparator.nullsFirst(Date::compareTo)
+      );
+    } else {
+      return aste;
+    }
+
+    aste.sort(comparator);
+    if ("DESC".equalsIgnoreCase(order)) {
+      Collections.reverse(aste);
     }
     return aste;
   }

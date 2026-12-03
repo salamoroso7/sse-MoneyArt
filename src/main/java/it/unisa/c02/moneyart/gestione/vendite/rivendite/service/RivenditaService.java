@@ -2,6 +2,7 @@ package it.unisa.c02.moneyart.gestione.vendite.rivendite.service;
 
 import it.unisa.c02.moneyart.model.beans.Opera;
 import it.unisa.c02.moneyart.model.beans.Rivendita;
+import it.unisa.c02.moneyart.model.dto.ResaleListItemDto;
 import java.util.List;
 
 /**
@@ -53,6 +54,8 @@ public interface RivenditaService {
    * @return rivendite con stato uguale a quello ricercato
    */
   List<Rivendita> getResellsByState(Rivendita.Stato stato);
+
+  List<ResaleListItemDto> getResaleList(Rivendita.Stato stato, String criteria, String order);
 
   /**
    * Restituisce tutte le rivendite con un determinato stato ordinate in base al prezzo.

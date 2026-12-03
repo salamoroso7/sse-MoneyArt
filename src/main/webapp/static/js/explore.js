@@ -50,11 +50,9 @@ $(document).ready(function (){
     }
 
     function auctionCard(asta) {
-        const price = asta.partecipazioni.length === 0
+        const price = asta.prezzoCorrente == null
             ? 'Nessuna offerta'
-            : '€ ' + Number(
-                asta.partecipazioni[asta.partecipazioni.length - 1].offerta
-            ).toFixed(2).replace('.', ',');
+            : '€ ' + Number(asta.prezzoCorrente).toFixed(2).replace('.', ',');
         const $column = $('<div>', {
             class: 'col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3'
         });
