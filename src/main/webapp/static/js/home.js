@@ -18,6 +18,27 @@ function activateVisibleCarousel() {
 }
 
 $(document).ready(function() {
+    $(".youtube-facade").on("click keydown", function (event) {
+        if (event.type === "keydown" && event.key !== "Enter" && event.key !== " ") {
+            return;
+        }
+        event.preventDefault();
+        const facade = $(this);
+        const videoId = facade.attr("data-video-id");
+        if (!videoId || facade.find("iframe").length) {
+            return;
+        }
+        facade.attr("aria-label", "Riproduzione video")
+            .find(".youtube-facade__poster, .youtube-facade__play").remove();
+        $("<iframe>", {
+            "class": "embed-responsive-item",
+            "src": "https://www.youtube-nocookie.com/embed/" + videoId + "?autoplay=1",
+            "title": "Cosa sono gli NFT",
+            "allow": "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+            "allowfullscreen": "allowfullscreen"
+        }).appendTo(facade);
+    });
+
     const carousels = $(".auction-carousel .carousel");
     carousels.carousel({ interval: 7000, ride: false });
     carousels.on("slide.bs.carousel", function (event) {

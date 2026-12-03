@@ -8,8 +8,11 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.sql.Blob;
 import java.sql.SQLException;
+import java.util.HexFormat;
 import javax.imageio.ImageIO;
 import javax.inject.Inject;
 import javax.servlet.ServletException;
@@ -34,10 +37,14 @@ public class ServletFotoOpera extends HttpServlet {
   protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
+    final String idParameter = request.getParameter("id");
     int idOpera;
-    response.setContentType("image/png");
-
-    idOpera = Integer.parseInt(request.getParameter("id"));
+    try {
+      idOpera = Integer.parseInt(idParameter);
+    } catch (final NumberFormatException | NullPointerException e) {
+      response.sendError(HttpServletResponse.SC_BAD_REQUEST, "identificativo opera non valido");
+      return;
+    }
 
     final Opera opera = operaService.getArtwork(idOpera);
     if (opera == null) {
@@ -45,6 +52,10 @@ public class ServletFotoOpera extends HttpServlet {
       return;
     }
     final Blob imgBlob = opera.getImmagine();
+    if (imgBlob == null) {
+      response.sendError(HttpServletResponse.SC_NOT_FOUND, "immagine opera non disponibile");
+      return;
+    }
     byte[] imageBytes;
     try {
       imageBytes = imgBlob.getBytes(1, (int) imgBlob.length());
@@ -75,9 +86,26 @@ public class ServletFotoOpera extends HttpServlet {
         return;
       }
     }
+    final String etag = createEtag(imageBytes);
     response.setHeader("Cache-Control", "public, max-age=" + CACHE_SECONDS);
+    response.setHeader("ETag", "\"" + etag + "\"");
+    final String ifNoneMatch = request.getHeader("If-None-Match");
+    if (etag.equals(ifNoneMatch) || ("\"" + etag + "\"").equals(ifNoneMatch)) {
+      response.setStatus(HttpServletResponse.SC_NOT_MODIFIED);
+      return;
+    }
+    response.setContentType("image/png");
     response.setContentLength(imageBytes.length);
     response.getOutputStream().write(imageBytes);
+  }
+
+  private String createEtag(final byte[] imageBytes) {
+    try {
+      final MessageDigest digest = MessageDigest.getInstance("SHA-256");
+      return HexFormat.of().formatHex(digest.digest(imageBytes));
+    } catch (final NoSuchAlgorithmException e) {
+      return Integer.toHexString(java.util.Arrays.hashCode(imageBytes));
+    }
   }
 
   static byte[] resizePng(byte[] imageBytes) throws IOException {
@@ -116,8 +144,8 @@ public class ServletFotoOpera extends HttpServlet {
   @Override
   protected void doPost(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
-
-    doGet(request, response);
+    response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED,
+        "Metodo POST non consentito per le immagini");
   }
 
   @Inject

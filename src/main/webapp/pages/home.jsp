@@ -468,8 +468,13 @@
             <span class="line-break"></span>
         </div>
         <!-- 16:9 aspect ratio -->
-        <div class="embed-responsive embed-responsive-16by9">
-            <iframe class="embed-responsive-item" src="https://www.youtube.com/embed/FkUn86bH34M"></iframe>
+        <div class="youtube-facade embed-responsive embed-responsive-16by9"
+             data-video-id="FkUn86bH34M"
+             role="button"
+             tabindex="0"
+             aria-label="Riproduci il video Cosa sono gli NFT">
+            <span class="youtube-facade__poster" aria-hidden="true"></span>
+            <span class="youtube-facade__play" aria-hidden="true"></span>
         </div>
     </div>
 
