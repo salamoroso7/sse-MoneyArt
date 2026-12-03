@@ -3,7 +3,6 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <%@include file="../static/fragments/sidebar.jsp"%>
-    <script>let ctx = "${pageContext.servletContext.contextPath}"</script>
 
     <c:set var="utente" value="${sessionScope.utente}"/>
     <c:set var="opera" value="${requestScope.opera}"/>
@@ -17,7 +16,7 @@
         <div class="col-12">
             <div class="error">
                 <c:if test="${not empty requestScope.error}">
-                    <p class="text-center" style="color: #BB371A !important;">${requestScope.error}</p>
+                    <p class="text-center auction-error">${requestScope.error}</p>
                 </c:if>
             </div>
         </div>

@@ -2,9 +2,15 @@ package it.unisa.c02.moneyart.gestione.opere.control;
 
 import it.unisa.c02.moneyart.gestione.opere.service.OperaService;
 import it.unisa.c02.moneyart.model.beans.Opera;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.sql.Blob;
 import java.sql.SQLException;
+import javax.imageio.ImageIO;
 import javax.inject.Inject;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -18,6 +24,10 @@ import javax.servlet.http.HttpServletResponse;
  */
 @WebServlet(name = "ServletFotoOpera", value = "/artworkPicture")
 public class ServletFotoOpera extends HttpServlet {
+  private static final int EXPLORE_IMAGE_WIDTH = 396;
+  private static final int EXPLORE_CARD_IMAGE_WIDTH = 360;
+  private static final int CARD_IMAGE_WIDTH = 320;
+  private static final int CACHE_SECONDS = 604800;
 
 
   @Override
@@ -25,7 +35,7 @@ public class ServletFotoOpera extends HttpServlet {
       throws ServletException, IOException {
 
     int idOpera;
-    response.setContentType("image/*");
+    response.setContentType("image/png");
 
     idOpera = Integer.parseInt(request.getParameter("id"));
 
@@ -43,8 +53,64 @@ public class ServletFotoOpera extends HttpServlet {
           "errore durante il processamento dell'immagine");
       return;
     }
+    if (request.getParameter("width") != null) {
+      int requestedWidth;
+      try {
+        requestedWidth = Integer.parseInt(request.getParameter("width"));
+      } catch (NumberFormatException e) {
+        response.sendError(HttpServletResponse.SC_BAD_REQUEST, "larghezza immagine non valida");
+        return;
+      }
+      if (requestedWidth != EXPLORE_IMAGE_WIDTH
+          && requestedWidth != EXPLORE_CARD_IMAGE_WIDTH
+          && requestedWidth != CARD_IMAGE_WIDTH) {
+        response.sendError(HttpServletResponse.SC_BAD_REQUEST, "larghezza immagine non valida");
+        return;
+      }
+      try {
+        imageBytes = resizePng(imageBytes, requestedWidth);
+      } catch (IOException e) {
+        response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+            "errore durante il ridimensionamento dell'immagine");
+        return;
+      }
+    }
+    response.setHeader("Cache-Control", "public, max-age=" + CACHE_SECONDS);
     response.setContentLength(imageBytes.length);
     response.getOutputStream().write(imageBytes);
+  }
+
+  static byte[] resizePng(byte[] imageBytes) throws IOException {
+    return resizePng(imageBytes, EXPLORE_IMAGE_WIDTH);
+  }
+
+  static byte[] resizePng(byte[] imageBytes, int targetWidth) throws IOException {
+    BufferedImage source = ImageIO.read(new ByteArrayInputStream(imageBytes));
+    if (source == null) {
+      throw new IOException("Formato immagine non supportato");
+    }
+    int largestDimension = Math.max(source.getWidth(), source.getHeight());
+    if (largestDimension <= targetWidth) {
+      return imageBytes;
+    }
+
+    double scale = (double) targetWidth / largestDimension;
+    int width = Math.max(1, (int) Math.round(source.getWidth() * scale));
+    int height = Math.max(1, (int) Math.round(source.getHeight() * scale));
+    BufferedImage resized = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+    Graphics2D graphics = resized.createGraphics();
+    graphics.setRenderingHint(
+        RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+    graphics.setRenderingHint(
+        RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+    graphics.drawImage(source, 0, 0, width, height, null);
+    graphics.dispose();
+
+    ByteArrayOutputStream output = new ByteArrayOutputStream();
+    if (!ImageIO.write(resized, "png", output)) {
+      throw new IOException("Impossibile codificare l'immagine ridimensionata");
+    }
+    return output.toByteArray();
   }
 
   @Override

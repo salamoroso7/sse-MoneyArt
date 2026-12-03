@@ -85,3 +85,7 @@ body.loading .modal {
 body.loading .modal {
     display: block;
 }
+
+.marketplace-close {
+    cursor: pointer;
+}

@@ -1,12 +1,10 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions"%>
-<script>let ctx = "${pageContext.servletContext.contextPath}"</script>
-
             <c:set var="requestURI" value="${pageContext.request.requestURI}" />
 
             <!DOCTYPE html>
-            <html lang="it">
+            <html lang="it" data-context-path="${pageContext.servletContext.contextPath}">
 
             <head>
                 <meta charset="UTF-8">
@@ -69,46 +67,47 @@
                 </c:choose>
 
                 <!-- STYLESHEETS -->
-                <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/fragments_style.css">
+                <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/fragments_style.min.css">
+                <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/print.min.css" media="print">
                 <c:choose>
                     <c:when test="${fn:contains(requestURI, '/login')}">
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/signup_style.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/signup_style.min.css">
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/signup')}">
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/signup_style.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/signup_style.min.css">
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/checkout')}">
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/checkout_style.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/checkout_style.min.css">
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/esplora')}">
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/explore_style.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/explore_style.min.css">
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/asta')}">
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/pagina_asta_style.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/pagina_asta_style.min.css">
                     </c:when>
 
                     <c:when test="${fn:contains(requestURI, '/home')}">
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/homepage_style.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/homepage_style.min.css">
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/marketplace')}">
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/marketplace_style.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/marketplace_style.min.css">
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/rivendita')}">
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/pagina_rivendita_style.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/pagina_rivendita_style.min.css">
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/artista')}">
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/artista.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/artista.min.css">
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/cercaOpere')}">
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/cercaOpere.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/cercaOpere.min.css">
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/cercaUtenti')}">
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/cercaUtenti.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/cercaUtenti.min.css">
                     </c:when>
                     <c:otherwise>
                         <!-- Caso con path /MoneyArt_war/ (all'avvio del server) -->
                         <!-- TODO: Trovare una soluzione migliore -->
-                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/homepage_style.css">
+                        <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/homepage_style.min.css">
                     </c:otherwise>
                 </c:choose>
 
@@ -117,8 +116,11 @@
                 <link rel="icon" href="${pageContext.servletContext.contextPath}/static/favicon.ico" type="image/x-icon">
 
                 <!-- JQUERY CDN -->
-                <script src="https://code.jquery.com/jquery-3.6.0.js" integrity="sha256-H+K7U5CnXl1h5ywQfKtSj8PCmoN9aaq30gDh27Xc0jk=" crossorigin="anonymous"></script>
-                <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js" integrity="sha256-T0Vest3yCU7pafRw9r+settMBX6JkKN06dqBnpQ8d30=" crossorigin="anonymous"></script>
+                <script src="${pageContext.servletContext.contextPath}/static/js/context.min.js"></script>
+                <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+                <c:if test="${!fn:contains(requestURI, '/login') && !fn:contains(requestURI, '/signup')}">
+                    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js" integrity="sha256-VazP97ZCwtekAsvgPBSUwPFKdrwD3unUfSGVYrahUqU=" crossorigin="anonymous"></script>
+                </c:if>
 
                 <!-- BOOTSTRAP CDN -->
                 <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
@@ -139,45 +141,50 @@
                 <!-- JS -->
                 <c:choose>
                     <c:when test="${fn:contains(requestURI, '/signup.jsp')}">
-                        <script src="${pageContext.servletContext.contextPath}/static/js/signup.js"></script>
+                        <script src="${pageContext.servletContext.contextPath}/static/js/signup.min.js"></script>
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/asteAdmin')}">
-                        <script src="${pageContext.servletContext.contextPath}/static/js/explore.js"></script>
+                        <script src="${pageContext.servletContext.contextPath}/static/js/explore.min.js"></script>
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/esplora')}">
-                        <script src="${pageContext.servletContext.contextPath}/static/js/explore.js"></script>
+                        <script src="${pageContext.servletContext.contextPath}/static/js/explore.min.js"></script>
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/asta')}">
-                        <script src="${pageContext.servletContext.contextPath}/static/js/auction.js"></script>
+                        <script src="${pageContext.servletContext.contextPath}/static/js/auction.min.js"></script>
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/marketplace')}">
-                        <script src="${pageContext.servletContext.contextPath}/static/js/marketplace.js"></script>
+                        <script src="${pageContext.servletContext.contextPath}/static/js/marketplace.min.js"></script>
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/rivendita')}">
-                        <script src="${pageContext.servletContext.contextPath}/static/js/auction.js"></script>
+                        <script src="${pageContext.servletContext.contextPath}/static/js/auction.min.js"></script>
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/artista')}">
-                        <script src="${pageContext.servletContext.contextPath}/static/js/artist.js"></script>
+                        <script src="${pageContext.servletContext.contextPath}/static/js/artist.min.js"></script>
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/home')}">
-                        <script src="${pageContext.servletContext.contextPath}/static/js/home.js"></script>
+                        <script src="${pageContext.servletContext.contextPath}/static/js/home.min.js"></script>
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/cercaOpere')}">
-                        <script src="${pageContext.servletContext.contextPath}/static/js/cercaOpere.js"></script>
+                        <script src="${pageContext.servletContext.contextPath}/static/js/cercaOpere.min.js"></script>
                     </c:when>
                     <c:when test="${fn:contains(requestURI, '/walletInfo')}">
-                        <script src="${pageContext.servletContext.contextPath}/static/js/wallet.js"></script>
+                        <script src="${pageContext.servletContext.contextPath}/static/js/wallet.min.js"></script>
                     </c:when>
                 </c:choose>
-                <script src="${pageContext.servletContext.contextPath}/static/js/header.js"></script>
+                <script src="${pageContext.servletContext.contextPath}/static/js/header.min.js"></script>
             </head>
 
             <body>
                 <!-- Header -->
                 <div class="content-wrapper">
-                    <nav class="navbar navbar-expand-custom navbar-light bg-light sticky-top" style="background-color: white !important;">
+                    <nav class="navbar navbar-expand-custom navbar-light bg-light sticky-top auction-navigation">
                         <a class="navbar-brand" href="${pageContext.servletContext.contextPath}/pages/home.jsp">
-                            <img src="${pageContext.servletContext.contextPath}/static/image/logo-moneyart.png" alt="MoneyArt" srcset="">
+                            <img src="${pageContext.servletContext.contextPath}/static/image/logo-moneyart-150.png"
+                                 srcset="${pageContext.servletContext.contextPath}/static/image/logo-moneyart-150.png 150w,
+                                         ${pageContext.servletContext.contextPath}/static/image/logo-moneyart-170.png 170w,
+                                         ${pageContext.servletContext.contextPath}/static/image/logo-moneyart-240.png 240w,
+                                         ${pageContext.servletContext.contextPath}/static/image/logo-moneyart-340.png 340w"
+                                 sizes="150px" width="150" height="49" decoding="async" alt="MoneyArt">
                         </a>
                         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>

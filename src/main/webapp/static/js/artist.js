@@ -1,4 +1,5 @@
 function follow() {
+    let idArtista = $('.artista-profile-picture').data('artist-id');
     let params = {
         action : 'follow',
         followed : idArtista

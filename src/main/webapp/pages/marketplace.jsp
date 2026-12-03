@@ -24,7 +24,7 @@
                 </div>
             </button>
 
-            <span class="ml-2 invisible close-drop" style="cursor: pointer">
+            <span class="ml-2 invisible close-drop marketplace-close">
                             <i class="fas fa-times"></i>
                     </span>
 

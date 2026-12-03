@@ -6,7 +6,6 @@
 <%@include file="../static/fragments/sidebar.jsp" %>
 <jsp:include page="/notifies"/>
 <c:set var="notifiche" value="${requestScope.notifiche}"/>
-<script>let ctx = "${pageContext.servletContext.contextPath}"</script>
 
 <div class="page-heading">
     <h1>Notifiche</h1>

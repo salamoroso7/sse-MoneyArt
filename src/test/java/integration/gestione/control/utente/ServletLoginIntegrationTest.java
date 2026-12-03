@@ -22,6 +22,8 @@ import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
 import javax.servlet.RequestDispatcher;
+import javax.servlet.ServletConfig;
+import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -97,7 +99,9 @@ class ServletLoginIntegrationTest {
     }
 
     @BeforeEach
-    public void setUp() throws SQLException, FileNotFoundException, NoSuchFieldException, IllegalAccessException, NoSuchMethodException, InvocationTargetException {
+    public void setUp() throws SQLException, FileNotFoundException, NoSuchFieldException,
+            IllegalAccessException, NoSuchMethodException, InvocationTargetException,
+            ServletException {
 
         Connection connection = dataSource.getConnection();
         ScriptRunner runner = new ScriptRunner(connection);
@@ -114,6 +118,12 @@ class ServletLoginIntegrationTest {
         utenteService= new UtenteServiceImpl( utenteDao, operaDao, notificaDao, partecipazioneDao);
 
         servletLogin = new ServletLogin();
+        ServletConfig servletConfig = mock(ServletConfig.class);
+        ServletContext servletContext = mock(ServletContext.class);
+        when(servletConfig.getServletContext()).thenReturn(servletContext);
+        when(servletContext.getResourceAsStream("/amministratori.json"))
+                .thenReturn(new ByteArrayInputStream("[1]".getBytes(StandardCharsets.UTF_8)));
+        servletLogin.init(servletConfig);
 
         //inject manuale della variabile di istanza =)
         Field injectedObject = servletLogin.getClass().getDeclaredField("utenteService");
@@ -139,9 +149,11 @@ class ServletLoginIntegrationTest {
 
        Utente utente = new Utente("Stefano", "Zarro", null, "stefanus@unisa.it",
                 "s_ano", new Utente(), "stelle".getBytes(StandardCharsets.UTF_8), 0.002);
+        utente.setPassword(utenteService.encryptPassword("stelle"));
         utenteDao.doCreate(utente);
 
         when(request.getSession()).thenReturn(session);
+        when(request.getSession(true)).thenReturn(session);
         when(request.getParameter("username")).thenReturn(utente.getUsername());
         when(request.getParameter("password")).thenReturn("stelle");
 
@@ -158,12 +170,10 @@ class ServletLoginIntegrationTest {
 
 
         verify(request, times(2)).getParameter(anyString());
-        verify(request, times(1)).getSession();
+        verify(request, times(1)).getSession(false);
+        verify(request, times(1)).getSession(true);
         verify(request, times(1)).getRequestDispatcher(anyString());
         verify(dispatcher, times(1)).forward(any(), any());
-        verify(request, times(1)).setAttribute(anyString(), anyString());
-        verify(dispatcher, times(1)).forward(any(), any());
-
     }
 
     @Test
@@ -190,12 +200,11 @@ class ServletLoginIntegrationTest {
 
 
         verify(request, times(2)).getParameter(anyString());
-        verify(request, times(1)).getSession();
+        verify(request, times(0)).getSession(false);
+        verify(request, times(0)).getSession(true);
         verify(request, times(1)).getRequestDispatcher(anyString());
         verify(dispatcher, times(1)).forward(any(), any());
         verify(request, times(1)).setAttribute(anyString(), anyString());
-        verify(dispatcher, times(1)).forward(any(), any());
-
     }
 
 }

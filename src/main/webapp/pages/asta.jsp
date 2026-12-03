@@ -15,13 +15,11 @@
             <c:set var="bestOffer" value="${asta.partecipazioni.get(asta.partecipazioni.size()-1).offerta}"/>
         </c:otherwise>
     </c:choose>
-    <script>let astaId = "${asta.id}"</script>
-
-
-    <div class="container-fluid asta-container d-flex flex-wrap mb-3">
+    <div class="container-fluid asta-container d-flex flex-wrap mb-3" data-auction-id="<c:out value="${asta.id}"/>">
         <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
             <div class="img-wrapper d-flex justify-content-center">
-                <img src="${pageContext.servletContext.contextPath}/artworkPicture?id=${asta.opera.id}" class="img-responsive">
+                <img src="${pageContext.servletContext.contextPath}/artworkPicture?id=${asta.opera.id}&amp;width=396"
+                     class="img-responsive" width="396" height="396" decoding="async" alt="Immagine dell'opera">
             </div>
         </div>
         <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
@@ -33,13 +31,13 @@
                     </div>
                     <div class="buttons d-flex">
                         <div id="share" class="mr-3 text-center">
-                            <a href="javascript:void(0)">
+                            <button type="button" class="share-action">
                                 <i class="fas fa-share-alt"></i>
                                 <p>Condividi</p>
-                            </a>
+                            </button>
                         </div>
                         <div id="report" class="ml-3 text-center">
-                            <a style="cursor: pointer" data-toggle="modal" data-target="#segnalazioneModal">
+                            <a class="report-link" data-toggle="modal" data-target="#segnalazioneModal">
                                 <i class="fas fa-flag"></i>
                                 <p>Segnala</p>
                             </a>
@@ -72,7 +70,7 @@
                                 </div>
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Chiudi</button>
-                                    <button type="submit" class="btn btn-primary" style="background-color: #BB371A; border: none">Invia Segnalazione</button>
+                                    <button type="submit" class="btn btn-primary report-submit">Invia Segnalazione</button>
                                 </div>
                             </form>
                         </div>
@@ -157,12 +155,12 @@
                                     </div>
                                     <div class="error">
                                         <c:if test="${not empty requestScope.error}">
-                                            <p class="mt-3" style="color: #BB371A !important;">${requestScope.error}</p>
+                                            <p class="mt-3 auction-error"><c:out value="${requestScope.error}"/></p>
                                         </c:if>
                                     </div>
                                     <div class="message">
                                         <c:if test="${not empty requestScope.message}">
-                                            <p class="mt-3" style="color: #05cf48 !important;">${requestScope.message}</p>
+                                            <p class="mt-3 auction-message"><c:out value="${requestScope.message}"/></p>
                                         </c:if>
                                     </div>
                                 </form>
@@ -199,7 +197,7 @@
                         <c:set var="size" value="${asta.partecipazioni.size()}"/>
                         <c:forEach var="i" begin="1" end="${size}" step="1">
                             <c:set var="partecipazione" value="${asta.partecipazioni[size-i]}"/>
-                            <div class="d-flex w-100 justify-content-between" style="border-bottom: lightgray !important;">
+                            <div class="d-flex w-100 justify-content-between auction-history-row">
                                 <p>${partecipazione.utente.username}</p>
                                 <p><fmt:formatNumber value="${partecipazione.offerta}" type="currency" currencySymbol="€"/></p>
                             </div>
