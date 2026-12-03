@@ -14,7 +14,14 @@ param(
     [int]$Duration = 120,
 
     [ValidatePattern('^[a-zA-Z0-9_-]+$')]
-    [string]$RunId = (Get-Date -Format 'yyyyMMdd-HHmmss')
+    [string]$RunId = (Get-Date -Format 'yyyyMMdd-HHmmss'),
+
+    [ValidatePattern('^[a-zA-Z0-9_-]+$')]
+    [string]$Prefix,
+
+    [string]$OutputRoot,
+
+    [string]$OutputDirectory
 )
 
 $ErrorActionPreference = 'Stop'
@@ -30,7 +37,38 @@ $plans = @{
 
 $plan = Join-Path $PSScriptRoot (Join-Path 'plans' $plans[$Scenario])
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$outputDirectory = Join-Path $repoRoot (Join-Path 'energibridge\results' (Join-Path $RunId $Scenario))
+$runName = if ([string]::IsNullOrWhiteSpace($Prefix)) {
+    $RunId
+}
+else {
+    "$Prefix-$RunId"
+}
+
+if (-not [string]::IsNullOrWhiteSpace($OutputRoot) -and
+    -not [string]::IsNullOrWhiteSpace($OutputDirectory)) {
+    throw 'Specifica solo uno tra OutputRoot e OutputDirectory.'
+}
+
+$outputRoot = if ([string]::IsNullOrWhiteSpace($OutputRoot)) {
+    Join-Path $repoRoot 'energibridge\results'
+}
+elseif ([System.IO.Path]::IsPathRooted($OutputRoot)) {
+    [System.IO.Path]::GetFullPath($OutputRoot)
+}
+else {
+    [System.IO.Path]::GetFullPath((Join-Path $repoRoot $OutputRoot))
+}
+
+$runDirectory = if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
+    Join-Path $outputRoot $runName
+}
+elseif ([System.IO.Path]::IsPathRooted($OutputDirectory)) {
+    [System.IO.Path]::GetFullPath($OutputDirectory)
+}
+else {
+    [System.IO.Path]::GetFullPath((Join-Path $repoRoot $OutputDirectory))
+}
+$outputDirectory = Join-Path $runDirectory $Scenario
 
 foreach ($requiredFile in @($energyBridge, $jmeter, $plan)) {
     if (-not (Test-Path -LiteralPath $requiredFile -PathType Leaf)) {
