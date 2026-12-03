@@ -132,14 +132,14 @@ public class Segnalazione {
    *         false altrimenti
    */
   @Override
-  public boolean equals(Object o) {
+  public boolean equals(final Object o) {
     if (this == o) {
       return true;
     }
 
 
-    Segnalazione that = (Segnalazione) o;
-    BooleanComparator booleanComparator =
+    final Segnalazione that = (Segnalazione) o;
+    final BooleanComparator booleanComparator =
         new BooleanComparator(Objects.equals(isLetta(), that.isLetta()));
     return booleanComparator
         .and(Objects.equals(getId(), that.getId()))

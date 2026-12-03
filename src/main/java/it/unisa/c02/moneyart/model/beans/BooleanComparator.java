@@ -9,7 +9,7 @@ public class BooleanComparator {
     this.bool = bool;
   }
 
-  public BooleanComparator and(boolean anotherBoolean) {
+  public BooleanComparator and(final boolean anotherBoolean) {
     return new BooleanComparator(this.bool && anotherBoolean);
   }
 

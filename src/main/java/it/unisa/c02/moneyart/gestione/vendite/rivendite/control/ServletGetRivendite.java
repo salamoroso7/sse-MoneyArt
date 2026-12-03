@@ -23,10 +23,10 @@ public class ServletGetRivendite extends HttpServlet {
 
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
-    String action = request.getParameter("action");
+    final String action = request.getParameter("action");
 
     Rivendita.Stato stato = null;
     boolean tutteLeRivendite = false;
@@ -44,21 +44,21 @@ public class ServletGetRivendite extends HttpServlet {
         break;
     }
 
-    boolean ajax = "XMLHttpRequest".equals(request.getHeader("X-Requested-With"));
+    final boolean ajax = "XMLHttpRequest".equals(request.getHeader("X-Requested-With"));
 
     if (!ajax) {
-      List<Rivendita> rivendite = tutteLeRivendite
+      final List<Rivendita> rivendite = tutteLeRivendite
           ? rivenditaService.getResells() : rivenditaService.getResellsByState(stato);
       request.setAttribute("rivendite", rivendite);
       return;
     }
 
-    String criteria = request.getParameter("criteria");
-    String order = request.getParameter("order");
-    boolean sortRequested = criteria != null && order != null
+    final String criteria = request.getParameter("criteria");
+    final String order = request.getParameter("order");
+    final boolean sortRequested = criteria != null && order != null
         && ("Prezzo".equals(criteria) || "Followers".equals(criteria));
-    Rivendita.Stato listState = sortRequested || !tutteLeRivendite ? stato : null;
-    List<ResaleListItemDto> rivendite =
+    final Rivendita.Stato listState = sortRequested || !tutteLeRivendite ? stato : null;
+    final List<ResaleListItemDto> rivendite =
         rivenditaService.getResaleList(listState, sortRequested ? criteria : null,
             sortRequested ? order : null);
     String json = new Gson().toJson(rivendite);

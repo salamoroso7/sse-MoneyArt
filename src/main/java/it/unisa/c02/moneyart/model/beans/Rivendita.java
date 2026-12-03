@@ -150,13 +150,13 @@ public class Rivendita {
    *         false altrimenti
    */
   @Override
-  public boolean equals(Object o) {
+  public boolean equals(final Object o) {
     if (this == o) {
       return true;
     }
 
-    Rivendita rivendita = (Rivendita) o;
-    BooleanComparator booleanComparator =
+    final Rivendita rivendita = (Rivendita) o;
+    final BooleanComparator booleanComparator =
         new BooleanComparator(Objects.equals(getPrezzo(), rivendita.getPrezzo()));
     return booleanComparator
         .and(Objects.equals(getId(), rivendita.getId()))

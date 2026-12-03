@@ -22,8 +22,8 @@ public class DataSourceProducer {
   @Produces
   public DataSource produce() throws NamingException {
     DataSource dataSource;
-    Context initCtx = new InitialContext();
-    Context envCtx = (Context) initCtx.lookup("java:comp/env");
+    final Context initCtx = new InitialContext();
+    final Context envCtx = (Context) initCtx.lookup("java:comp/env");
     dataSource = (DataSource) envCtx.lookup("jdbc/storage");
 
     return dataSource;

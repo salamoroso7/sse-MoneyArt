@@ -44,7 +44,7 @@ public class AstaLockingSingleton {
    *
    * @param asta l'asta per cui ottenere il lock
    */
-  public void lockAsta(Asta asta) {
+  public void lockAsta(final Asta asta) {
 
     createAndDestroyLock.lock();
     CountingLock countingLock = locks.get(asta.getId());
@@ -65,9 +65,9 @@ public class AstaLockingSingleton {
    *
    * @param asta l'asta per cui rilasciare il lock
    */
-  public void unlockAsta(Asta asta) {
+  public void unlockAsta(final Asta asta) {
     createAndDestroyLock.lock();
-    CountingLock countingLock = locks.get(asta.getId());
+    final CountingLock countingLock = locks.get(asta.getId());
     countingLock.setNumberOfLocks(countingLock.getNumberOfLocks() - 1);
     if (countingLock.getNumberOfLocks() == 0) {
       locks.remove(asta.getId());

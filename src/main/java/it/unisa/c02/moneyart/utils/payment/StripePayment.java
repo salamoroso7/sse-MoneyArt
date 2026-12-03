@@ -22,19 +22,19 @@ public class StripePayment implements PaymentAdapter {
    * @throws Exception in caso Stripe da un errore
    */
   @Override
-  public String makePayment(double amount) throws Exception {
-    Map<String, Object> paramsPrice = new HashMap<>();
+  public String makePayment(final double amount) throws Exception {
+    final Map<String, Object> paramsPrice = new HashMap<>();
     paramsPrice.put("unit_amount", (int) (amount * 100));
     paramsPrice.put("currency", "eur");
     paramsPrice.put("product", PRODUCT_ID);
-    Price price = Price.create(paramsPrice);
-    SessionCreateParams params =
+    final Price price = Price.create(paramsPrice);
+    final SessionCreateParams params =
         SessionCreateParams.builder().setMode(SessionCreateParams.Mode.PAYMENT)
             .setSuccessUrl(YOUR_DOMAIN + SUCCESS_URL).setCancelUrl(YOUR_DOMAIN + CANCEL_URL)
             .addLineItem(
                 SessionCreateParams.LineItem.builder().setQuantity(1L).setPrice(price.getId())
                     .build()).build();
-    Session session = Session.create(params);
+    final Session session = Session.create(params);
     return session.getUrl();
 
   }
@@ -47,7 +47,7 @@ public class StripePayment implements PaymentAdapter {
    * @throws Exception nel caso Stripe da errore
    */
   @Override
-  public double recievePayment(String paymentId) throws Exception {
+  public double recievePayment(final String paymentId) throws Exception {
     return Session.retrieve(paymentId).getAmountTotal() / 100.0;
   }
 

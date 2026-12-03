@@ -17,7 +17,7 @@ public interface PartecipazioneDao extends GenericDao<Partecipazione> {
    * @param id identificativo di un utente
    * @return la collezione di partecipazioni trovata nel database
    */
-  List<Partecipazione> doRetrieveAllByUserId(int id);
+  List<Partecipazione> doRetrieveAllByUserId(final int id);
 
   /**
    * Ricerca nel database tutte le partecipazioni relative ad un'asta.
@@ -25,5 +25,5 @@ public interface PartecipazioneDao extends GenericDao<Partecipazione> {
    * @param id identificativo di un'asta
    * @return la collezione di partecipazioni trovata nel database
    */
-  List<Partecipazione> doRetrieveAllByAuctionId(int id);
+  List<Partecipazione> doRetrieveAllByAuctionId(final int id);
 }

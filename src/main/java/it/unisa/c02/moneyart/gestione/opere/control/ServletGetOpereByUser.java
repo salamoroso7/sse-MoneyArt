@@ -19,17 +19,17 @@ import javax.servlet.http.HttpServletResponse;
 @WebServlet(name = "ServletGetOpereOwner", value = "/getArtworksByUser")
 public class ServletGetOpereByUser extends HttpServlet {
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
-    String action = request.getParameter("action");
-    int id = Integer.parseInt(request.getParameter("id"));
+    final String action = request.getParameter("action");
+    final int id = Integer.parseInt(request.getParameter("id"));
     List<Opera> opere;
     if (action.equals("created")) {
       opere = operaService.getArtworkByUser(id);
     } else {
       opere = operaService.getArtworkByOwner(id);
     }
-    for (Opera opera : opere) {
+    for (final Opera opera : opere) {
       opera.setArtista(utenteService.getUserInformation(opera.getArtista().getId()));
     }
     request.setAttribute("opere", opere);

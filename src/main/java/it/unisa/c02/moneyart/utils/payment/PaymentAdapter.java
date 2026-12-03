@@ -13,7 +13,7 @@ public interface PaymentAdapter {
    * @return l'url dover reindirizzare l'utente per completare il pagamento
    * @throws Exception in caso il sistema esterno di pagamento causa un errore
    */
-  String makePayment(double amount) throws Exception;
+  String makePayment(final double amount) throws Exception;
 
   /**
    * Restituisce l'ammontare pagato dato l'id di un pagamento.
@@ -22,5 +22,5 @@ public interface PaymentAdapter {
    * @return l'ammontare speso nel pagamento
    * @throws Exception nel caso il servizio esterno di pagamento da errore
    */
-  double recievePayment(String paymentId) throws Exception;
+  double recievePayment(final String paymentId) throws Exception;
 }

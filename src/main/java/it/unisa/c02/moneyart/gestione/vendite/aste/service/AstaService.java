@@ -18,7 +18,7 @@ public interface AstaService {
    * @param id l'identificativo dell'asta
    * @return l'asta identificata dall'id
    */
-  Asta getAuction(int id);
+  Asta getAuction(final int id);
 
   /**
    * Restituisce tutte le aste esistenti sulla piattaforma.
@@ -33,7 +33,7 @@ public interface AstaService {
    * @param s stato delle aste da restituire
    * @return la lista di tutte le aste presenti sulla piattaforma in un determinato stato.
    */
-  List<Asta> getAuctionsByState(Asta.Stato s);
+  List<Asta> getAuctionsByState(final Asta.Stato s);
 
   List<AuctionListItemDto> getAuctionList(Asta.Stato s, String criteria, String order);
 
@@ -44,7 +44,7 @@ public interface AstaService {
    * @param s lo stato della rivendita
    * @return la lista ordinata
    */
-  List<Asta> getAuctionsSortedByPrice(String order, Asta.Stato s);
+  List<Asta> getAuctionsSortedByPrice(final String order, final Asta.Stato s);
 
   /**
    * Restituisce tutte le aste con un determinato stato ordinate in base ai follower dell'artista.
@@ -53,7 +53,7 @@ public interface AstaService {
    * @param s lo stato della rivendita
    * @return la lista ordinata
    */
-  List<Asta> getAuctionsSortedByArtistFollowers(String order, Asta.Stato s);
+  List<Asta> getAuctionsSortedByArtistFollowers(final String order, final Asta.Stato s);
 
   /**
    * Restituisce tutte le aste con un determinato stato ordinate in base alla scadenza.
@@ -62,7 +62,7 @@ public interface AstaService {
    * @param s lo stato della rivendita
    * @return la lista ordinata
    */
-  List<Asta> getAuctionsSortedByExpirationTime(String order, Asta.Stato s);
+  List<Asta> getAuctionsSortedByExpirationTime(final String order, final Asta.Stato s);
 
   /**
    * Permette di partecipare ad un asta facendo un'offerta
@@ -80,7 +80,7 @@ public interface AstaService {
    *       or notifica.allIstances() -> exists(n:notifica | notifica.getAsta(asta)
    *       and notifica.getUtente() = @pre.bestOffer(asta).getUtente() ) )
    */
-  boolean partecipateAuction(Utente utente, Asta asta, double offerta);
+  boolean partecipateAuction(final Utente utente, final Asta asta, final double offerta);
 
   /**
    * Aggiunge una nuova asta.
@@ -92,7 +92,7 @@ public interface AstaService {
    *      and asta.getOpera().getStato() = PREVENDITA
    * @post aste.allIstances() -> includes(asta) and asta.getOpera().getStato() = ALL_ASTA
    */
-  boolean addAsta(Asta asta);
+  boolean addAsta(final Asta asta);
 
   /**
    * Rimuove un'asta.
@@ -107,7 +107,7 @@ public interface AstaService {
    *       Exists(n:notifica | n.getAsta() = asta and n.getUtente = pre.bestOffer(asta).getUtente()
    *       and n.tipo = ANNULLAMENTO))
    */
-  boolean removeAsta(Asta asta);
+  boolean removeAsta(final Asta asta);
 
   /**
    * annulla un asta.
@@ -118,7 +118,7 @@ public interface AstaService {
    * @post asta.allIstances()  -> not includes(asta)
    *       and asta.getOpera().getStato() = PREVENDITA
    */
-  boolean annullaAsta(Asta asta);
+  boolean annullaAsta(final Asta asta);
 
   /**
    * Restituisce la migliore offerta fatta all'asta.
@@ -126,7 +126,7 @@ public interface AstaService {
    * @param asta l'asta da verificare
    * @return la migliore offerta per l'asta o null se non è presente alcuna offerta
    */
-  Partecipazione bestOffer(Asta asta);
+  Partecipazione bestOffer(final Asta asta);
 
   /**
    * Restituisce tutte le aste vinte da un utente.
@@ -134,7 +134,7 @@ public interface AstaService {
    * @param utente l'utente per cui bisogna cercare le aste vinte
    * @return le aste vinte dall'utente
    */
-  List<Asta> getWonAuctions(Utente utente);
+  List<Asta> getWonAuctions(final Utente utente);
 
   /**
    * Restituisce tutte le aste perse da un utente.
@@ -142,7 +142,7 @@ public interface AstaService {
    * @param utente l'utente per cui bisogna cercare le aste perse
    * @return le aste perse dall'utente
    */
-  List<Asta> getLostAuctions(Utente utente);
+  List<Asta> getLostAuctions(final Utente utente);
 
   /**
    * Restituisce tutte le aste in corso di un utente.
@@ -150,7 +150,7 @@ public interface AstaService {
    * @param utente l'utente per cui bisogna cercare le aste in corso
    * @return le aste in corso dell'utente
    */
-  List<Asta> getCurrentAuctions(Utente utente);
+  List<Asta> getCurrentAuctions(final Utente utente);
 
   /**
    * Restituisce lo storico di tutte le offerte.

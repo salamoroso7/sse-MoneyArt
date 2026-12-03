@@ -39,25 +39,25 @@ public class SegnalazioneDaoImpl implements SegnalazioneDao {
    * @param item l'oggetto da inserire nel database
    */
   @Override
-  public boolean doCreate(Segnalazione item) {
-    String sql = "INSERT INTO " + TABLE_NAME
+  public boolean doCreate(final Segnalazione item) {
+    final String sql = "INSERT INTO " + TABLE_NAME
         + "(id_asta,commento,letta) "
         + " VALUES(?, ? , ?) ";
 
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql,
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql,
              PreparedStatement.RETURN_GENERATED_KEYS)) {
       preparedStatement.setObject(1, item.getAsta().getId(), Types.INTEGER);
       preparedStatement.setObject(2, item.getCommento(), Types.VARCHAR);
       preparedStatement.setObject(3, item.isLetta(), Types.BOOLEAN);
 
       preparedStatement.executeUpdate();
-      ResultSet resultSet = preparedStatement.getGeneratedKeys();
+      final ResultSet resultSet = preparedStatement.getGeneratedKeys();
       resultSet.next();
       item.setId(resultSet.getInt(1));
       return true;
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
     return false;
@@ -70,22 +70,22 @@ public class SegnalazioneDaoImpl implements SegnalazioneDao {
    * @return l'item trovato nel database
    */
   @Override
-  public Segnalazione doRetrieveById(int id) {
-    String sql =
-        "select * from " + TABLE_NAME
+  public Segnalazione doRetrieveById(final int id) {
+    final String sql =
+        "select id, id_asta, commento, letta from " + TABLE_NAME
             + " where id = ? ";
 
     Segnalazione segnalazione = null;
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
 
       preparedStatement.setInt(1, id);
 
       ResultSet rs = preparedStatement.executeQuery();
       segnalazione = getSingleResultFromResultSet(rs);
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
     return segnalazione;
@@ -99,9 +99,9 @@ public class SegnalazioneDaoImpl implements SegnalazioneDao {
    * @return la collezione di item trovata nel database
    */
   @Override
-  public List<Segnalazione> doRetrieveAll(String filter) {
+  public List<Segnalazione> doRetrieveAll(final String filter) {
     String sql =
-        "select * from " + TABLE_NAME;
+        "select id, id_asta, commento, letta from " + TABLE_NAME;
 
     if (filter != null && !filter.equals("")) {
       sql += " ORDER BY " + filter;
@@ -110,13 +110,13 @@ public class SegnalazioneDaoImpl implements SegnalazioneDao {
     List<Segnalazione> segnalazioni = null;
 
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
 
       ResultSet rs = preparedStatement.executeQuery();
       segnalazioni = getMultipleResultFromResultSet(rs);
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
 
@@ -129,22 +129,22 @@ public class SegnalazioneDaoImpl implements SegnalazioneDao {
    * @param item l'item da aggiornare
    */
   @Override
-  public void doUpdate(Segnalazione item) {
-    String sql =
+  public void doUpdate(final Segnalazione item) {
+    final String sql =
         "UPDATE " + TABLE_NAME
             + " set id_asta = ?, commento = ?, letta = ? "
             + " where id = ?";
 
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
       preparedStatement.setObject(1, item.getAsta().getId(), Types.INTEGER);
       preparedStatement.setObject(2, item.getCommento(), Types.VARCHAR);
       preparedStatement.setObject(3, item.isLetta(), Types.BOOLEAN);
       preparedStatement.setObject(4, item.getId(), Types.INTEGER);
       preparedStatement.executeUpdate();
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
   }
@@ -156,19 +156,19 @@ public class SegnalazioneDaoImpl implements SegnalazioneDao {
    * @param item l'item da eliminare
    */
   @Override
-  public void doDelete(Segnalazione item) {
-    String sql =
+  public void doDelete(final Segnalazione item) {
+    final String sql =
         "delete from " + TABLE_NAME
             + " where id = ? ";
 
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
 
       preparedStatement.setObject(1, item.getId(), Types.INTEGER);
       preparedStatement.executeUpdate();
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
   }
@@ -181,22 +181,22 @@ public class SegnalazioneDaoImpl implements SegnalazioneDao {
    * @return una collezione di segnalazioni di una specifica asta
    */
   @Override
-  public List<Segnalazione> doRetrieveByAuctionId(int id) {
-    String sql =
-        "select * from " + TABLE_NAME
+  public List<Segnalazione> doRetrieveByAuctionId(final int id) {
+    final String sql =
+        "select id, id_asta, commento, letta from " + TABLE_NAME
             + " where id_asta = ? ";
 
     List<Segnalazione> segnalazioni = null;
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
 
       preparedStatement.setInt(1, id);
 
       ResultSet rs = preparedStatement.executeQuery();
       segnalazioni = getMultipleResultFromResultSet(rs);
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
 
@@ -211,14 +211,14 @@ public class SegnalazioneDaoImpl implements SegnalazioneDao {
    * @return l'oggetto Segnalazione
    * @throws SQLException l'eccezione sql lanciata in caso di errore
    */
-  private Segnalazione getSingleResultFromResultSet(ResultSet rs) throws SQLException {
+  private Segnalazione getSingleResultFromResultSet(final ResultSet rs) throws SQLException {
     Segnalazione segnalazione = null;
 
     if (rs.next()) {
       segnalazione = new Segnalazione();
       segnalazione.setId(rs.getObject("id", Integer.class));
 
-      Asta asta = new Asta();
+      final Asta asta = new Asta();
       asta.setId(rs.getObject("id_asta", Integer.class));
       segnalazione.setAsta(asta);
 
@@ -237,13 +237,13 @@ public class SegnalazioneDaoImpl implements SegnalazioneDao {
    * @return la collezione di oggetti Segnalazione
    * @throws SQLException l'eccezione sql lanciata in caso di errore
    */
-  private List<Segnalazione> getMultipleResultFromResultSet(ResultSet rs) throws SQLException {
-    List<Segnalazione> segnalazioni = new ArrayList<>();
+  private List<Segnalazione> getMultipleResultFromResultSet(final ResultSet rs) throws SQLException {
+    final List<Segnalazione> segnalazioni = new ArrayList<>();
     while (rs.next()) {
-      Segnalazione segnalazione = new Segnalazione();
+      final Segnalazione segnalazione = new Segnalazione();
       segnalazione.setId(rs.getObject("id", Integer.class));
 
-      Asta asta = new Asta();
+      final Asta asta = new Asta();
       asta.setId(rs.getObject("id_asta", Integer.class));
       segnalazione.setAsta(asta);
 

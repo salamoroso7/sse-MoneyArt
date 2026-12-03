@@ -23,9 +23,9 @@ public class ServletGetAste extends HttpServlet {
 
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
           throws ServletException, IOException {
-    String action = request.getParameter("action");
+    final String action = request.getParameter("action");
     Asta.Stato stato = null;
 
     switch (action) {
@@ -39,23 +39,23 @@ public class ServletGetAste extends HttpServlet {
         break;
     }
 
-    boolean ajax = "XMLHttpRequest".equals(request.getHeader("X-Requested-With"));
+    final boolean ajax = "XMLHttpRequest".equals(request.getHeader("X-Requested-With"));
 
     if (!ajax) {
-      List<Asta> aste = stato == null
+      final List<Asta> aste = stato == null
           ? astaService.getAllAuctions() : astaService.getAuctionsByState(stato);
       request.setAttribute("aste", aste);
       return;
     }
 
-    String criteria = request.getParameter("criteria");
-    String order = request.getParameter("order");
-    if (criteria == null || order == null) {
-      criteria = null;
-      order = null;
-    }
-
-    List<AuctionListItemDto> aste = astaService.getAuctionList(stato, criteria, order);
+    final String requestedCriteria = request.getParameter("criteria");
+    final String requestedOrder = request.getParameter("order");
+    final String criteria = requestedCriteria == null || requestedOrder == null
+        ? null : requestedCriteria;
+    final String order = requestedCriteria == null || requestedOrder == null
+        ? null : requestedOrder;
+    final List<AuctionListItemDto> aste =
+        astaService.getAuctionList(stato, criteria, order);
     String json = new Gson().toJson(aste);
     response.setContentType("application/json");
     response.setCharacterEncoding("UTF-8");

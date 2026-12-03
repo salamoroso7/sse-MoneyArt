@@ -21,19 +21,19 @@ public class ServletUserPage extends HttpServlet {
 
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
     Utente utente = (Utente) request.getSession().getAttribute("utente");
-    int id = utente.getId();
+    final int id = utente.getId();
     utente = utenteService.getUserInformation(id);
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/profiloUtente.jsp");
+    final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/profiloUtente.jsp");
     request.setAttribute("utente", utente);
     dispatcher.forward(request, response);
 
   }
 
   @Override
-  protected void doPost(HttpServletRequest request, HttpServletResponse response)
+  protected void doPost(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
   }

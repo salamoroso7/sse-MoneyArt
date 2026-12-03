@@ -63,25 +63,25 @@ public class MainContext implements ServletContextListener {
    *
    * @param sce l'evento di attivazione del sistema
    */
-  public void contextInitialized(ServletContextEvent sce) {
+  public void contextInitialized(final ServletContextEvent sce) {
     System.out.println("Startup web application");
     DataSource ds = null;
 
     try {
-      Context initCtx = new InitialContext();
-      Context envCtx = (Context) initCtx.lookup("java:comp/env");
+      final Context initCtx = new InitialContext();
+      final Context envCtx = (Context) initCtx.lookup("java:comp/env");
 
       ds = (DataSource) envCtx.lookup("jdbc/storage");
 
-    } catch (NamingException e) {
+    } catch (final NamingException e) {
       e.printStackTrace();
     }
 
     System.out.println("-- Ripristino dei timer persistenti --");
-    int timerRipristinati = initializeTimerService(ds);
+    final int timerRipristinati = initializeTimerService(ds);
     System.out.println("-- " + timerRipristinati + " timer sono stati ripristinati --");
 
-    ServletContext context = sce.getServletContext();
+    final ServletContext context = sce.getServletContext();
     context.setAttribute("DataSource", ds);
 
     System.out.println("DataSource creation: " + ds.toString());
@@ -96,10 +96,10 @@ public class MainContext implements ServletContextListener {
    *
    * @param sce l'evento di attivazione del sistema
    */
-  public void contextDestroyed(ServletContextEvent sce) {
-    ServletContext context = sce.getServletContext();
+  public void contextDestroyed(final ServletContextEvent sce) {
+    final ServletContext context = sce.getServletContext();
 
-    DataSource ds = (DataSource) context.getAttribute("DataSource");
+    final DataSource ds = (DataSource) context.getAttribute("DataSource");
     context.removeAttribute("DataSource");
     TimerScheduler.getInstance().shutdownTimers();
 
@@ -107,11 +107,11 @@ public class MainContext implements ServletContextListener {
   }
 
 
-  private int initializeTimerService(DataSource dataSource) {
-    TimerScheduler timerService = TimerScheduler.getInstance();
-    TimerService avviaAsta = astaService;
+  private int initializeTimerService(final DataSource dataSource) {
+    final TimerScheduler timerService = TimerScheduler.getInstance();
+    final TimerService avviaAsta = astaService;
     timerService.registerTimedService("avviaAsta", avviaAsta);
-    TimerService terminaAsta = astaService;
+    final TimerService terminaAsta = astaService;
     timerService.registerTimedService("terminaAsta", terminaAsta);
 
     return timerService.retrivePersistentTimers();

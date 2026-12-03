@@ -20,10 +20,10 @@ import javax.servlet.http.HttpServletResponse;
 public class ServletRicercaOpera extends HttpServlet {
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
-    String name = request.getParameter("name");
-    List<Opera> opere = operaService.searchOpera(name);
+    final String name = request.getParameter("name");
+    final List<Opera> opere = operaService.searchOpera(name);
     request.setAttribute("opereCercate", opere);
 
 

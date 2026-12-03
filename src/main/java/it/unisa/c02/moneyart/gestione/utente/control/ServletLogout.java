@@ -18,14 +18,14 @@ import javax.servlet.http.HttpSession;
 public class ServletLogout extends HttpServlet {
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
-    HttpSession session = request.getSession();
+    final HttpSession session = request.getSession();
 
     session.invalidate();
 
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/home.jsp");
+    final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/home.jsp");
     dispatcher.forward(request, response);
   }
 

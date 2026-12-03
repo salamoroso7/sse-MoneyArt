@@ -24,19 +24,19 @@ public class ServletNuovaOfferta extends HttpServlet {
 
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
 
-    Utente utente1 = (Utente) request.getSession().getAttribute("utente");
-    Utente utente = utenteService.getUserInformation(utente1.getId());
+    final Utente utente1 = (Utente) request.getSession().getAttribute("utente");
+    final Utente utente = utenteService.getUserInformation(utente1.getId());
     utente.setFotoProfilo(null);
     utente.setPartecipazioni(null);
     utente.setNotifiche(null);
     utente.setOpereInPossesso(null);
     utente.setOpereCreate(null);
 
-    String json = new Gson().toJson(utente);
+    final String json = new Gson().toJson(utente);
     response.setContentType("application/json");
     response.setCharacterEncoding("UTF-8");
     response.getWriter().write(json);
@@ -44,25 +44,25 @@ public class ServletNuovaOfferta extends HttpServlet {
   }
 
   @Override
-  protected void doPost(HttpServletRequest request, HttpServletResponse response)
+  protected void doPost(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
     int astaId;
     double offerta;
-    RequestDispatcher dispatcher;
+    final RequestDispatcher dispatcher;
 
-    Utente utente = (Utente) request.getSession().getAttribute("utente");
+    final Utente utente = (Utente) request.getSession().getAttribute("utente");
     astaId = Integer.parseInt(request.getParameter("asta"));
     offerta = Double.parseDouble(request.getParameter("offerta"));
 
-    Asta asta = astaService.getAuction(astaId);
+    final Asta asta = astaService.getAuction(astaId);
 
-    boolean offertaOk = astaService.partecipateAuction(utente, asta, offerta);
+    final boolean offertaOk = astaService.partecipateAuction(utente, asta, offerta);
     if (offertaOk) {
       request.getSession().removeAttribute("utente");
       request.getSession().setAttribute("utente", utente);
     }
-    String json = new Gson().toJson(offertaOk);
+    final String json = new Gson().toJson(offertaOk);
 
     response.setContentType("application/json");
     response.setCharacterEncoding("UTF-8");

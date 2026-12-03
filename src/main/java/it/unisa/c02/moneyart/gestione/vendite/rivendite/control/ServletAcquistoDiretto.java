@@ -20,14 +20,14 @@ import javax.servlet.http.HttpServletResponse;
 public class ServletAcquistoDiretto extends HttpServlet {
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
-    Integer idRivendita = Integer.parseInt(request.getParameter("idRivendita"));
-    Utente utente = (Utente) request.getSession().getAttribute("utente");
-    Integer idUtente = utente.getId();
+    final Integer idRivendita = Integer.parseInt(request.getParameter("idRivendita"));
+    final Utente utente = (Utente) request.getSession().getAttribute("utente");
+    final Integer idUtente = utente.getId();
     rivenditaService.buy(idRivendita, idUtente);
-    RequestDispatcher dispatcher =
+    final RequestDispatcher dispatcher =
         request.getRequestDispatcher("/pages/opereUtente.jsp");
     dispatcher.forward(request, response);
   }

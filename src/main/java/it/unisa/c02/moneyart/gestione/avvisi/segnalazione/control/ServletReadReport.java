@@ -19,11 +19,11 @@ public class ServletReadReport extends HttpServlet {
 
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
-    String action = request.getParameter("action");
-    Segnalazione segnalazione =
+    final String action = request.getParameter("action");
+    final Segnalazione segnalazione =
         segnalazioneService.getReport(Integer.parseInt(request.getParameter("idReport")));
 
     switch (action) {

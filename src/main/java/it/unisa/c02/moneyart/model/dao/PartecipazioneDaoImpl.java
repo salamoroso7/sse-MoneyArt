@@ -40,14 +40,14 @@ public class PartecipazioneDaoImpl implements PartecipazioneDao {
    * @param item l'oggetto da inserire nel database
    */
   @Override
-  public boolean doCreate(Partecipazione item) {
-    String sql = "INSERT INTO " + TABLE_NAME
+  public boolean doCreate(final Partecipazione item) {
+    final String sql = "INSERT INTO " + TABLE_NAME
         + "(id_utente, id_asta, offerta) "
         + " VALUES (?, ?, ?) ";
 
     try (
-        Connection connection = ds.getConnection();
-        PreparedStatement preparedStatement = connection.prepareStatement(sql,
+        final Connection connection = ds.getConnection();
+        final PreparedStatement preparedStatement = connection.prepareStatement(sql,
             PreparedStatement.RETURN_GENERATED_KEYS)) {
 
       preparedStatement.setObject(1, item.getUtente().getId(), Types.INTEGER);
@@ -56,11 +56,11 @@ public class PartecipazioneDaoImpl implements PartecipazioneDao {
 
       preparedStatement.executeUpdate();
 
-      ResultSet resultSet = preparedStatement.getGeneratedKeys();
+      final ResultSet resultSet = preparedStatement.getGeneratedKeys();
       resultSet.next();
       item.setId(resultSet.getInt(1));
       return true;
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
 
     }
@@ -74,22 +74,22 @@ public class PartecipazioneDaoImpl implements PartecipazioneDao {
    * @return l'item trovato nel database
    */
   @Override
-  public Partecipazione doRetrieveById(int id) {
-    String sql =
-        "select * from " + TABLE_NAME
+  public Partecipazione doRetrieveById(final int id) {
+    final String sql =
+        "select id, id_utente, id_asta, offerta from " + TABLE_NAME
             + " where id = ? ";
 
     Partecipazione partecipazione = null;
 
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
       preparedStatement.setInt(1, id);
 
       ResultSet rs = preparedStatement.executeQuery();
       partecipazione = getSingleResultFromResultSet(rs);
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
 
@@ -104,22 +104,22 @@ public class PartecipazioneDaoImpl implements PartecipazioneDao {
    * @return la collezione di item trovata nel database
    */
   @Override
-  public List<Partecipazione> doRetrieveAll(String filter) {
+  public List<Partecipazione> doRetrieveAll(final String filter) {
 
-    String sql = "select * from " + TABLE_NAME;
+    String sql = "select id, id_utente, id_asta, offerta from " + TABLE_NAME;
     List<Partecipazione> partecipanti = null;
 
     if (filter != null && !filter.equals("")) {
       sql += " ORDER BY" + filter;
     }
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
 
       ResultSet rs = preparedStatement.executeQuery();
       partecipanti = getMultipleResultFromResultSet(rs);
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
 
@@ -134,21 +134,21 @@ public class PartecipazioneDaoImpl implements PartecipazioneDao {
    *         in base al prezzo in maniera crescente
    */
   @Override
-  public List<Partecipazione> doRetrieveAllByAuctionId(int id) {
-    String sql = "select * from " + TABLE_NAME
+  public List<Partecipazione> doRetrieveAllByAuctionId(final int id) {
+    final String sql = "select id, id_utente, id_asta, offerta from " + TABLE_NAME
         + " where id_asta = ? ORDER BY offerta ASC";
 
     List<Partecipazione> partecipazioni = null;
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
       preparedStatement.setInt(1, id);
 
       ResultSet rs = preparedStatement.executeQuery();
 
       partecipazioni = getMultipleResultFromResultSet(rs);
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
 
@@ -163,14 +163,14 @@ public class PartecipazioneDaoImpl implements PartecipazioneDao {
    * @return la collezione di partecipazioni trovata nel database
    */
   @Override
-  public List<Partecipazione> doRetrieveAllByUserId(int id) {
-    String sql = "select * from " + TABLE_NAME
+  public List<Partecipazione> doRetrieveAllByUserId(final int id) {
+    final String sql = "select id, id_utente, id_asta, offerta from " + TABLE_NAME
         + " where id_utente = ?";
 
     List<Partecipazione> partecipazioni = null;
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
 
       preparedStatement.setInt(1, id);
 
@@ -178,7 +178,7 @@ public class PartecipazioneDaoImpl implements PartecipazioneDao {
 
       partecipazioni = getMultipleResultFromResultSet(rs);
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
 
@@ -191,21 +191,21 @@ public class PartecipazioneDaoImpl implements PartecipazioneDao {
    * @param item l'item da aggiornare
    */
   @Override
-  public void doUpdate(Partecipazione item) {
-    String sql = "UPDATE " + TABLE_NAME
+  public void doUpdate(final Partecipazione item) {
+    final String sql = "UPDATE " + TABLE_NAME
         + " set id_utente = ?, id_asta = ? , offerta = ? "
         + " where id = ?";
 
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
       preparedStatement.setObject(1, item.getUtente().getId(), Types.INTEGER);
       preparedStatement.setObject(2, item.getAsta().getId(), Types.INTEGER);
       preparedStatement.setObject(3, item.getOfferta(), Types.DOUBLE);
       preparedStatement.setObject(4, item.getId(), Types.INTEGER);
       preparedStatement.executeUpdate();
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
   }
@@ -216,18 +216,18 @@ public class PartecipazioneDaoImpl implements PartecipazioneDao {
    * @param item l'item da eliminare
    */
   @Override
-  public void doDelete(Partecipazione item) {
-    String sql = "delete from " + TABLE_NAME
+  public void doDelete(final Partecipazione item) {
+    final String sql = "delete from " + TABLE_NAME
         + " where id = ? ";
 
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
       preparedStatement.setObject(1, item.getId(), Types.INTEGER);
 
       preparedStatement.executeUpdate();
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
   }
@@ -240,18 +240,18 @@ public class PartecipazioneDaoImpl implements PartecipazioneDao {
    * @return l'oggetto Partecipazione
    * @throws SQLException l'eccezione sql lanciata in caso di errore
    */
-  private Partecipazione getSingleResultFromResultSet(ResultSet rs) throws SQLException {
+  private Partecipazione getSingleResultFromResultSet(final ResultSet rs) throws SQLException {
     Partecipazione partecipazione = null;
 
     if (rs.next()) {
       partecipazione = new Partecipazione();
       partecipazione.setId(rs.getObject("id", Integer.class));
 
-      Utente utente = new Utente();
+      final Utente utente = new Utente();
       utente.setId(rs.getObject("id_utente", Integer.class));
       partecipazione.setUtente(utente);
 
-      Asta asta = new Asta();
+      final Asta asta = new Asta();
       asta.setId(rs.getObject("id_asta", Integer.class));
       partecipazione.setAsta(asta);
 
@@ -269,18 +269,18 @@ public class PartecipazioneDaoImpl implements PartecipazioneDao {
    * @return la collezione di oggetti Partecipazione
    * @throws SQLException l'eccezione sql lanciata in caso di errore
    */
-  private List<Partecipazione> getMultipleResultFromResultSet(ResultSet rs) throws SQLException {
-    List<Partecipazione> partecipanti = new ArrayList<>();
+  private List<Partecipazione> getMultipleResultFromResultSet(final ResultSet rs) throws SQLException {
+    final List<Partecipazione> partecipanti = new ArrayList<>();
     while (rs.next()) {
-      Partecipazione partecipazione = new Partecipazione();
+      final Partecipazione partecipazione = new Partecipazione();
 
       partecipazione.setId(rs.getObject("id", Integer.class));
 
-      Utente utente = new Utente();
+      final Utente utente = new Utente();
       utente.setId(rs.getObject("id_utente", Integer.class));
       partecipazione.setUtente(utente);
 
-      Asta asta = new Asta();
+      final Asta asta = new Asta();
       asta.setId(rs.getObject("id_asta", Integer.class));
       partecipazione.setAsta(asta);
 

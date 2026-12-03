@@ -22,20 +22,20 @@ import javax.servlet.http.HttpSession;
 public class ServletFollow extends HttpServlet {
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
-    HttpSession session = request.getSession();
+    final HttpSession session = request.getSession();
 
-    Utente utente = (Utente) session.getAttribute("utente");
-    String action = request.getParameter("action");
+    final Utente utente = (Utente) session.getAttribute("utente");
+    final String action = request.getParameter("action");
 
-    boolean ajax = "XMLHttpRequest".equals(request.getHeader("X-Requested-With"));
+    final boolean ajax = "XMLHttpRequest".equals(request.getHeader("X-Requested-With"));
     boolean flag;
 
     switch (action) {
       case "follow":
-        int idFollowed = Integer.parseInt(request.getParameter("followed"));
-        Utente followed = utenteService.getUserInformation(idFollowed);
+        final int idFollowed = Integer.parseInt(request.getParameter("followed"));
+        final Utente followed = utenteService.getUserInformation(idFollowed);
 
         if (!utenteService.follow(utente, followed)) {
           utenteService.unfollow(utente);
@@ -57,12 +57,12 @@ public class ServletFollow extends HttpServlet {
     }
 
     if (ajax) {
-      String json = new Gson().toJson(flag);
+      final String json = new Gson().toJson(flag);
       response.setContentType("application/json");
       response.setCharacterEncoding("UTF-8");
       response.getWriter().write(json);
     } else {
-      RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/profiloUtente.jsp");
+      final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/profiloUtente.jsp");
       dispatcher.forward(request, response);
     }
 

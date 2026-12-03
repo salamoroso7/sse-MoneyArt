@@ -9,37 +9,37 @@ import java.util.List;
  */
 public interface UtenteService {
 
-  Utente checkUser(String username, String password);
+  Utente checkUser(final String username, final String password);
 
-  Utente getUserInformation(int id);
+  Utente getUserInformation(final int id);
 
-  Utente getUserInformation(String username);
+  Utente getUserInformation(final String username);
 
-  boolean signUpUser(Utente utente);
+  boolean signUpUser(final Utente utente);
 
-  void updateUser(Utente utente);
+  void updateUser(final Utente utente);
 
   List<Utente> getAllUsers();
 
-  List<Utente> getUsersSortedByFollowers(String order);
+  List<Utente> getUsersSortedByFollowers(final String order);
 
-  List<Utente> searchUsers(String txt);
+  List<Utente> searchUsers(final String txt);
 
-  boolean checkUsername(String username);
+  boolean checkUsername(final String username);
 
-  boolean checkEmail(String email);
+  boolean checkEmail(final String email);
 
-  boolean follow(Utente follower, Utente followed);
+  boolean follow(final Utente follower, final Utente followed);
 
-  boolean unfollow(Utente follower);
+  boolean unfollow(final Utente follower);
 
-  boolean deposit(Utente utente, double amount);
+  boolean deposit(final Utente utente, final double amount);
 
-  boolean withdraw(Utente utente, double amount);
+  boolean withdraw(final Utente utente, final double amount);
 
-  double getBalance(Utente utente);
+  double getBalance(final Utente utente);
 
-  byte[] encryptPassword(String password);
+  byte[] encryptPassword(final String password);
 
 
 

@@ -28,29 +28,29 @@ public class ServletSignup extends HttpServlet {
   }
 
   @Override
-  protected void doPost(HttpServletRequest request, HttpServletResponse response)
+  protected void doPost(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
-    HttpSession session = request.getSession();
+    final HttpSession session = request.getSession();
 
-    String name = request.getParameter("name");
-    String surname = request.getParameter("surname");
-    String email = request.getParameter("email");
-    String username = request.getParameter("username");
-    String password = request.getParameter("password");
+    final String name = request.getParameter("name");
+    final String surname = request.getParameter("surname");
+    final String email = request.getParameter("email");
+    final String username = request.getParameter("username");
+    final String password = request.getParameter("password");
 
-    Utente utente = new Utente(name, surname, null, email, username, new Utente(),
+    final Utente utente = new Utente(name, surname, null, email, username, new Utente(),
         utenteService.encryptPassword(password), 0D);
 
-    boolean notFound = utenteService.signUpUser(utente);
+    final boolean notFound = utenteService.signUpUser(utente);
 
 
     if (notFound) {
       session.setAttribute("utente", utente);
-      RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/home.jsp");
+      final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/home.jsp");
       dispatcher.forward(request, response);
     } else {
       request.setAttribute("error", "Esiste già un account con questi dati, riprova!");
-      RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/signup.jsp");
+      final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/signup.jsp");
       dispatcher.forward(request, response);
     }
   }

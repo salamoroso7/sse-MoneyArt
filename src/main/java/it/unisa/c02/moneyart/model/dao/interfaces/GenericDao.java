@@ -15,7 +15,7 @@ public interface GenericDao<T> {
    * @param item l'oggetto da inserire nel database
    * @return true se l'inserimento nel database è andato a buon fine, false altrimenti
    */
-  boolean doCreate(T item);
+  boolean doCreate(final T item);
 
   /**
    * Ricerca nel database un item tramite un identificativo unico.
@@ -23,7 +23,7 @@ public interface GenericDao<T> {
    * @param id l'identificativo dell'item
    * @return l'item trovato nel database
    */
-  T doRetrieveById(int id);
+  T doRetrieveById(final int id);
 
   /**
    * Ricerca nel database tutti gli item, eventualmente ordinati
@@ -32,19 +32,19 @@ public interface GenericDao<T> {
    * @param filter filtro di ordinamento delle tuple
    * @return la collezione di item trovata nel database
    */
-  List<T> doRetrieveAll(String filter);
+  List<T> doRetrieveAll(final String filter);
 
   /**
    * Aggiorna l'item nel database.
    *
    * @param item l'item da aggiornare
    */
-  void doUpdate(T item);
+  void doUpdate(final T item);
 
   /**
    * Elimina l'item dal database.
    *
    * @param item l'item da eliminare
    */
-  void doDelete(T item);
+  void doDelete(final T item);
 }

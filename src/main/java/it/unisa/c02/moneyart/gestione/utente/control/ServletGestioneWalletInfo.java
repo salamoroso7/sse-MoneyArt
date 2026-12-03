@@ -18,14 +18,14 @@ import javax.servlet.http.HttpServletResponse;
 @WebServlet(name = "ServletGestioneWalletInfo", value = "/walletInfo")
 public class ServletGestioneWalletInfo extends HttpServlet {
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
     Utente utente = (Utente) request.getSession().getAttribute("utente");
-    int id = utente.getId();
+    final int id = utente.getId();
     utente = utenteService.getUserInformation(id);
     request.setAttribute("utente", utente);
 
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/wallet.jsp");
+    final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/wallet.jsp");
     dispatcher.forward(request, response);
   }
 

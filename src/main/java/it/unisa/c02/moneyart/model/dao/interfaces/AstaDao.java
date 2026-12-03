@@ -19,7 +19,7 @@ public interface AstaDao extends GenericDao<Asta> {
    * @param s lo stato in cui si devono trovare le aste cercate
    * @return tutte le aste che si trovano nello stato s
    */
-  List<Asta> doRetrieveByStato(Asta.Stato s);
+  List<Asta> doRetrieveByStato(final Asta.Stato s);
 
   List<AuctionListItemDto> doRetrieveListByState(Asta.Stato s);
 
@@ -31,5 +31,5 @@ public interface AstaDao extends GenericDao<Asta> {
    * @param id l'identificativo dell'opera di cui si vogliono recuperare le aste
    * @return le aste associate all'opera specificata
    */
-  List<Asta> doRetrieveByOperaId(int id);
+  List<Asta> doRetrieveByOperaId(final int id);
 }

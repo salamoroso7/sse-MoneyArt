@@ -34,7 +34,7 @@ public class SegnalazioneServiceImpl implements SegnalazioneService {
    * @return lista di tutte le segnalazioni
    */
   @Override
-  public List<Segnalazione> getReports(String filter) {
+  public List<Segnalazione> getReports(final String filter) {
     return segnalazioneDao.doRetrieveAll(filter);
   }
 
@@ -45,7 +45,7 @@ public class SegnalazioneServiceImpl implements SegnalazioneService {
    * @return segnalazione
    */
   @Override
-  public Segnalazione getReport(int id) {
+  public Segnalazione getReport(final int id) {
     return segnalazioneDao.doRetrieveById(id);
   }
 
@@ -57,7 +57,7 @@ public class SegnalazioneServiceImpl implements SegnalazioneService {
    * @post Segnalazione.allIstances() -> exists(s:Segnalazione | s = segnalazione)
    */
   @Override
-  public boolean addReport(Segnalazione segnalazione) {
+  public boolean addReport(final Segnalazione segnalazione) {
     return segnalazioneDao.doCreate(segnalazione);
   }
 

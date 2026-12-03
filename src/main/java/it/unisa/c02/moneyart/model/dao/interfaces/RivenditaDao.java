@@ -15,7 +15,7 @@ public interface RivenditaDao extends GenericDao<Rivendita> {
    * @param s stato della rivendita
    * @return la collezione di partecipazioni trovata nel database
    */
-  List<Rivendita> doRetrieveByStato(Rivendita.Stato s);
+  List<Rivendita> doRetrieveByStato(final Rivendita.Stato s);
 
   List<ResaleListItemDto> doRetrieveListByState(Rivendita.Stato s);
 

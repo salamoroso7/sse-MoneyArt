@@ -31,7 +31,7 @@ public class ServletFotoOpera extends HttpServlet {
 
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
     int idOpera;
@@ -39,16 +39,16 @@ public class ServletFotoOpera extends HttpServlet {
 
     idOpera = Integer.parseInt(request.getParameter("id"));
 
-    Opera opera = operaService.getArtwork(idOpera);
+    final Opera opera = operaService.getArtwork(idOpera);
     if (opera == null) {
       response.sendError(HttpServletResponse.SC_BAD_REQUEST, "opera non trovato");
       return;
     }
-    Blob imgBlob = opera.getImmagine();
+    final Blob imgBlob = opera.getImmagine();
     byte[] imageBytes;
     try {
       imageBytes = imgBlob.getBytes(1, (int) imgBlob.length());
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
           "errore durante il processamento dell'immagine");
       return;

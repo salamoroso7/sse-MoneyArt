@@ -16,10 +16,10 @@ import javax.servlet.http.HttpServletResponse;
 @WebServlet(name = "ServletAsteAdmin", value = "/asteAdmin")
 public class ServletAsteAdmin extends HttpServlet {
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/admin/asteAdmin.jsp");
+    final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/admin/asteAdmin.jsp");
     dispatcher.forward(request, response);
   }
 

@@ -40,9 +40,9 @@ public class ContractProducer {
     return Credentials.create(PRIVATE_KEY);
   }
 
-  private static MoneyArtNft loadContract(String contractAddress, Web3j web3j,
-                                          Credentials credentials,
-                                          ContractGasProvider contractGasProvider) {
+  private static MoneyArtNft loadContract(final String contractAddress, final Web3j web3j,
+                                          final Credentials credentials,
+                                          final ContractGasProvider contractGasProvider) {
     return MoneyArtNft.load(contractAddress, web3j, credentials, contractGasProvider);
   }
 

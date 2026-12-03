@@ -21,13 +21,13 @@ import javax.servlet.http.HttpServletResponse;
 @WebServlet(name = "ServletRiceviTransazione", value = "/recivePayment")
 public class ServletRiceviTransazione extends HttpServlet {
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
     String stripeId = request.getParameter("session_id");
     String payPalId = request.getParameter("paymentId");
     String paymentId;
     PaymentAdapter paymentReciverAdapter;
-    Utente utente = (Utente) request.getSession().getAttribute("utente");
+    final Utente utente = (Utente) request.getSession().getAttribute("utente");
     if (stripeId != null) {
       paymentReciverAdapter = new StripePayment();
       paymentId = stripeId;
@@ -37,12 +37,12 @@ public class ServletRiceviTransazione extends HttpServlet {
       paymentId = payPalId;
     }
     try {
-      double amount = paymentReciverAdapter.recievePayment(paymentId);
+      final double amount = paymentReciverAdapter.recievePayment(paymentId);
       utenteService.deposit(utente, amount);
       request.getRequestDispatcher("/walletInfo")
           .forward(request, response);
 
-    } catch (Exception e) {
+    } catch (final Exception e) {
       response.sendError(HttpServletResponse.SC_BAD_REQUEST, "qualcosa è andato storto");
       e.printStackTrace();
     }

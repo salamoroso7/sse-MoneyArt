@@ -41,14 +41,14 @@ public class NotificaDaoImpl implements NotificaDao {
    * @param item l'oggetto da inserire nel database
    */
   @Override
-  public boolean doCreate(Notifica item) {
+  public boolean doCreate(final Notifica item) {
 
-    String sql = "INSERT INTO " + TABLE_NAME
+    final String sql = "INSERT INTO " + TABLE_NAME
         + "(id_utente, id_rivendita, id_asta, letta, tipo, contenuto) "
         + " VALUES(?, ?, ?, ?, ?, ?) ";
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql,
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql,
              PreparedStatement.RETURN_GENERATED_KEYS)) {
       preparedStatement.setObject(1, item.getUtente().getId(), Types.INTEGER);
       preparedStatement.setObject(2, item.getRivendita().getId(), Types.INTEGER);
@@ -57,11 +57,11 @@ public class NotificaDaoImpl implements NotificaDao {
       preparedStatement.setObject(5, item.getTipo().toString(), Types.VARCHAR);
       preparedStatement.setObject(6, item.getContenuto(), Types.VARCHAR);
       preparedStatement.executeUpdate();
-      ResultSet resultSet = preparedStatement.getGeneratedKeys();
+      final ResultSet resultSet = preparedStatement.getGeneratedKeys();
       resultSet.next();
       item.setId(resultSet.getInt(1));
       return true;
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
     return false;
@@ -74,21 +74,21 @@ public class NotificaDaoImpl implements NotificaDao {
    * @return l'item trovato nel database
    */
   @Override
-  public Notifica doRetrieveById(int id) {
-    String sql =
-        "select * from " + TABLE_NAME
+  public Notifica doRetrieveById(final int id) {
+    final String sql =
+        "select id, id_utente, id_rivendita, id_asta, letta, tipo, contenuto from " + TABLE_NAME
             + " where id = ? ";
     Notifica notifica = null;
 
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
       preparedStatement.setInt(1, id);
 
       ResultSet rs = preparedStatement.executeQuery();
       notifica = getSingleResultFromResultSet(rs);
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
     return notifica;
@@ -102,21 +102,21 @@ public class NotificaDaoImpl implements NotificaDao {
    * @return la collezione di item trovata nel database
    */
   @Override
-  public List<Notifica> doRetrieveAll(String filter) {
-    String sql = "select * from " + TABLE_NAME;
+  public List<Notifica> doRetrieveAll(final String filter) {
+    String sql = "select id, id_utente, id_rivendita, id_asta, letta, tipo, contenuto from " + TABLE_NAME;
     List<Notifica> notifiche = null;
     if (filter != null && !filter.equals("")) {
       sql += " ORDER BY " + filter;
     }
 
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
       ResultSet rs = preparedStatement.executeQuery();
       notifiche = getMultipleResultFromResultSet(rs);
 
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
     return notifiche;
@@ -128,14 +128,14 @@ public class NotificaDaoImpl implements NotificaDao {
    * @param item l'item da aggiornare
    */
   @Override
-  public void doUpdate(Notifica item) {
-    String sql = "UPDATE " + TABLE_NAME
+  public void doUpdate(final Notifica item) {
+    final String sql = "UPDATE " + TABLE_NAME
         + " set id_utente = ?, id_rivendita = ? ,id_asta = ? , letta = ?, tipo = ?,contenuto = ? "
         + " where id = ?";
 
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
       preparedStatement.setObject(1, item.getUtente().getId(), Types.INTEGER);
       preparedStatement.setObject(2, item.getRivendita().getId(), Types.INTEGER);
       preparedStatement.setObject(3, item.getAsta().getId(), Types.INTEGER);
@@ -145,7 +145,7 @@ public class NotificaDaoImpl implements NotificaDao {
       preparedStatement.setObject(7, item.getId(), Types.INTEGER);
       preparedStatement.executeUpdate();
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
   }
@@ -156,19 +156,19 @@ public class NotificaDaoImpl implements NotificaDao {
    * @param item l'item da eliminare
    */
   @Override
-  public void doDelete(Notifica item) {
-    String sql = "delete from " + TABLE_NAME
+  public void doDelete(final Notifica item) {
+    final String sql = "delete from " + TABLE_NAME
         + " where id = ? ";
 
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
       preparedStatement.setObject(1, item.getId(), Types.INTEGER);
 
       preparedStatement.executeUpdate();
 
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
 
@@ -181,20 +181,20 @@ public class NotificaDaoImpl implements NotificaDao {
    * @return tutte le notifiche destinate a utente
    */
   @Override
-  public List<Notifica> doRetrieveAllByUserId(int id) {
-    String sql = "select * from " + TABLE_NAME + " where id_utente = ? ";
+  public List<Notifica> doRetrieveAllByUserId(final int id) {
+    final String sql = "select id, id_utente, id_rivendita, id_asta, letta, tipo, contenuto from " + TABLE_NAME + " where id_utente = ? ";
     List<Notifica> notifiche = null;
 
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
       preparedStatement.setInt(1, id);
 
       ResultSet rs = preparedStatement.executeQuery();
       notifiche = getMultipleResultFromResultSet(rs);
 
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
     return notifiche;
@@ -207,19 +207,19 @@ public class NotificaDaoImpl implements NotificaDao {
    * @return tutte le notifiche che fanno riferimento ad asta
    */
   @Override
-  public List<Notifica> doRetrieveAllByAuctionId(int id) {
-    String sql = "select * from " + TABLE_NAME + " where id_asta = ? ";
+  public List<Notifica> doRetrieveAllByAuctionId(final int id) {
+    final String sql = "select id, id_utente, id_rivendita, id_asta, letta, tipo, contenuto from " + TABLE_NAME + " where id_asta = ? ";
     List<Notifica> notifiche = null;
 
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
       preparedStatement.setInt(1, id);
       ResultSet rs = preparedStatement.executeQuery();
       notifiche = getMultipleResultFromResultSet(rs);
 
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
     return notifiche;
@@ -232,20 +232,20 @@ public class NotificaDaoImpl implements NotificaDao {
    * @return tutte le notifiche che fanno riferimento a rivendita
    */
   @Override
-  public List<Notifica> doRetrieveAllByRivenditaId(int id) {
-    String sql = "select * from " + TABLE_NAME + " where id_rivendita = ? ";
+  public List<Notifica> doRetrieveAllByRivenditaId(final int id) {
+    final String sql = "select id, id_utente, id_rivendita, id_asta, letta, tipo, contenuto from " + TABLE_NAME + " where id_rivendita = ? ";
     List<Notifica> notifiche = null;
 
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
       preparedStatement.setInt(1, id);
 
       ResultSet rs = preparedStatement.executeQuery();
       notifiche = getMultipleResultFromResultSet(rs);
 
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
     return notifiche;
@@ -259,21 +259,21 @@ public class NotificaDaoImpl implements NotificaDao {
    * @return l'oggetto Notifica
    * @throws SQLException l'eccezione sql lanciata in caso di errore
    */
-  private Notifica getSingleResultFromResultSet(ResultSet rs) throws SQLException {
+  private Notifica getSingleResultFromResultSet(final ResultSet rs) throws SQLException {
     Notifica notifica = null;
     if (rs.next()) {
       notifica = new Notifica();
       notifica.setId(rs.getObject("id", Integer.class));
 
-      Utente utente = new Utente();
+      final Utente utente = new Utente();
       utente.setId(rs.getObject("id_utente", Integer.class));
       notifica.setUtente(utente);
 
-      Rivendita rivendita = new Rivendita();
+      final Rivendita rivendita = new Rivendita();
       rivendita.setId(rs.getObject("id_rivendita", Integer.class));
       notifica.setRivendita(rivendita);
 
-      Asta asta = new Asta();
+      final Asta asta = new Asta();
       asta.setId(rs.getObject("id_asta", Integer.class));
       notifica.setAsta(asta);
 
@@ -294,21 +294,21 @@ public class NotificaDaoImpl implements NotificaDao {
    * @return la collezione di oggetti Notifica
    * @throws SQLException l'eccezione sql lanciata in caso di errore
    */
-  private List<Notifica> getMultipleResultFromResultSet(ResultSet rs) throws SQLException {
-    List<Notifica> notifiche = new ArrayList<>();
+  private List<Notifica> getMultipleResultFromResultSet(final ResultSet rs) throws SQLException {
+    final List<Notifica> notifiche = new ArrayList<>();
     while (rs.next()) {
-      Notifica notifica = new Notifica();
+      final Notifica notifica = new Notifica();
       notifica.setId(rs.getObject("id", Integer.class));
 
-      Utente utente = new Utente();
+      final Utente utente = new Utente();
       utente.setId(rs.getObject("id_utente", Integer.class));
       notifica.setUtente(utente);
 
-      Rivendita rivendita = new Rivendita();
+      final Rivendita rivendita = new Rivendita();
       rivendita.setId(rs.getObject("id_rivendita", Integer.class));
       notifica.setRivendita(rivendita);
 
-      Asta asta = new Asta();
+      final Asta asta = new Asta();
       asta.setId(rs.getObject("id_asta", Integer.class));
       notifica.setAsta(asta);
 
