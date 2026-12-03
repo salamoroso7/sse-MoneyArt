@@ -14,7 +14,7 @@ public interface NotificaDao extends GenericDao<Notifica> {
    * @param id l'id del destinatario delle notifiche
    * @return tutte le notifiche destinate a utente
    */
-  List<Notifica> doRetrieveAllByUserId(int id);
+  List<Notifica> doRetrieveAllByUserId(final int id);
 
   /**
    * Restituisce tutte le notifiche che fanno riferimento ad una specifica asta.
@@ -22,7 +22,7 @@ public interface NotificaDao extends GenericDao<Notifica> {
    * @param id l'id dell'asta a cui devono far riferimento le notifiche
    * @return tutte le notifiche che fanno riferimento ad asta
    */
-  List<Notifica> doRetrieveAllByAuctionId(int id);
+  List<Notifica> doRetrieveAllByAuctionId(final int id);
 
   /**
    * Restituisce tutte le notifiche che fanno riferimento ad una specifica rivendita.
@@ -30,5 +30,5 @@ public interface NotificaDao extends GenericDao<Notifica> {
    * @param id l'id della rivendita a cui devono far riferimento le notifiche
    * @return tutte le notifiche che fanno riferimento a rivendita
    */
-  List<Notifica> doRetrieveAllByRivenditaId(int id);
+  List<Notifica> doRetrieveAllByRivenditaId(final int id);
 }

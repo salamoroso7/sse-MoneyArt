@@ -22,10 +22,10 @@ public class ServletGetRivendite extends HttpServlet {
 
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
-    String action = request.getParameter("action");
+    final String action = request.getParameter("action");
 
     List<Rivendita> rivendite = null;
 
@@ -46,12 +46,12 @@ public class ServletGetRivendite extends HttpServlet {
         break;
     }
 
-    boolean ajax = "XMLHttpRequest".equals(request.getHeader("X-Requested-With"));
+    final boolean ajax = "XMLHttpRequest".equals(request.getHeader("X-Requested-With"));
 
     if (ajax) {
 
-      String criteria = request.getParameter("criteria");
-      String order = request.getParameter("order");
+      final String criteria = request.getParameter("criteria");
+      final String order = request.getParameter("order");
 
 
       if (criteria != null && order != null) {
@@ -70,22 +70,22 @@ public class ServletGetRivendite extends HttpServlet {
             break;
         }
 
-        for (Rivendita r : rivenditeFiltrate) {
+        for (final Rivendita r : rivenditeFiltrate) {
           r.setNotifiche(null);
         }
 
-        String jsonFiltrato = new Gson().toJson(rivenditeFiltrate);
+        final String jsonFiltrato = new Gson().toJson(rivenditeFiltrate);
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write(jsonFiltrato);
       } else {
 
 
-        for (Rivendita r : rivendite) {
+        for (final Rivendita r : rivendite) {
           r.setNotifiche(null);
         }
 
-        String json = new Gson().toJson(rivendite);
+        final String json = new Gson().toJson(rivendite);
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write(json);

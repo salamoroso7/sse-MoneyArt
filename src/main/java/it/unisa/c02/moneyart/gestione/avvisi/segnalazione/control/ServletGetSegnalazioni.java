@@ -21,7 +21,7 @@ import javax.servlet.http.HttpServletResponse;
 public class ServletGetSegnalazioni extends HttpServlet {
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
     String filter = request.getParameter("filter");
@@ -30,11 +30,11 @@ public class ServletGetSegnalazioni extends HttpServlet {
       filter = "";
     }
 
-    List<Segnalazione> segnalazioni = segnalazioneService.getReports(filter);
+    final List<Segnalazione> segnalazioni = segnalazioneService.getReports(filter);
 
     request.setAttribute("segnalazioni", segnalazioni);
 
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/admin/segnalazioni.jsp");
+    final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/admin/segnalazioni.jsp");
     dispatcher.forward(request, response);
 
   }

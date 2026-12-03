@@ -28,23 +28,23 @@ public class ServletGetUtenti extends HttpServlet {
 
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
     List<Utente> utenti = utenteService.getAllUsers();
 
-    Set<Integer> adminIds = getAdminIds();
+    final Set<Integer> adminIds = getAdminIds();
 
-    utenti.removeIf((Utente utente) -> adminIds.contains(utente.getId()));
+    utenti.removeIf((final Utente utente) -> adminIds.contains(utente.getId()));
 
 
 
-    boolean ajax = "XMLHttpRequest".equals(request.getHeader("X-Requested-With"));
+    final boolean ajax = "XMLHttpRequest".equals(request.getHeader("X-Requested-With"));
 
     if (ajax) {
 
-      String criteria = request.getParameter("criteria");
-      String order = request.getParameter("order");
+      final String criteria = request.getParameter("criteria");
+      final String order = request.getParameter("order");
 
 
       List<Utente> utentiFiltrati = null;
@@ -52,13 +52,13 @@ public class ServletGetUtenti extends HttpServlet {
 
         utentiFiltrati = utenteService.getUsersSortedByFollowers(order);
 
-        utentiFiltrati.removeIf((Utente utente) -> adminIds.contains(utente.getId()));
+        utentiFiltrati.removeIf((final Utente utente) -> adminIds.contains(utente.getId()));
 
       } else {
         utentiFiltrati =  utenti;
       }
 
-      String json = new Gson().toJson(utentiFiltrati);
+      final String json = new Gson().toJson(utentiFiltrati);
       response.setContentType("application/json");
       response.setCharacterEncoding("UTF-8");
       response.getWriter().write(json);
@@ -76,13 +76,13 @@ public class ServletGetUtenti extends HttpServlet {
   }
 
   private Set<Integer> getAdminIds() {
-    Type tipo = new TypeToken<Set<Integer>>() {
+    final Type tipo = new TypeToken<Set<Integer>>() {
     }.getType();
-    Gson gson = new Gson();
-    String filename = "/amministratori.json";
-    InputStream in = getServletContext().getResourceAsStream(filename);
-    InputStreamReader inR = new InputStreamReader(in);
-    JsonReader reader = new JsonReader(inR);
+    final Gson gson = new Gson();
+    final String filename = "/amministratori.json";
+    final InputStream in = getServletContext().getResourceAsStream(filename);
+    final InputStreamReader inR = new InputStreamReader(in);
+    final JsonReader reader = new JsonReader(inR);
     return gson.fromJson(reader, tipo);
 
   }

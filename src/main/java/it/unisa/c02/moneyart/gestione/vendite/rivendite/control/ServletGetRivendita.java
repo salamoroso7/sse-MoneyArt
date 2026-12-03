@@ -19,21 +19,21 @@ import javax.servlet.http.HttpServletResponse;
 @WebServlet(name = "ServletGetRivendita", value = "/getResell")
 public class ServletGetRivendita extends HttpServlet {
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
-    String id = request.getParameter("id");
+    final String id = request.getParameter("id");
 
-    Rivendita rivendita = rivenditaService.getResell(Integer.parseInt(id));
+    final Rivendita rivendita = rivenditaService.getResell(Integer.parseInt(id));
 
     request.setAttribute("message", request.getAttribute("message"));
     if (rivendita.getStato().equals(Rivendita.Stato.IN_CORSO)) {
       request.setAttribute("rivendita", rivendita);
 
-      RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/rivendita.jsp");
+      final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/rivendita.jsp");
       dispatcher.forward(request, response);
     } else {
-      RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/marketplace.jsp");
+      final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/marketplace.jsp");
       dispatcher.forward(request, response);
     }
   }

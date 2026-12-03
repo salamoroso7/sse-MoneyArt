@@ -241,14 +241,14 @@ public class Opera {
    *         false altrimenti
    */
   @Override
-  public boolean equals(Object o) {
+  public boolean equals(final Object o) {
     if (this == o) {
       return true;
     }
 
 
-    Opera opera = (Opera) o;
-    BooleanComparator booleanComparator =
+    final Opera opera = (Opera) o;
+    final BooleanComparator booleanComparator =
         new BooleanComparator(Objects.equals(getId(), opera.getId()));
     return booleanComparator
         .and(Objects.equals(getNome(), opera.getNome()))

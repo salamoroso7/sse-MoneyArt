@@ -18,11 +18,11 @@ import javax.servlet.http.HttpServletResponse;
 @WebServlet(name = "ServletExternalPayment", value = "/pay")
 public class ServletExternalPayment extends HttpServlet {
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
-    double amount = Double.parseDouble(request.getParameter("amount"));
-    String paymentMethod = request.getParameter("method");
+    final double amount = Double.parseDouble(request.getParameter("amount"));
+    final String paymentMethod = request.getParameter("method");
     PaymentAdapter payerAdapter;
     if (paymentMethod.equals("PayPal")) {
       payerAdapter = new PayPalPayment();
@@ -33,7 +33,7 @@ public class ServletExternalPayment extends HttpServlet {
     try {
 
       response.sendRedirect(payerAdapter.makePayment(amount));
-    } catch (Exception e) {
+    } catch (final Exception e) {
       e.printStackTrace();
       request.getRequestDispatcher("/walletInfo")
           .forward(request, response);
@@ -44,7 +44,7 @@ public class ServletExternalPayment extends HttpServlet {
   }
 
   @Override
-  protected void doPost(HttpServletRequest request, HttpServletResponse response)
+  protected void doPost(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
   }

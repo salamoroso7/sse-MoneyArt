@@ -19,11 +19,11 @@ public class ServletReadNotifica extends HttpServlet {
 
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
-    String action = request.getParameter("action");
-    Notifica notifica =
+    final String action = request.getParameter("action");
+    final Notifica notifica =
         notificaService.getNotification(Integer.parseInt(request.getParameter("idNotifica")));
 
     switch (action) {

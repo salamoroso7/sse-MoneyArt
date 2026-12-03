@@ -33,36 +33,36 @@ public class ServletCreaOpera extends HttpServlet {
   }
 
   @Override
-  protected void doPost(HttpServletRequest request, HttpServletResponse response)
+  protected void doPost(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
     String immagine = request.getParameter("picture");
-    String nome = request.getParameter("name");
-    String descrizione = request.getParameter("description");
+    final String nome = request.getParameter("name");
+    final String descrizione = request.getParameter("description");
 
-    Utente artista = (Utente) request.getSession().getAttribute("utente");
+    final Utente artista = (Utente) request.getSession().getAttribute("utente");
     immagine = immagine.replace("data:image/png;base64,", "");
     Blob blob;
     try {
-      byte[] encodedByte = Base64.getDecoder().decode(immagine);
+      final byte[] encodedByte = Base64.getDecoder().decode(immagine);
       blob = new SerialBlob(encodedByte);
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       request.setAttribute("error",
           "errore nel caricamento dell'immagine");
-      RequestDispatcher dispatcher = request
+      final RequestDispatcher dispatcher = request
           .getRequestDispatcher(
               "/pages/creaOpera.jsp");
       dispatcher.forward(request, response);
       return;
     }
-    Opera nuovaOpera =
+    final Opera nuovaOpera =
         new Opera(nome, descrizione, Opera.Stato.PREVENDITA, blob, artista, artista, null);
     nuovaOpera.setImmagine(blob);
     try {
       if (!operaService.addArtwork(nuovaOpera)) {
         request.setAttribute("error",
             "L'opera è già presente nella piattaforma!");
-        RequestDispatcher dispatcher = request
+        final RequestDispatcher dispatcher = request
             .getRequestDispatcher(
                 "/pages/creaOpera.jsp"); // TODO: aggiungere il link alla pagina di creazione opera
         dispatcher.forward(request, response);
@@ -71,7 +71,7 @@ public class ServletCreaOpera extends HttpServlet {
             +
             "/pages/opereUtente.jsp#opere-possedute-asta");
       }
-    } catch (Exception e) {
+    } catch (final Exception e) {
       response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Errore certificato");
     }
 

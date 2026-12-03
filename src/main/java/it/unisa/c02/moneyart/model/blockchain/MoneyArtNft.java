@@ -47,19 +47,19 @@ public class MoneyArtNft extends Contract {
   }
 
   @Deprecated
-  protected MoneyArtNft(String contractAddress, Web3j web3j, Credentials credentials,
-                        BigInteger gasPrice, BigInteger gasLimit) {
+  protected MoneyArtNft(final String contractAddress, final Web3j web3j, final Credentials credentials,
+                        final BigInteger gasPrice, final BigInteger gasLimit) {
     super(BINARY, contractAddress, web3j, credentials, gasPrice, gasLimit);
   }
 
-  protected MoneyArtNft(String contractAddress, Web3j web3j, Credentials credentials,
-                        ContractGasProvider contractGasProvider) {
+  protected MoneyArtNft(final String contractAddress, final Web3j web3j, final Credentials credentials,
+                        final ContractGasProvider contractGasProvider) {
     super(BINARY, contractAddress, web3j, credentials, contractGasProvider);
   }
 
   @Deprecated
-  protected MoneyArtNft(String contractAddress, Web3j web3j, TransactionManager transactionManager,
-                        BigInteger gasPrice, BigInteger gasLimit) {
+  protected MoneyArtNft(final String contractAddress, final Web3j web3j, final TransactionManager transactionManager,
+                        final BigInteger gasPrice, final BigInteger gasLimit) {
     super(BINARY, contractAddress, web3j, transactionManager, gasPrice, gasLimit);
   }
 
@@ -86,7 +86,7 @@ public class MoneyArtNft extends Contract {
    *
    * @return una funzione remota
    */
-  public RemoteFunctionCall<TransactionReceipt> create(String id) {
+  public RemoteFunctionCall<TransactionReceipt> create(final String id) {
     final org.web3j.abi.datatypes.Function function = new org.web3j.abi.datatypes.Function(
         FUNC_CREATE,
         Arrays.<Type>asList(new Utf8String(id)),
@@ -115,23 +115,23 @@ public class MoneyArtNft extends Contract {
 
 
   @Deprecated
-  public static RemoteCall<MoneyArtNft> deploy(Web3j web3j, Credentials credentials,
-                                               BigInteger gasPrice, BigInteger gasLimit) {
+  public static RemoteCall<MoneyArtNft> deploy(final Web3j web3j, final Credentials credentials,
+                                               final BigInteger gasPrice, final BigInteger gasLimit) {
     return deployRemoteCall(MoneyArtNft.class, web3j, credentials, gasPrice, gasLimit, BINARY, "");
   }
 
   @Deprecated
-  public static RemoteCall<MoneyArtNft> deploy(Web3j web3j, TransactionManager transactionManager,
-                                               BigInteger gasPrice, BigInteger gasLimit) {
+  public static RemoteCall<MoneyArtNft> deploy(final Web3j web3j, final TransactionManager transactionManager,
+                                               final BigInteger gasPrice, final BigInteger gasLimit) {
     return deployRemoteCall(MoneyArtNft.class, web3j, transactionManager, gasPrice, gasLimit,
         BINARY, "");
   }
 
-  protected String getStaticDeployedAddress(String networkId) {
+  protected String getStaticDeployedAddress(final String networkId) {
     return _addresses.get(networkId);
   }
 
-  public static String getPreviouslyDeployedAddress(String networkId) {
+  public static String getPreviouslyDeployedAddress(final String networkId) {
     return _addresses.get(networkId);
   }
 

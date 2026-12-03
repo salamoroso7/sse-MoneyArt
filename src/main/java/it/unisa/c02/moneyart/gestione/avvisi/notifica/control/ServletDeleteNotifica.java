@@ -18,10 +18,10 @@ import javax.servlet.http.HttpServletResponse;
 @WebServlet(name = "ServletDeleteNotifica", value = "/deleteNotification")
 public class ServletDeleteNotifica extends HttpServlet {
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
-    int idNotifica = Integer.parseInt(request.getParameter("idNotifica"));
-    Notifica notifica = new Notifica();
+    final int idNotifica = Integer.parseInt(request.getParameter("idNotifica"));
+    final Notifica notifica = new Notifica();
     notifica.setId(idNotifica);
     notificaService.deleteNotification(notifica);
 

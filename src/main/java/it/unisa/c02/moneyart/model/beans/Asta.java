@@ -193,13 +193,13 @@ public class Asta {
    *         false altrimenti
    */
   @Override
-  public boolean equals(Object o) {
+  public boolean equals(final Object o) {
     if (this == o) {
       return true;
     }
 
-    Asta asta = (Asta) o;
-    BooleanComparator booleanComparator =
+    final Asta asta = (Asta) o;
+    final BooleanComparator booleanComparator =
         new BooleanComparator(Objects.equals(getId(), asta.getId()));
     return booleanComparator
         .and(Objects.equals(getOpera(), asta.getOpera()))

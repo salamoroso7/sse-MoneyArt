@@ -35,17 +35,17 @@ public class ServletLogin extends HttpServlet {
   }
 
   @Override
-  protected void doPost(HttpServletRequest request, HttpServletResponse response)
+  protected void doPost(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
-    HttpSession session = request.getSession();
+    final HttpSession session = request.getSession();
 
-    String username = request.getParameter("username");
-    String password = request.getParameter("password");
+    final String username = request.getParameter("username");
+    final String password = request.getParameter("password");
 
-    Utente utente = utenteService.checkUser(username, password);
+    final Utente utente = utenteService.checkUser(username, password);
     if (utente != null) {
 
-      Set<Integer> idAmministratori = getAdminIds();
+      final Set<Integer> idAmministratori = getAdminIds();
 
       if (idAmministratori.contains(utente.getId())) {
         session.setAttribute("admin", true);
@@ -54,24 +54,24 @@ public class ServletLogin extends HttpServlet {
         session.setAttribute("utente", utente);
         session.removeAttribute("admin");
       }
-      RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/home.jsp");
+      final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/home.jsp");
 
       dispatcher.forward(request, response);
     } else {
       request.setAttribute("error", "Autenticazione fallita, riprova!");
-      RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/login.jsp");
+      final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/login.jsp");
       dispatcher.forward(request, response);
     }
   }
 
   private Set<Integer> getAdminIds() {
-    Type tipo = new TypeToken<Set<Integer>>() {
+    final Type tipo = new TypeToken<Set<Integer>>() {
     }.getType();
-    Gson gson = new Gson();
-    String filename = "/amministratori.json";
-    InputStream in = getServletContext().getResourceAsStream(filename);
-    InputStreamReader inR = new InputStreamReader(in);
-    JsonReader reader = new JsonReader(inR);
+    final Gson gson = new Gson();
+    final String filename = "/amministratori.json";
+    final InputStream in = getServletContext().getResourceAsStream(filename);
+    final InputStreamReader inR = new InputStreamReader(in);
+    final JsonReader reader = new JsonReader(inR);
     return gson.fromJson(reader, tipo);
 
   }

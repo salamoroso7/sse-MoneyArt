@@ -23,9 +23,9 @@ public class ServletGetAste extends HttpServlet {
 
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
           throws ServletException, IOException {
-    String action = request.getParameter("action");
+    final String action = request.getParameter("action");
 
     List<Asta> aste = null;
 
@@ -45,12 +45,12 @@ public class ServletGetAste extends HttpServlet {
         break;
     }
 
-    boolean ajax = "XMLHttpRequest".equals(request.getHeader("X-Requested-With"));
+    final boolean ajax = "XMLHttpRequest".equals(request.getHeader("X-Requested-With"));
 
     if (ajax) {
 
-      String criteria = request.getParameter("criteria");
-      String order = request.getParameter("order");
+      final String criteria = request.getParameter("criteria");
+      final String order = request.getParameter("order");
 
 
       if (criteria != null && order != null) {
@@ -72,33 +72,33 @@ public class ServletGetAste extends HttpServlet {
             break;
         }
 
-        for (Asta asta : asteFiltrate) {
+        for (final Asta asta : asteFiltrate) {
 
-          List<Partecipazione> partecipazioni = asta.getPartecipazioni();
-          for (Partecipazione p : partecipazioni) {
+          final List<Partecipazione> partecipazioni = asta.getPartecipazioni();
+          for (final Partecipazione p : partecipazioni) {
             p.setAsta(null);
           }
           asta.setNotifiche(null);
           asta.setSegnalazioni(null);
         }
 
-        String jsonFiltrato = new Gson().toJson(asteFiltrate);
+        final String jsonFiltrato = new Gson().toJson(asteFiltrate);
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write(jsonFiltrato);
 
       } else {
 
-        for (Asta asta : aste) {
-          List<Partecipazione> partecipazioni = asta.getPartecipazioni();
-          for (Partecipazione p : partecipazioni) {
+        for (final Asta asta : aste) {
+          final List<Partecipazione> partecipazioni = asta.getPartecipazioni();
+          for (final Partecipazione p : partecipazioni) {
             p.setAsta(null);
           }
           asta.setNotifiche(null);
           asta.setSegnalazioni(null);
         }
 
-        String json = new Gson().toJson(aste);
+        final String json = new Gson().toJson(aste);
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write(json);

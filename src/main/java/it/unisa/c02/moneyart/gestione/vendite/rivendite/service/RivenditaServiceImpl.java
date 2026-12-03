@@ -58,10 +58,10 @@ public class RivenditaServiceImpl implements RivenditaService {
    * @return la rivendita identificata dall'id
    */
   @Override
-  public Rivendita getResell(Integer id) {
-    Rivendita rivendita = rivenditaDao.doRetrieveById(id);
+  public Rivendita getResell(final Integer id) {
+    final Rivendita rivendita = rivenditaDao.doRetrieveById(id);
 
-    Opera opera = operaDao.doRetrieveById(rivendita.getOpera().getId());
+    final Opera opera = operaDao.doRetrieveById(rivendita.getOpera().getId());
     opera.setArtista(utenteDao.doRetrieveById((opera.getArtista().getId())));
     opera.getArtista().setnFollowers(getNumberOfFollowers(opera.getArtista()));
 
@@ -95,15 +95,15 @@ public class RivenditaServiceImpl implements RivenditaService {
       }
     }
 
-    List<Partecipazione> partecipazioni = partecipazioneDao.doRetrieveAllByAuctionId(asta.getId());
+    final List<Partecipazione> partecipazioni = partecipazioneDao.doRetrieveAllByAuctionId(asta.getId());
     if (partecipazioni.size() == 0) {
       return 0;
     }
-    Partecipazione partecipazione =
+    final Partecipazione partecipazione =
         partecipazioneDao.doRetrieveAllByAuctionId(asta.getId()).get(partecipazioni.size() - 1);
     double prezzo = partecipazione.getOfferta();
     Utente artista = utenteDao.doRetrieveById(opera.getArtista().getId());
-    int followers = getNumberOfFollowers(artista);
+    final int followers = getNumberOfFollowers(artista);
     prezzo += prezzo * (followers / 10000.0);
     return prezzo;
   }
@@ -118,14 +118,14 @@ public class RivenditaServiceImpl implements RivenditaService {
    * @post Rivendita.allIStances() -> size() = @pre Rivendita.allIStances() -> size() + 1
    */
   @Override
-  public boolean resell(Integer idOpera) {
+  public boolean resell(final Integer idOpera) {
     Opera opera = operaDao.doRetrieveById(idOpera);
     if (opera == null) {
       return false;
     }
 
     if (opera.getStato().equals(Opera.Stato.IN_POSSESSO)) {
-      Rivendita rivendita = new Rivendita();
+      final Rivendita rivendita = new Rivendita();
       rivendita.setOpera(opera);
       rivendita.setStato(Rivendita.Stato.IN_CORSO);
       rivendita.setPrezzo(getResellPrice(opera));
@@ -150,24 +150,24 @@ public class RivenditaServiceImpl implements RivenditaService {
    * @post opera.getProprietario() = utente
    */
   @Override
-  public boolean buy(Integer idRivendita, Integer idUtente) {
-    Rivendita rivendita = rivenditaDao.doRetrieveById(idRivendita);
-    Utente utente = utenteDao.doRetrieveById(idUtente);
+  public boolean buy(final Integer idRivendita, final Integer idUtente) {
+    final Rivendita rivendita = rivenditaDao.doRetrieveById(idRivendita);
+    final Utente utente = utenteDao.doRetrieveById(idUtente);
 
     if (rivendita == null || utente == null
         || !rivendita.getStato().equals(Rivendita.Stato.IN_CORSO)
         || utente.getSaldo() < rivendita.getPrezzo()) {
       return false;
     }
-    Opera opera = operaDao.doRetrieveById(rivendita.getOpera().getId());
-    Utente owner = utenteDao.doRetrieveById(opera.getPossessore().getId());
+    final Opera opera = operaDao.doRetrieveById(rivendita.getOpera().getId());
+    final Utente owner = utenteDao.doRetrieveById(opera.getPossessore().getId());
     utente.setSaldo(utente.getSaldo() - rivendita.getPrezzo());
     owner.setSaldo(owner.getSaldo() + rivendita.getPrezzo());
     opera.setPossessore(utente);
     opera.setStato(Opera.Stato.IN_POSSESSO);
 
     rivendita.setStato(Rivendita.Stato.TERMINATA);
-    Notifica notifica =
+    final Notifica notifica =
         new Notifica(owner, new Asta(), rivendita, Notifica.Tipo.TERMINATA, "", false);
 
     notificaDao.doCreate(notifica);
@@ -186,10 +186,10 @@ public class RivenditaServiceImpl implements RivenditaService {
    */
   @Override
   public List<Rivendita> getResells() {
-    List<Rivendita> rivendite = rivenditaDao.doRetrieveAll("");
+    final List<Rivendita> rivendite = rivenditaDao.doRetrieveAll("");
 
-    for (Rivendita rivendita : rivendite) {
-      Opera opera = operaDao.doRetrieveById(rivendita.getOpera().getId());
+    for (final Rivendita rivendita : rivendite) {
+      final Opera opera = operaDao.doRetrieveById(rivendita.getOpera().getId());
       opera.setArtista(utenteDao.doRetrieveById((opera.getArtista().getId())));
       opera.getArtista().setnFollowers(getNumberOfFollowers(opera.getArtista()));
       opera.setPossessore(utenteDao.doRetrieveById(opera.getPossessore().getId()));
@@ -207,12 +207,12 @@ public class RivenditaServiceImpl implements RivenditaService {
    * @return rivendite con stato uguale a quello ricercato
    */
   @Override
-  public List<Rivendita> getResellsByState(Rivendita.Stato stato) {
+  public List<Rivendita> getResellsByState(final Rivendita.Stato stato) {
 
-    List<Rivendita> rivendite = rivenditaDao.doRetrieveByStato(stato);
+    final List<Rivendita> rivendite = rivenditaDao.doRetrieveByStato(stato);
 
-    for (Rivendita rivendita : rivendite) {
-      Opera opera = operaDao.doRetrieveById(rivendita.getOpera().getId());
+    for (final Rivendita rivendita : rivendite) {
+      final Opera opera = operaDao.doRetrieveById(rivendita.getOpera().getId());
       opera.setArtista(utenteDao.doRetrieveById((opera.getArtista().getId())));
       opera.getArtista().setnFollowers(getNumberOfFollowers(opera.getArtista()));
       rivendita.setOpera(opera);
@@ -229,14 +229,14 @@ public class RivenditaServiceImpl implements RivenditaService {
    * @return la lista ordinata
    */
   @Override
-  public List<Rivendita> getResellsSortedByPrice(String order, Rivendita.Stato s) {
-    List<Rivendita> rivendite = getResellsByState(s);
+  public List<Rivendita> getResellsSortedByPrice(final String order, Rivendita.Stato s) {
+    final List<Rivendita> rivendite = getResellsByState(s);
 
     Collections.sort(rivendite, new Comparator<Rivendita>() {
       @Override
-      public int compare(Rivendita r1, Rivendita r2) {
-        Double price1 = r1.getPrezzo();
-        Double price2 = r2.getPrezzo();
+      public int compare(final Rivendita r1, final Rivendita r2) {
+        final Double price1 = r1.getPrezzo();
+        final Double price2 = r2.getPrezzo();
         return Double.compare(price1, price2);
       }
     });
@@ -257,15 +257,15 @@ public class RivenditaServiceImpl implements RivenditaService {
    * @return la lista ordinata
    */
   @Override
-  public List<Rivendita> getResellsSortedByArtistFollowers(String order, Rivendita.Stato s) {
-    List<Rivendita> rivendite = getResellsByState(s);
+  public List<Rivendita> getResellsSortedByArtistFollowers(final String order, Rivendita.Stato s) {
+    final List<Rivendita> rivendite = getResellsByState(s);
 
 
     Collections.sort(rivendite, new Comparator<Rivendita>() {
       @Override
-      public int compare(Rivendita r1, Rivendita r2) {
-        int f1 = r1.getOpera().getArtista().getnFollowers();
-        int f2 = r1.getOpera().getArtista().getnFollowers();
+      public int compare(final Rivendita r1, final Rivendita r2) {
+        final int f1 = r1.getOpera().getArtista().getnFollowers();
+        final int f2 = r1.getOpera().getArtista().getnFollowers();
         return Integer.compare(f1, f2);
       }
     });
@@ -284,8 +284,8 @@ public class RivenditaServiceImpl implements RivenditaService {
    * @return il numero di followers dell'utente
    */
 
-  private int getNumberOfFollowers(Utente utente) {
-    List<Utente> followers = utenteDao.doRetrieveFollowersByUserId(utente.getId());
+  private int getNumberOfFollowers(final Utente utente) {
+    final List<Utente> followers = utenteDao.doRetrieveFollowersByUserId(utente.getId());
 
     return followers.size();
   }

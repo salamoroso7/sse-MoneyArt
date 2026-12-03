@@ -29,21 +29,21 @@ public class ServletAddReport extends HttpServlet {
   }
 
   @Override
-  protected void doPost(HttpServletRequest request, HttpServletResponse response)
+  protected void doPost(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
-    int idAsta = Integer.parseInt(request.getParameter("asta"));
-    String commento = request.getParameter("commento");
+    final int idAsta = Integer.parseInt(request.getParameter("asta"));
+    final String commento = request.getParameter("commento");
 
-    Asta asta = new Asta();
+    final Asta asta = new Asta();
     asta.setId(idAsta);
 
-    Boolean letta = false;
+    final Boolean letta = false;
 
-    Segnalazione segnalazione = new Segnalazione(asta, commento, letta);
+    final Segnalazione segnalazione = new Segnalazione(asta, commento, letta);
 
-    boolean segnalazioneOk = segnalazioneService.addReport(segnalazione);
+    final boolean segnalazioneOk = segnalazioneService.addReport(segnalazione);
 
-    String json = new Gson().toJson(segnalazioneOk);
+    final String json = new Gson().toJson(segnalazioneOk);
 
     response.setContentType("application/json");
     response.setCharacterEncoding("UTF-8");

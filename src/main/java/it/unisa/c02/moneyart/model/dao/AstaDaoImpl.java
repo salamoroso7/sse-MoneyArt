@@ -41,14 +41,14 @@ public class AstaDaoImpl implements AstaDao {
    * @param item l'oggetto da inserire nel database
    */
   @Override
-  public boolean doCreate(Asta item) {
+  public boolean doCreate(final Asta item) {
 
-    String sql = "INSERT INTO " + TABLE_NAME
+    final String sql = "INSERT INTO " + TABLE_NAME
         + "(id_opera, data_inizio, data_fine, stato) "
         + "VALUES(?, ?, ?, ?)";
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql,
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql,
              PreparedStatement.RETURN_GENERATED_KEYS)) {
       preparedStatement.setObject(1, item.getOpera().getId(), Types.INTEGER);
       preparedStatement.setObject(2, item.getDataInizio(), Types.DATE);
@@ -56,11 +56,11 @@ public class AstaDaoImpl implements AstaDao {
       preparedStatement.setObject(4, item.getStato().toString(), Types.VARCHAR);
 
       preparedStatement.executeUpdate();
-      ResultSet resultSet = preparedStatement.getGeneratedKeys();
+      final ResultSet resultSet = preparedStatement.getGeneratedKeys();
       resultSet.next();
       item.setId(resultSet.getInt(1));
       return true;
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
 
     }
@@ -74,24 +74,24 @@ public class AstaDaoImpl implements AstaDao {
    * @return l'item trovato nel database
    */
   @Override
-  public Asta doRetrieveById(int id) {
-    String sql = "SELECT * FROM " + TABLE_NAME
+  public Asta doRetrieveById(final int id) {
+    final String sql = "SELECT id, id_opera, data_inizio, data_fine, stato FROM " + TABLE_NAME
         + " WHERE id = ?";
 
     Asta asta = null;
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
 
       preparedStatement.setInt(1, id);
 
-      ResultSet rs = preparedStatement.executeQuery();
+      final ResultSet rs = preparedStatement.executeQuery();
 
       if (rs.next()) {
         asta = new Asta();
 
         asta.setId(rs.getObject("id", Integer.class));
-        Opera opera = new Opera();
+        final Opera opera = new Opera();
         opera.setId(rs.getObject("id_opera", Integer.class));
         asta.setOpera(opera);
         asta.setDataInizio(rs.getObject("data_inizio", Date.class));
@@ -99,7 +99,7 @@ public class AstaDaoImpl implements AstaDao {
         asta.setStato(Asta.Stato.valueOf(rs.getObject("stato", String.class).toUpperCase()));
       }
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
 
@@ -114,25 +114,25 @@ public class AstaDaoImpl implements AstaDao {
    * @return la collezione di item trovata nel database
    */
   @Override
-  public List<Asta> doRetrieveAll(String filter) {
-    String sql = "SELECT * FROM " + TABLE_NAME;
+  public List<Asta> doRetrieveAll(final String filter) {
+    String sql = "SELECT id, id_opera, data_inizio, data_fine, stato FROM " + TABLE_NAME;
 
     if (filter != null && !filter.equals("")) {
       sql += " ORDER BY " + filter;
     }
 
-    List<Asta> aste = new ArrayList<>();
+    final List<Asta> aste = new ArrayList<>();
 
-    try (Connection connection = ds.getConnection();
-         Statement statement = connection.createStatement()) {
+    try (final Connection connection = ds.getConnection();
+         final Statement statement = connection.createStatement()) {
 
-      ResultSet rs = statement.executeQuery(sql);
+      final ResultSet rs = statement.executeQuery(sql);
 
       while (rs.next()) {
-        Asta asta = new Asta();
+        final Asta asta = new Asta();
 
         asta.setId(rs.getObject("id", Integer.class));
-        Opera opera = new Opera();
+        final Opera opera = new Opera();
         opera.setId(rs.getObject("id_opera", Integer.class));
         asta.setOpera(opera);
         asta.setDataInizio(rs.getObject("data_inizio", Date.class));
@@ -142,7 +142,7 @@ public class AstaDaoImpl implements AstaDao {
         aste.add(asta);
       }
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
 
@@ -155,12 +155,12 @@ public class AstaDaoImpl implements AstaDao {
    * @param item l'item da aggiornare
    */
   @Override
-  public void doUpdate(Asta item) {
-    String sql = "UPDATE " + TABLE_NAME
+  public void doUpdate(final Asta item) {
+    final String sql = "UPDATE " + TABLE_NAME
         + " SET id_opera = ?, data_inizio = ?, data_fine = ?, stato = ? WHERE id = ?";
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
       preparedStatement.setObject(1, item.getOpera().getId(), Types.INTEGER);
       preparedStatement.setObject(2, item.getDataInizio(), Types.DATE);
       preparedStatement.setObject(3, item.getDataFine(), Types.DATE);
@@ -169,7 +169,7 @@ public class AstaDaoImpl implements AstaDao {
       preparedStatement.setObject(5, item.getId(), Types.INTEGER);
 
       preparedStatement.executeUpdate();
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
   }
@@ -180,16 +180,16 @@ public class AstaDaoImpl implements AstaDao {
    * @param item l'item da eliminare
    */
   @Override
-  public void doDelete(Asta item) {
-    String sql = "DELETE FROM " + TABLE_NAME
+  public void doDelete(final Asta item) {
+    final String sql = "DELETE FROM " + TABLE_NAME
         + " WHERE id = ?";
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
       preparedStatement.setObject(1, item.getId(), Types.INTEGER);
 
       preparedStatement.executeUpdate();
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
 
@@ -202,24 +202,24 @@ public class AstaDaoImpl implements AstaDao {
    * @return tutte le aste che si trovano nello stato s
    */
   @Override
-  public List<Asta> doRetrieveByStato(Asta.Stato s) {
-    String sql = "SELECT * FROM " + TABLE_NAME
+  public List<Asta> doRetrieveByStato(final Asta.Stato s) {
+    final String sql = "SELECT id, id_opera, data_inizio, data_fine, stato FROM " + TABLE_NAME
         + " WHERE stato = ?";
 
-    List<Asta> aste = new ArrayList<>();
+    final List<Asta> aste = new ArrayList<>();
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
 
       preparedStatement.setObject(1, s.toString().toUpperCase(), Types.VARCHAR);
 
-      ResultSet rs = preparedStatement.executeQuery();
+      final ResultSet rs = preparedStatement.executeQuery();
 
       while (rs.next()) {
-        Asta asta = new Asta();
+        final Asta asta = new Asta();
 
         asta.setId(rs.getObject("id", Integer.class));
-        Opera opera = new Opera();
+        final Opera opera = new Opera();
         opera.setId(rs.getObject("id_opera", Integer.class));
         asta.setOpera(opera);
         asta.setDataInizio(rs.getObject("data_inizio", Date.class));
@@ -229,7 +229,7 @@ public class AstaDaoImpl implements AstaDao {
         aste.add(asta);
       }
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
 
@@ -243,24 +243,24 @@ public class AstaDaoImpl implements AstaDao {
    * @return le aste associate all'opera specificata
    */
   @Override
-  public List<Asta> doRetrieveByOperaId(int id) {
-    String sql = "SELECT * FROM " + TABLE_NAME
+  public List<Asta> doRetrieveByOperaId(final int id) {
+    final String sql = "SELECT id, id_opera, data_inizio, data_fine, stato FROM " + TABLE_NAME
         + " WHERE id_opera = ?";
 
-    List<Asta> aste = new ArrayList<>();
+    final List<Asta> aste = new ArrayList<>();
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
 
       preparedStatement.setObject(1, id, Types.INTEGER);
 
-      ResultSet rs = preparedStatement.executeQuery();
+      final ResultSet rs = preparedStatement.executeQuery();
 
       while (rs.next()) {
-        Asta asta = new Asta();
+        final Asta asta = new Asta();
 
         asta.setId(rs.getObject("id", Integer.class));
-        Opera opera = new Opera();
+        final Opera opera = new Opera();
         //opera.setId(rs.getObject("id_opera", Integer.class));
         opera.setId(id);
         asta.setOpera(opera);
@@ -271,7 +271,7 @@ public class AstaDaoImpl implements AstaDao {
         aste.add(asta);
       }
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
 

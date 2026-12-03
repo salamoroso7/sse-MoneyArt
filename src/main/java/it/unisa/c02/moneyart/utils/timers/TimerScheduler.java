@@ -32,10 +32,10 @@ public class TimerScheduler {
     Context initCtx = null;
     try {
       initCtx = new InitialContext();
-      Context envCtx = (Context) initCtx.lookup("java:comp/env");
+      final Context envCtx = (Context) initCtx.lookup("java:comp/env");
       dataSource = (DataSource) envCtx.lookup("jdbc/timer");
       timedObjectDao = new TimedObjectDaoImpl(dataSource);
-    } catch (NamingException e) {
+    } catch (final NamingException e) {
       timedObjectDao = null;
     }
 
@@ -59,7 +59,7 @@ public class TimerScheduler {
    * @param service     l'esecutore del servizio
    * @post services -> include(serviceName)
    */
-  public void registerTimedService(String serviceName, TimerService service) {
+  public void registerTimedService(final String serviceName, final TimerService service) {
     services.put(serviceName, service);
   }
 
@@ -77,7 +77,7 @@ public class TimerScheduler {
           "non esiste un servizio registrato sotto il nome di " + timedObject.getTaskType());
     }
     Timer timer = new Timer();
-    TimedTask timedTask = new TimedTask(task, timedObject, timedObjectDao, timerSet, timer);
+    final TimedTask timedTask = new TimedTask(task, timedObject, timedObjectDao, timerSet, timer);
     timedObjectDao.doCreate(timedObject);
     timer.schedule(timedTask, timedObject.getTaskDate());
     timerSet.add(timer);
@@ -88,7 +88,7 @@ public class TimerScheduler {
    * Disattiva i timer attuallmente attivi.
    */
   public void shutdownTimers() {
-    for (Timer t : timerSet) {
+    for (final Timer t : timerSet) {
       t.cancel();
     }
   }
@@ -97,7 +97,7 @@ public class TimerScheduler {
    * Ripristina i timer che erano stati salvati nella memoria persistente e li riattiva.
    */
   public int retrivePersistentTimers() {
-    List<TimedObject> timedObjects = timedObjectDao.doRetrieveAll("id");
+    final List<TimedObject> timedObjects = timedObjectDao.doRetrieveAll("id");
     if (timedObjects == null) {
       return 0;
     }

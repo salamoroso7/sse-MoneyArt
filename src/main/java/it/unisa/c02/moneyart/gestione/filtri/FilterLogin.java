@@ -24,20 +24,20 @@ import javax.servlet.http.HttpSession;
     "/deleteNotification", "/addReport", "/servletCheckout", "/pages/opereUtente.jsp",
     "/pages/asteCreateUtente.jsp", "/pages/rivenditeUtente.jsp"})
 public class FilterLogin implements Filter {
-  public void init(FilterConfig config) {
+  public void init(final FilterConfig config) {
   }
 
   public void destroy() {
   }
 
   @Override
-  public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+  public void doFilter(final ServletRequest request, final ServletResponse response, final FilterChain chain)
       throws ServletException, IOException {
-    HttpServletRequest newRequest = (HttpServletRequest) request;
-    HttpSession session = newRequest.getSession();
+    final HttpServletRequest newRequest = (HttpServletRequest) request;
+    final HttpSession session = newRequest.getSession();
     if (session.getAttribute("utente") == null) {
       request.setAttribute("error", "necessario il login per procedere");
-      RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/login.jsp");
+      final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/login.jsp");
       dispatcher.forward(request, response);
       return;
     }

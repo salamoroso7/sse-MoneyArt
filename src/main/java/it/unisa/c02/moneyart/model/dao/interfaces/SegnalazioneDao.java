@@ -15,5 +15,5 @@ public interface SegnalazioneDao extends GenericDao<Segnalazione> {
    * @param id l'identificativo dell'asta segnalata
    * @return una collezione di segnalazioni di una specifica asta
    */
-  List<Segnalazione> doRetrieveByAuctionId(int id);
+  List<Segnalazione> doRetrieveByAuctionId(final int id);
 }

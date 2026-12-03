@@ -23,19 +23,19 @@ import javax.servlet.http.HttpServletResponse;
 public class ServletAdminInformation extends HttpServlet  {
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
           throws ServletException, IOException {
-    Utente utente = utenteService.getUserInformation("admin");
-    int utentiRegistrati = utenteService.getAllUsers().size();
-    int asteInCorso = astaService.getAuctionsByState(Asta.Stato.IN_CORSO).size();
-    int rivendite = rivenditaService.getResells().size();
+    final Utente utente = utenteService.getUserInformation("admin");
+    final int utentiRegistrati = utenteService.getAllUsers().size();
+    final int asteInCorso = astaService.getAuctionsByState(Asta.Stato.IN_CORSO).size();
+    final int rivendite = rivenditaService.getResells().size();
 
     request.setAttribute("admin", utente);
     request.setAttribute("utentiRegistrati", utentiRegistrati);
     request.setAttribute("asteInCorso", asteInCorso);
     request.setAttribute("rivendite", rivendite);
 
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/admin/profiloAdmin.jsp");
+    final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/admin/profiloAdmin.jsp");
     dispatcher.forward(request, response);
   }
 

@@ -20,20 +20,20 @@ public class ServletRimuoviAsta extends HttpServlet {
 
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
-    int id = Integer.parseInt(request.getParameter("idAsta"));
-    Asta asta = astaService.getAuction(id);
+    final int id = Integer.parseInt(request.getParameter("idAsta"));
+    final Asta asta = astaService.getAuction(id);
 
-    boolean risultato = astaService.removeAsta(asta);
+    final boolean risultato = astaService.removeAsta(asta);
 
     if (!risultato) {
       request.setAttribute("error", "Errore durante l'annullamento dell'asta!");
       response.sendRedirect("/getAuctionDetails?idAsta=" + id);
     }
 
-    RequestDispatcher dispatcher =
+    final RequestDispatcher dispatcher =
         request.getRequestDispatcher("/pages/admin/asteAdmin.jsp");
     dispatcher.forward(request, response);
   }

@@ -21,12 +21,12 @@ import javax.servlet.http.HttpServletResponse;
 public class ServletGestioneWallet extends HttpServlet {
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
           throws ServletException, IOException {
 
-    Utente utente = (Utente) request.getSession().getAttribute("utente");
-    String action = request.getParameter("action");
-    String amount = request.getParameter("amount");
+    final Utente utente = (Utente) request.getSession().getAttribute("utente");
+    final String action = request.getParameter("action");
+    final String amount = request.getParameter("amount");
 
     switch (action) {
       default:
@@ -38,13 +38,13 @@ public class ServletGestioneWallet extends HttpServlet {
         } else {
           request.setAttribute("message", "Saldo prelevato con successo");
         }
-        RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/wallet.jsp");
+        final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/wallet.jsp");
         dispatcher.forward(request, response);
         break;
 
       case "deposit":
-        ServletContext context = getServletContext();
-        RequestDispatcher rd = context.getRequestDispatcher("/pay");
+        final ServletContext context = getServletContext();
+        final RequestDispatcher rd = context.getRequestDispatcher("/pay");
         rd.forward(request, response);
         break;
     }

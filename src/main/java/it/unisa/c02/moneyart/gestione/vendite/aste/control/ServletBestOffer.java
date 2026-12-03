@@ -22,18 +22,18 @@ public class ServletBestOffer extends HttpServlet {
 
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
     int astaId = astaId = Integer.parseInt(request.getParameter("id"));
 
-    Asta asta = astaService.getAuction(astaId);
+    final Asta asta = astaService.getAuction(astaId);
 
-    Partecipazione bestOffer = astaService.bestOffer(asta);
+    final Partecipazione bestOffer = astaService.bestOffer(asta);
 
     request.setAttribute("bestOffer", bestOffer);
 
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/??");
+    final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/??");
     //TODO: aggiungere link all view
     dispatcher.forward(request, response);
 

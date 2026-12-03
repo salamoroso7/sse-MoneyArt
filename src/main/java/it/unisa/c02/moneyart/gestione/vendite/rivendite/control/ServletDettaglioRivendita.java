@@ -20,11 +20,11 @@ public class ServletDettaglioRivendita extends HttpServlet {
 
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
     rivenditaService.getResell(Integer.parseInt(request.getParameter("id")));
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/rivendita.jsp");
+    final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/rivendita.jsp");
     dispatcher.forward(request, response);
   }
 

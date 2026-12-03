@@ -39,25 +39,25 @@ public class RivenditaDaoImpl implements RivenditaDao {
    * @param item l'oggetto da inserire nel database
    */
   @Override
-  public boolean doCreate(Rivendita item) {
-    String sql =
+  public boolean doCreate(final Rivendita item) {
+    final String sql =
         "INSERT INTO " + TABLE_NAME
             + "(id_opera, prezzo, stato) "
             + " VALUES(?, ? , ?) ";
 
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql,
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql,
              PreparedStatement.RETURN_GENERATED_KEYS)) {
       preparedStatement.setObject(1, item.getOpera().getId(), Types.INTEGER);
       preparedStatement.setObject(2, item.getPrezzo(), Types.DOUBLE);
       preparedStatement.setObject(3, item.getStato().toString().toLowerCase(), Types.VARCHAR);
       preparedStatement.executeUpdate();
-      ResultSet resultSet = preparedStatement.getGeneratedKeys();
+      final ResultSet resultSet = preparedStatement.getGeneratedKeys();
       resultSet.next();
       item.setId(resultSet.getInt(1));
       return true;
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
 
@@ -72,21 +72,21 @@ public class RivenditaDaoImpl implements RivenditaDao {
    * @return item trovato nel database
    */
   @Override
-  public Rivendita doRetrieveById(int id) {
-    String sql =
-        "select * from " + TABLE_NAME
+  public Rivendita doRetrieveById(final int id) {
+    final String sql =
+        "select id, id_opera, prezzo, stato from " + TABLE_NAME
             + " where id = ? ";
     Rivendita rivendita = null;
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
       preparedStatement.setInt(1, id);
 
       ResultSet rs = preparedStatement.executeQuery();
 
       rivendita = getSingleResultFromResultSet(rs);
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
 
@@ -101,22 +101,22 @@ public class RivenditaDaoImpl implements RivenditaDao {
    * @return lista di item trovata nel database
    */
   @Override
-  public List<Rivendita> doRetrieveAll(String filter) {
+  public List<Rivendita> doRetrieveAll(final String filter) {
     String sql =
-        "select * from " + TABLE_NAME;
+        "select id, id_opera, prezzo, stato from " + TABLE_NAME;
     List<Rivendita> rivendite = null;
 
     if (filter != null && !filter.equals("")) {
       sql += " ORDER BY " + filter;
     }
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
 
       ResultSet rs = preparedStatement.executeQuery();
       rivendite = getMultipleResultFromResultSet(rs);
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
 
@@ -129,22 +129,22 @@ public class RivenditaDaoImpl implements RivenditaDao {
    * @param item l'item da aggiornare
    */
   @Override
-  public void doUpdate(Rivendita item) {
-    String sql =
+  public void doUpdate(final Rivendita item) {
+    final String sql =
         "UPDATE " + TABLE_NAME
             + " set id_opera = ?,prezzo = ?, stato = ?"
             + " where id = ?";
 
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
       preparedStatement.setObject(1, item.getOpera().getId(), Types.INTEGER);
       preparedStatement.setObject(2, item.getPrezzo(), Types.DOUBLE);
       preparedStatement.setObject(3, item.getStato().toString().toLowerCase(), Types.VARCHAR);
       preparedStatement.setObject(4, item.getId(), Types.INTEGER);
       preparedStatement.executeUpdate();
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
   }
@@ -155,20 +155,20 @@ public class RivenditaDaoImpl implements RivenditaDao {
    * @param item l'item da eliminare
    */
   @Override
-  public void doDelete(Rivendita item) {
-    String sql =
+  public void doDelete(final Rivendita item) {
+    final String sql =
         "delete from " + TABLE_NAME
             + " where id = ? ";
 
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
       preparedStatement.setObject(1, item.getId(), Types.INTEGER);
 
       preparedStatement.executeUpdate();
 
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
   }
@@ -181,15 +181,15 @@ public class RivenditaDaoImpl implements RivenditaDao {
    * @return lista di item trovata nel database
    */
   @Override
-  public List<Rivendita> doRetrieveByStato(Rivendita.Stato s) {
-    String sql =
-        "select * from " + TABLE_NAME
+  public List<Rivendita> doRetrieveByStato(final Rivendita.Stato s) {
+    final String sql =
+        "select id, id_opera, prezzo, stato from " + TABLE_NAME
             + " where stato = ? ";
 
     List<Rivendita> rivendite = null;
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
 
       preparedStatement.setObject(1, s.toString().toUpperCase(), Types.VARCHAR);
       ResultSet rs = preparedStatement.executeQuery();
@@ -197,7 +197,7 @@ public class RivenditaDaoImpl implements RivenditaDao {
 
       return rivendite;
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
 
@@ -212,13 +212,13 @@ public class RivenditaDaoImpl implements RivenditaDao {
    * @return l'oggetto Segnalazione
    * @throws SQLException l'eccezione sql lanciata in caso di errore
    */
-  private Rivendita getSingleResultFromResultSet(ResultSet rs) throws SQLException {
+  private Rivendita getSingleResultFromResultSet(final ResultSet rs) throws SQLException {
     Rivendita rivendita = null;
     if (rs.next()) {
       rivendita = new Rivendita();
       rivendita.setId(rs.getObject("id", Integer.class));
 
-      Opera opera = new Opera();
+      final Opera opera = new Opera();
       opera.setId(rs.getObject("id_opera", Integer.class));
       rivendita.setOpera(opera);
 
@@ -237,13 +237,13 @@ public class RivenditaDaoImpl implements RivenditaDao {
    * @return la collezione di oggetti Segnalazione
    * @throws SQLException l'eccezione sql lanciata in caso di errore
    */
-  private List<Rivendita> getMultipleResultFromResultSet(ResultSet rs) throws SQLException {
-    List<Rivendita> rivendite = new ArrayList<>();
+  private List<Rivendita> getMultipleResultFromResultSet(final ResultSet rs) throws SQLException {
+    final List<Rivendita> rivendite = new ArrayList<>();
     while (rs.next()) {
-      Rivendita rivendita = new Rivendita();
+      final Rivendita rivendita = new Rivendita();
       rivendita.setId(rs.getObject("id", Integer.class));
 
-      Opera opera = new Opera();
+      final Opera opera = new Opera();
       opera.setId(rs.getObject("id_opera", Integer.class));
       rivendita.setOpera(opera);
 

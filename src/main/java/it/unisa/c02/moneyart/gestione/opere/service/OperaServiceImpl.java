@@ -62,14 +62,14 @@ public class OperaServiceImpl implements OperaService {
    * @pre Utente.allIstances() -> exists(u:Utente | id = u.getId()) AND name <> null
    */
   @Override
-  public boolean checkArtwork(int id, String name) {
+  public boolean checkArtwork(final int id, final String name) {
     if (name == null) {
       throw new IllegalArgumentException("Name is null");
     }
-    List<Opera> opere = operaDao.doRetrieveAllByArtistId(id);
+    final List<Opera> opere = operaDao.doRetrieveAllByArtistId(id);
 
     if (opere != null) {
-      for (Opera o : opere) {
+      for (final Opera o : opere) {
         if (o.getNome().equals(name)) {
           return true;
         }
@@ -86,7 +86,7 @@ public class OperaServiceImpl implements OperaService {
    * @return del bean opera se presente nel database, null altrimenti
    */
   @Override
-  public Opera getArtwork(int id) {
+  public Opera getArtwork(final int id) {
     return operaDao.doRetrieveById(id);
   }
 
@@ -97,7 +97,7 @@ public class OperaServiceImpl implements OperaService {
    * @return una lista di opere avente il nome dell'argomento, null altrimenti
    */
   @Override
-  public List<Opera> searchOpera(String name) {
+  public List<Opera> searchOpera(final String name) {
     return operaDao.doRetrieveAllByName(name);
   }
 
@@ -108,7 +108,7 @@ public class OperaServiceImpl implements OperaService {
    * @return una lista di opere
    */
   @Override
-  public List<Opera> getArtworkByUser(int id) {
+  public List<Opera> getArtworkByUser(final int id) {
     return operaDao.doRetrieveAllByArtistId(id);
   }
 
@@ -118,12 +118,12 @@ public class OperaServiceImpl implements OperaService {
    * @param id dell'utente
    * @return una lista di opere
    */
-  public List<Opera> getArtworkByOwner(int id) {
+  public List<Opera> getArtworkByOwner(final int id) {
 
     return operaDao.doRetrieveAllByOwnerId(id);
   }
 
-  private boolean checkOpera(Opera opera) {
+  private boolean checkOpera(final Opera opera) {
     return opera.getNome() != null && opera.getImmagine() != null;
   }
 

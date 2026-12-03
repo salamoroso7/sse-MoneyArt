@@ -22,30 +22,30 @@ import javax.servlet.http.HttpServletResponse;
 public class ServletGetAsta extends HttpServlet {
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
     if (request.getSession().getAttribute("admin") != null) {
       request.setAttribute("admin", true);
     }
 
-    String id = request.getParameter("id");
+    final String id = request.getParameter("id");
 
-    Asta asta = astaService.getAuction(Integer.parseInt(id));
+    final Asta asta = astaService.getAuction(Integer.parseInt(id));
 
-    boolean ajax = "XMLHttpRequest".equals(request.getHeader("X-Requested-With"));
+    final boolean ajax = "XMLHttpRequest".equals(request.getHeader("X-Requested-With"));
 
     if (ajax) {
 
-      List<Partecipazione> partecipazioni = asta.getPartecipazioni();
+      final List<Partecipazione> partecipazioni = asta.getPartecipazioni();
 
-      for (Partecipazione p : partecipazioni) {
+      for (final Partecipazione p : partecipazioni) {
         p.setAsta(null);
         asta.setNotifiche(null);
         asta.setSegnalazioni(null);
       }
 
-      String json = new Gson().toJson(asta);
+      final String json = new Gson().toJson(asta);
       response.setContentType("application/json");
       response.setCharacterEncoding("UTF-8");
       response.getWriter().write(json);
@@ -53,7 +53,7 @@ public class ServletGetAsta extends HttpServlet {
       request.setAttribute("message", request.getAttribute("message"));
       request.setAttribute("asta", asta);
 
-      RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/asta.jsp");
+      final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/asta.jsp");
       dispatcher.forward(request, response);
     }
 

@@ -19,13 +19,13 @@ import javax.servlet.http.HttpServletResponse;
 @WebServlet(name = "ServletGetValoreOpera", value = "/getArtworkValue")
 public class ServletGetValoreOpera extends HttpServlet {
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
-    int id = Integer.parseInt(request.getParameter("id"));
-    Opera opera = new Opera();
+    final int id = Integer.parseInt(request.getParameter("id"));
+    final Opera opera = new Opera();
     opera.setId(id);
-    double prezzo = rivenditaService.getResellPrice(opera);
-    String json = new Gson().toJson(prezzo);
+    final double prezzo = rivenditaService.getResellPrice(opera);
+    final String json = new Gson().toJson(prezzo);
     response.setContentType("application/json");
     response.setCharacterEncoding("UTF-8");
     response.getWriter().write(json);

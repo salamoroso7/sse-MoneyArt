@@ -14,7 +14,7 @@ public interface OperaDao extends GenericDao<Opera> {
    * @param name dell'opera da cercare
    * @return lista di opere avente il nome dell'argomento
    */
-  List<Opera> doRetrieveAllByName(String name);
+  List<Opera> doRetrieveAllByName(final String name);
 
   /**
    * Restituisce tutte le opere che sono in possesso dell'utente.
@@ -22,7 +22,7 @@ public interface OperaDao extends GenericDao<Opera> {
    * @param id l'id dell'utente possessore delle opere
    * @return tutte le opere in possesso dell'utente
    */
-  List<Opera> doRetrieveAllByOwnerId(int id);
+  List<Opera> doRetrieveAllByOwnerId(final int id);
 
   /**
    * Restituisce tutte le opere create dall'utente.
@@ -30,6 +30,6 @@ public interface OperaDao extends GenericDao<Opera> {
    * @param id l'id dell'utente creatore delle opere
    * @return tutte le opere create dall'utente
    */
-  List<Opera> doRetrieveAllByArtistId(int id);
+  List<Opera> doRetrieveAllByArtistId(final int id);
 
 }

@@ -23,16 +23,16 @@ public class ServletFotoUtente extends HttpServlet {
 
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
     int idUtente;
     response.setContentType("image/*");
 
     idUtente = Integer.parseInt(request.getParameter("id"));
 
-    Utente utente = utenteService.getUserInformation(idUtente);
+    final Utente utente = utenteService.getUserInformation(idUtente);
 
-    Blob imgBlob = utente.getFotoProfilo();
+    final Blob imgBlob = utente.getFotoProfilo();
     byte[] imageBytes;
     try {
       if (imgBlob == null) {
@@ -42,7 +42,7 @@ public class ServletFotoUtente extends HttpServlet {
       } else {
         imageBytes = imgBlob.getBytes(1, (int) imgBlob.length());
       }
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
           "errore durante l'elaborazione dell'immagine");
       return;

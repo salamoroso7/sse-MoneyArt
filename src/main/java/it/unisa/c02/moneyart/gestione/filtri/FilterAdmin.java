@@ -20,20 +20,20 @@ import javax.servlet.http.HttpSession;
 @WebFilter(filterName = "FilterAdmin", urlPatterns = {"/removeAuction", "/getReports",
     "/readReport", "/removeReport", "/offersHistory", "/adminPage", "/asteAdmin"})
 public class FilterAdmin implements Filter {
-  public void init(FilterConfig config) throws ServletException {
+  public void init(final FilterConfig config) throws ServletException {
   }
 
   public void destroy() {
   }
 
   @Override
-  public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+  public void doFilter(final ServletRequest request, final ServletResponse response, final FilterChain chain)
       throws ServletException, IOException {
-    HttpServletRequest newRequest = (HttpServletRequest) request;
-    HttpSession session = newRequest.getSession();
+    final HttpServletRequest newRequest = (HttpServletRequest) request;
+    final HttpSession session = newRequest.getSession();
     if (session.getAttribute("admin") == null) {
       request.setAttribute("errore", "necessario il login per procedere");
-      RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/login.jsp");
+      final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/login.jsp");
       dispatcher.forward(request, response);
       return;
     }

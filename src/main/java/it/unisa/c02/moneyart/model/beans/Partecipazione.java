@@ -131,14 +131,14 @@ public class Partecipazione {
    *         false altrimenti
    */
   @Override
-  public boolean equals(Object o) {
+  public boolean equals(final Object o) {
     if (this == o) {
       return true;
     }
 
 
-    Partecipazione that = (Partecipazione) o;
-    BooleanComparator booleanComparator =
+    final Partecipazione that = (Partecipazione) o;
+    final BooleanComparator booleanComparator =
         new BooleanComparator(Objects.equals(getOfferta(), that.getOfferta()));
 
     return booleanComparator

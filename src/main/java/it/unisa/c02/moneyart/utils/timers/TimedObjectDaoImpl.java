@@ -42,33 +42,33 @@ public class TimedObjectDaoImpl implements TimedObjectDao {
    * @param item l'oggetto da inserire nel database
    */
   @Override
-  public boolean doCreate(TimedObject item) {
-    String sql = "INSERT INTO " + TABLE_NAME
+  public boolean doCreate(final TimedObject item) {
+    final String sql = "INSERT INTO " + TABLE_NAME
         + "(attribute, task_type, task_date) "
         + "VALUES(?, ?, ?)";
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql,
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql,
              PreparedStatement.RETURN_GENERATED_KEYS)) {
-      ByteArrayOutputStream bos = new ByteArrayOutputStream();
+      final ByteArrayOutputStream bos = new ByteArrayOutputStream();
       ObjectOutput out = null;
 
       out = new ObjectOutputStream(bos);
       out.writeObject(item.getAttribute());
 
-      byte[] yourBytes = bos.toByteArray();
+      final byte[] yourBytes = bos.toByteArray();
       out.close();
 
-      Blob blob = new SerialBlob(yourBytes);
+      final Blob blob = new SerialBlob(yourBytes);
       preparedStatement.setBlob(1, blob);
       preparedStatement.setObject(2, item.getTaskType(), Types.VARCHAR);
       preparedStatement.setObject(3, item.getTaskDate(), Types.TIMESTAMP);
       preparedStatement.executeUpdate();
-      ResultSet resultSet = preparedStatement.getGeneratedKeys();
+      final ResultSet resultSet = preparedStatement.getGeneratedKeys();
       resultSet.next();
       item.setId(resultSet.getInt(1));
       return true;
-    } catch (SQLException | IOException e) {
+    } catch (final SQLException | IOException e) {
       e.printStackTrace();
     }
     return false;
@@ -81,24 +81,24 @@ public class TimedObjectDaoImpl implements TimedObjectDao {
    * @return l'item trovato nel database
    */
   @Override
-  public TimedObject doRetrieveById(int id) {
-    String sql = "SELECT * FROM " + TABLE_NAME
+  public TimedObject doRetrieveById(final int id) {
+    final String sql = "SELECT id, attribute, task_type, task_date FROM " + TABLE_NAME
         + " WHERE id = ?";
 
     TimedObject timedObject = null;
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
 
       preparedStatement.setInt(1, id);
 
-      ResultSet rs = preparedStatement.executeQuery();
+      final ResultSet rs = preparedStatement.executeQuery();
 
       if (rs.next()) {
         timedObject = new TimedObject();
-        Blob blob = rs.getBlob("attribute");
-        ObjectInputStream objectInputStream = new ObjectInputStream(blob.getBinaryStream());
-        Serializable serializable = (Serializable) objectInputStream.readObject();
+        final Blob blob = rs.getBlob("attribute");
+        final ObjectInputStream objectInputStream = new ObjectInputStream(blob.getBinaryStream());
+        final Serializable serializable = (Serializable) objectInputStream.readObject();
         objectInputStream.close();
 
         timedObject.setAttribute(serializable);
@@ -108,7 +108,7 @@ public class TimedObjectDaoImpl implements TimedObjectDao {
 
       }
 
-    } catch (SQLException | IOException | ClassNotFoundException e) {
+    } catch (final SQLException | IOException | ClassNotFoundException e) {
       e.printStackTrace();
     }
 
@@ -123,23 +123,23 @@ public class TimedObjectDaoImpl implements TimedObjectDao {
    * @return la collezione di item trovata nel database
    */
   @Override
-  public List<TimedObject> doRetrieveAll(String filter) {
-    String sql = "SELECT * FROM " + TABLE_NAME;
+  public List<TimedObject> doRetrieveAll(final String filter) {
+    final String sql = "SELECT id, attribute, task_type, task_date FROM " + TABLE_NAME;
 
     List<TimedObject> timedObjects = null;
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
 
 
-      ResultSet rs = preparedStatement.executeQuery();
+      final ResultSet rs = preparedStatement.executeQuery();
       timedObjects = new ArrayList<>();
 
       while (rs.next()) {
-        TimedObject timedObject = new TimedObject();
-        Blob blob = rs.getBlob("attribute");
-        ObjectInputStream objectInputStream = new ObjectInputStream(blob.getBinaryStream());
-        Serializable serializable = (Serializable) objectInputStream.readObject();
+        final TimedObject timedObject = new TimedObject();
+        final Blob blob = rs.getBlob("attribute");
+        final ObjectInputStream objectInputStream = new ObjectInputStream(blob.getBinaryStream());
+        final Serializable serializable = (Serializable) objectInputStream.readObject();
         objectInputStream.close();
 
         timedObject.setAttribute(serializable);
@@ -151,7 +151,7 @@ public class TimedObjectDaoImpl implements TimedObjectDao {
 
       }
 
-    } catch (SQLException | IOException | ClassNotFoundException e) {
+    } catch (final SQLException | IOException | ClassNotFoundException e) {
       e.printStackTrace();
     }
 
@@ -164,30 +164,30 @@ public class TimedObjectDaoImpl implements TimedObjectDao {
    * @param item l'item da aggiornare
    */
   @Override
-  public void doUpdate(TimedObject item) {
+  public void doUpdate(final TimedObject item) {
 
-    String sql = "UPDATE " + TABLE_NAME
+    final String sql = "UPDATE " + TABLE_NAME
         + " SET attribute = ?, task_type = ?, task_date = ? WHERE id = ?";
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql,
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql,
              PreparedStatement.RETURN_GENERATED_KEYS)) {
-      ByteArrayOutputStream bos = new ByteArrayOutputStream();
+      final ByteArrayOutputStream bos = new ByteArrayOutputStream();
       ObjectOutput out = null;
 
       out = new ObjectOutputStream(bos);
       out.writeObject(item.getAttribute());
 
-      byte[] yourBytes = bos.toByteArray();
+      final byte[] yourBytes = bos.toByteArray();
       out.close();
 
-      Blob blob = new SerialBlob(yourBytes);
+      final Blob blob = new SerialBlob(yourBytes);
       preparedStatement.setBlob(1, blob);
       preparedStatement.setObject(2, item.getTaskType(), Types.VARCHAR);
       preparedStatement.setObject(3, item.getTaskDate(), Types.TIMESTAMP);
       preparedStatement.setObject(4, item.getId(), Types.INTEGER);
       preparedStatement.executeUpdate();
-    } catch (SQLException | IOException e) {
+    } catch (final SQLException | IOException e) {
       e.printStackTrace();
     }
 
@@ -199,16 +199,16 @@ public class TimedObjectDaoImpl implements TimedObjectDao {
    * @param item l'item da eliminare
    */
   @Override
-  public void doDelete(TimedObject item) {
-    String sql = "DELETE FROM " + TABLE_NAME
+  public void doDelete(final TimedObject item) {
+    final String sql = "DELETE FROM " + TABLE_NAME
         + " WHERE id = ?";
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
       preparedStatement.setObject(1, item.getId(), Types.INTEGER);
 
       preparedStatement.executeUpdate();
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
 

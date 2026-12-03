@@ -22,15 +22,15 @@ public class ServletGetOpereUtente extends HttpServlet {
 
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
-    Utente utente = (Utente) request.getSession().getAttribute("utente");
+    final Utente utente = (Utente) request.getSession().getAttribute("utente");
 
-    List<Opera> opere = operaService.getArtworkByUser(utente.getId());
+    final List<Opera> opere = operaService.getArtworkByUser(utente.getId());
     request.setAttribute("opera", opere);
 
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/opereUtente.jsp");
+    final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/opereUtente.jsp");
     dispatcher.forward(request, response);
 
   }

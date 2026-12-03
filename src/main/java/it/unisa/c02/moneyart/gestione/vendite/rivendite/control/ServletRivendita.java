@@ -22,12 +22,12 @@ import javax.servlet.http.HttpServletResponse;
 public class ServletRivendita extends HttpServlet {
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
-    Integer idOpera = Integer.parseInt(request.getParameter("idOpera"));
-    Opera opera = operaService.getArtwork(idOpera);
-    Utente utente = (Utente) request.getSession().getAttribute("utente");
+    final Integer idOpera = Integer.parseInt(request.getParameter("idOpera"));
+    final Opera opera = operaService.getArtwork(idOpera);
+    final Utente utente = (Utente) request.getSession().getAttribute("utente");
     if (!opera.getPossessore().getId().equals(utente.getId())) {
       request.setAttribute("errore", "non possiedi quest opera");
 
@@ -36,7 +36,7 @@ public class ServletRivendita extends HttpServlet {
       rivenditaService.resell(idOpera);
     }
 
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/marketplace.jsp");
+    final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/marketplace.jsp");
     dispatcher.forward(request, response);
   }
 
