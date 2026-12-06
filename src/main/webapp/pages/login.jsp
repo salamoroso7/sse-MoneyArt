@@ -18,13 +18,14 @@
     </div>
 
     <div class="signup-box">
-        <img class="signup-logo" src="<c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-170.png"
-             srcset="<c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-170.png 170w,
+        <img class="signup-logo" src="<c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-150.png"
+             srcset="<c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-150.png 150w,
+                     <c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-170.png 170w,
                      <c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-240.png 240w,
                      <c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-260.png 260w,
                      <c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-340.png 340w"
-             sizes="(min-width: 1201px) 22.5vw, (min-width: 334px) 45vw, 150px"
-             width="170" height="55" decoding="async" alt="Logo MoneyArt">
+             sizes="(min-width: 1201px) 150px, (min-width: 334px) 150px, 150px"
+             width="150" height="49" decoding="async" alt="Logo MoneyArt">
         <form class="signup" method="post" name="login" action="<c:out value="${pageContext.servletContext.contextPath}"/>/login">
             <div class="signup-input">
                 <label for="username">Username - Email</label>
