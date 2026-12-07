@@ -1,25 +1,16 @@
 -- Rebuild the isolated benchmark dataset. Run only against the Energibridge DB.
 USE moneyart;
 
-UPDATE utente SET id_seguito = NULL;
-
-DELETE FROM segnalazione;
-DELETE FROM notifica;
-DELETE FROM partecipazione;
-DELETE FROM rivendita;
-DELETE FROM asta;
-DELETE FROM opera;
-DELETE FROM utente;
-DELETE FROM timerservice.timer;
-
-ALTER TABLE segnalazione AUTO_INCREMENT = 1;
-ALTER TABLE notifica AUTO_INCREMENT = 1;
-ALTER TABLE partecipazione AUTO_INCREMENT = 1;
-ALTER TABLE rivendita AUTO_INCREMENT = 1;
-ALTER TABLE asta AUTO_INCREMENT = 1;
-ALTER TABLE opera AUTO_INCREMENT = 1;
-ALTER TABLE utente AUTO_INCREMENT = 1;
-ALTER TABLE timerservice.timer AUTO_INCREMENT = 1;
+SET FOREIGN_KEY_CHECKS=0;
+TRUNCATE TABLE segnalazione;
+TRUNCATE TABLE notifica;
+TRUNCATE TABLE partecipazione;
+TRUNCATE TABLE rivendita;
+TRUNCATE TABLE asta;
+TRUNCATE TABLE opera;
+TRUNCATE TABLE utente;
+TRUNCATE TABLE timerservice.timer;
+SET FOREIGN_KEY_CHECKS=1;
 
 SET @benchmark_password = UNHEX(SHA2('benchmark-only-123', 256));
 SET @profile_picture = LOAD_FILE('/benchmark-assets/profilePics/gattoProfilePic.jpg');
@@ -54,7 +45,8 @@ SELECT 5 + n, NULL,
        CONCAT('bench-user-', LPAD(n, 3, '0'), '@example.test'),
        @benchmark_password,
        CONCAT('bench_user_', LPAD(n, 3, '0')),
-       'Benchmark', CONCAT('User ', LPAD(n, 3, '0')), NULL, 10000
+       'Benchmark', CONCAT('User ', LPAD(n, 3, '0')), NULL,
+       CASE WHEN n = 1 THEN 999999999.00 ELSE 10000.00 END
 FROM seq;
 
 INSERT INTO opera
