@@ -175,7 +175,7 @@ def markdown_table(rows, headers):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Combina i risultati EnergiBridge/JMeter della serie prima."
+        description="Combina i risultati EnergiBridge/JMeter di una serie di run."
     )
     parser.add_argument(
         "--repo",
@@ -187,18 +187,40 @@ def main():
         "--output",
         type=Path,
         default=None,
-        help="Cartella di output (default: baseline/energibridge)",
+        help="Cartella di output (default: sse-reports/baseline/energibridge)",
+    )
+    parser.add_argument(
+        "--runs-root",
+        type=Path,
+        default=None,
+        help="Cartella contenente le cartelle delle run (default: energibridge/results)",
+    )
+    parser.add_argument(
+        "--run-prefix",
+        default="prima",
+        help="Prefisso dei nomi delle run, ad esempio prima per prima-r01 (default: prima)",
+    )
+    parser.add_argument(
+        "--series",
+        default=None,
+        help="Nome della serie usato nei file generati (default: uguale a --run-prefix)",
     )
     args = parser.parse_args()
 
     repo = args.repo.resolve()
-    output = (args.output or repo / "baseline" / "energibridge").resolve()
+    output_arg = args.output or Path("sse-reports/baseline/energibridge")
+    runs_root_arg = args.runs_root or Path("energibridge/results")
+    output = (output_arg if output_arg.is_absolute() else repo / output_arg).resolve()
+    runs_root = (
+        runs_root_arg if runs_root_arg.is_absolute() else repo / runs_root_arg
+    ).resolve()
+    series = args.series or args.run_prefix
     output.mkdir(parents=True, exist_ok=True)
 
     runs = []
-    for run_name in (f"prima-r{index:02d}" for index in range(1, 6)):
+    for run_name in (f"{args.run_prefix}-r{index:02d}" for index in range(1, 6)):
         for scenario_id, scenario_name in SCENARIOS:
-            scenario_dir = repo / "energibridge" / "results" / run_name / scenario_id
+            scenario_dir = runs_root / run_name / scenario_id
             jtl_path = scenario_dir / "jmeter.jtl"
             csv_path = scenario_dir / "energibridge.csv"
             if not jtl_path.is_file() or not csv_path.is_file():
@@ -227,6 +249,11 @@ def main():
             }
             runs.append(run)
 
+    runs_filename = f"{series}-runs.csv"
+    summary_filename = f"{series}-summary.csv"
+    results_filename = f"{series}-results.json"
+    report_filename = f"{series}-results.md"
+
     run_fields = [
         "run",
         "scenario",
@@ -251,7 +278,7 @@ def main():
         "average_memory_used_gb",
         "peak_memory_used_gb",
     ]
-    with (output / "prima-runs.csv").open("w", encoding="utf-8", newline="") as handle:
+    with (output / runs_filename).open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=run_fields, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(runs)
@@ -270,15 +297,15 @@ def main():
         )
 
     summary_fields = list(summary[0].keys())
-    with (output / "prima-summary.csv").open("w", encoding="utf-8", newline="") as handle:
+    with (output / summary_filename).open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=summary_fields)
         writer.writeheader()
         writer.writerows(summary)
 
-    with (output / "prima-results.json").open("w", encoding="utf-8") as handle:
+    with (output / results_filename).open("w", encoding="utf-8") as handle:
         json.dump(
             {
-                "series": "prima",
+                "series": series,
                 "runs": runs,
                 "summary": summary,
             },
@@ -309,8 +336,9 @@ def main():
         )
 
     report = (
-        "# Risultati EnergiBridge - serie prima\n\n"
-        "Valori ottenuti dalle cinque ripetizioni `prima-r01` fino a `prima-r05`. "
+        f"# Risultati EnergiBridge - serie {series}\n\n"
+        f"Valori ottenuti dalle cinque ripetizioni `{args.run_prefix}-r01` fino a "
+        f"`{args.run_prefix}-r05`. "
         "La finestra energetica è allineata alla prima e ultima richiesta JMeter "
         "di ciascuna esecuzione.\n\n"
         "## Riepilogo principale\n\n"
@@ -334,11 +362,11 @@ def main():
             ],
         )
         + "\n\n## File generati\n\n"
-        "- `prima-runs.csv`: dettaglio delle 15 esecuzioni.\n"
-        "- `prima-summary.csv`: statistiche aggregate delle cinque ripetizioni per scenario.\n"
-        "- `prima-results.json`: dati completi in formato leggibile dalle applicazioni.\n"
+        f"- `{runs_filename}`: dettaglio delle 15 esecuzioni.\n"
+        f"- `{summary_filename}`: statistiche aggregate delle cinque ripetizioni per scenario.\n"
+        f"- `{results_filename}`: dati completi in formato leggibile dalle applicazioni.\n"
     )
-    (output / "prima-results.md").write_text(report, encoding="utf-8")
+    (output / report_filename).write_text(report, encoding="utf-8")
 
     print(f"Elaborate {len(runs)} esecuzioni.")
     print(f"Risultati salvati in: {output}")
