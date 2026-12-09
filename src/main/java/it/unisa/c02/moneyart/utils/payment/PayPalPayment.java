@@ -22,12 +22,12 @@ public class PayPalPayment implements PaymentAdapter {
    * @throws Exception in caso Paypal da un errore
    */
   @Override
-  public String makePayment(double amount) throws  Exception {
-    Transaction transaction = new Transaction(Currency.EUR);
+  public String makePayment(final double amount) throws  Exception {
+    final Transaction transaction = new Transaction(Currency.EUR);
     transaction.addItem("MoneyArt Saldo", amount);
-    Payment payment = new Payment(transaction);
+    final Payment payment = new Payment(transaction);
     payment.setShipping(ShippingPreference.NO_SHIPPING);
-    Payment paymentCreated = PayPalConnector.createPayment(config, payment);
+    final Payment paymentCreated = PayPalConnector.createPayment(config, payment);
     return paymentCreated.getPayPalApprovalUrl();
   }
 
@@ -39,9 +39,9 @@ public class PayPalPayment implements PaymentAdapter {
    * @throws Exception nel caso Paypal da errore
    */
   @Override
-  public double recievePayment(String paymentId) throws Exception {
-    Payment payment = PayPalConnector.getPaymentDetails(config, paymentId);
-    Transaction t = payment.getTransactions().get(0);
+  public double recievePayment(final String paymentId) throws Exception {
+    final Payment payment = PayPalConnector.getPaymentDetails(config, paymentId);
+    final Transaction t = payment.getTransactions().get(0);
     return t.getAmount().getDetails().getSubtotal().doubleValue();
   }
 

@@ -40,19 +40,19 @@ public class OperaDaoImpl implements OperaDao {
    * @param item l'oggetto da inserire nel database
    */
   @Override
-  public boolean doCreate(Opera item) {
+  public boolean doCreate(final Opera item) {
 
     if (item == null) {
       return false;
     }
 
-    String insertSql = "INSERT INTO " + TABLE_NAME
+    final String insertSql = "INSERT INTO " + TABLE_NAME
         + "(id_utente, id_artista, nome, descrizione, immagine, certificato, stato)"
         + " VALUES(?, ?, ?, ?, ?, ?, ?) ";
 
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(insertSql,
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(insertSql,
              PreparedStatement.RETURN_GENERATED_KEYS)) {
       preparedStatement.setObject(1, item.getPossessore().getId(), Types.INTEGER);
       preparedStatement.setObject(2, item.getArtista().getId(), Types.INTEGER);
@@ -62,11 +62,11 @@ public class OperaDaoImpl implements OperaDao {
       preparedStatement.setObject(6, item.getCertificato(), Types.VARCHAR);
       preparedStatement.setObject(7, item.getStato().toString(), Types.VARCHAR);
       preparedStatement.executeUpdate();
-      ResultSet resultSet = preparedStatement.getGeneratedKeys();
+      final ResultSet resultSet = preparedStatement.getGeneratedKeys();
       resultSet.next();
       item.setId(resultSet.getInt(1));
       return true;
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
     return false;
@@ -79,19 +79,19 @@ public class OperaDaoImpl implements OperaDao {
    * @return item trovato nel database
    */
   @Override
-  public Opera doRetrieveById(int id) {
-    String retrieveSql = "SELECT * FROM " + TABLE_NAME
+  public Opera doRetrieveById(final int id) {
+    final String retrieveSql = "SELECT id, id_utente, id_artista, nome, descrizione, immagine, certificato, stato FROM " + TABLE_NAME
         + " WHERE id = ? ";
     Opera opera = null;
 
-    try (Connection connection = ds.getConnection();
-        PreparedStatement preparedStatement = connection.prepareStatement(retrieveSql)) {
+    try (final Connection connection = ds.getConnection();
+        final PreparedStatement preparedStatement = connection.prepareStatement(retrieveSql)) {
       preparedStatement.setInt(1, id);
 
       ResultSet rs = preparedStatement.executeQuery();
       opera = getSingleResultFromResultSet(rs);
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
 
@@ -106,22 +106,22 @@ public class OperaDaoImpl implements OperaDao {
    * @return lista di item trovata nel database
    */
   @Override
-  public List<Opera> doRetrieveAll(String filter) {
-    String retrieveSql = "SELECT * FROM " + TABLE_NAME;
+  public List<Opera> doRetrieveAll(final String filter) {
+    String retrieveSql = "SELECT id, id_utente, id_artista, nome, descrizione, immagine, certificato, stato FROM " + TABLE_NAME;
     List<Opera> opere = null;
 
     if (filter != null && !filter.equals("")) {
       retrieveSql += " ORDER BY " + filter;
     }
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(retrieveSql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(retrieveSql)) {
 
       ResultSet rs = preparedStatement.executeQuery();
       opere = getMultipleResultFromResultSet(rs);
 
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
 
@@ -134,14 +134,14 @@ public class OperaDaoImpl implements OperaDao {
    * @param item l'item da aggiornare
    */
   @Override
-  public void doUpdate(Opera item) {
-    String updateSql = "UPDATE " + TABLE_NAME
+  public void doUpdate(final Opera item) {
+    final String updateSql = "UPDATE " + TABLE_NAME
         + " SET id_utente = ?, id_artista = ?, nome = ?,"
         + " descrizione = ?, immagine = ?, certificato = ?, stato = ?"
         + " WHERE id = ?";
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(updateSql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(updateSql)) {
       preparedStatement.setObject(1, item.getPossessore().getId(), Types.INTEGER);
       preparedStatement.setObject(2, item.getArtista().getId(), Types.INTEGER);
       preparedStatement.setObject(3, item.getNome(), Types.VARCHAR);
@@ -152,7 +152,7 @@ public class OperaDaoImpl implements OperaDao {
       preparedStatement.setObject(8, item.getId(), Types.INTEGER);
       preparedStatement.executeUpdate();
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
   }
@@ -163,17 +163,17 @@ public class OperaDaoImpl implements OperaDao {
    * @param item l'item da eliminare
    */
   @Override
-  public void doDelete(Opera item) {
-    String deleteSql = "DELETE FROM " + TABLE_NAME
+  public void doDelete(final Opera item) {
+    final String deleteSql = "DELETE FROM " + TABLE_NAME
         + " WHERE id = ?";
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(deleteSql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(deleteSql)) {
 
       preparedStatement.setObject(1, item.getId(), Types.INTEGER);
       preparedStatement.executeUpdate();
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
   }
@@ -186,19 +186,19 @@ public class OperaDaoImpl implements OperaDao {
    * @return tutte le opere in possesso dell'utente
    */
   @Override
-  public List<Opera> doRetrieveAllByOwnerId(int id) {
-    String retrieveSql = "SELECT * FROM " + TABLE_NAME
+  public List<Opera> doRetrieveAllByOwnerId(final int id) {
+    final String retrieveSql = "SELECT id, id_utente, id_artista, nome, descrizione, immagine, certificato, stato FROM " + TABLE_NAME
         + " WHERE id_utente = ?";
     List<Opera> opere = null;
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(retrieveSql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(retrieveSql)) {
       preparedStatement.setInt(1, id);
 
       ResultSet rs = preparedStatement.executeQuery();
       opere = getMultipleResultFromResultSet(rs);
 
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
       e.printStackTrace();
     }
 
@@ -212,18 +212,18 @@ public class OperaDaoImpl implements OperaDao {
    * @return tutte le opere create dall'utente
    */
   @Override
-  public List<Opera> doRetrieveAllByArtistId(int id) {
-    String retrieveSql = "SELECT * FROM " + TABLE_NAME
+  public List<Opera> doRetrieveAllByArtistId(final int id) {
+    final String retrieveSql = "SELECT id, id_utente, id_artista, nome, descrizione, immagine, certificato, stato FROM " + TABLE_NAME
         + " WHERE id_artista = ?";
     List<Opera> opere = null;
 
-    try (Connection connection = ds.getConnection();
-         PreparedStatement preparedStatement = connection.prepareStatement(retrieveSql)) {
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(retrieveSql)) {
       preparedStatement.setInt(1, id);
 
       ResultSet rs = preparedStatement.executeQuery();
       opere = getMultipleResultFromResultSet(rs);
-    } catch (SQLException e) {
+    } catch (final SQLException e) {
 
       e.printStackTrace();
     }
@@ -238,21 +238,21 @@ public class OperaDaoImpl implements OperaDao {
    * @return tutte le opere con il nome dell'argomento
    */
   @Override
-  public List<Opera> doRetrieveAllByName(String name) {
+  public List<Opera> doRetrieveAllByName(final String name) {
 
     if (name != null) {
-      String retrieveSql = "SELECT * FROM " + TABLE_NAME
+      final String retrieveSql = "SELECT id, id_utente, id_artista, nome, descrizione, immagine, certificato, stato FROM " + TABLE_NAME
           + " WHERE nome LIKE ?";
 
       List<Opera> opere = null;
 
-      try (Connection connection = ds.getConnection();
-           PreparedStatement preparedStatement = connection.prepareStatement(retrieveSql)) {
+      try (final Connection connection = ds.getConnection();
+           final PreparedStatement preparedStatement = connection.prepareStatement(retrieveSql)) {
         preparedStatement.setString(1, name);
 
         ResultSet rs = preparedStatement.executeQuery();
         opere = getMultipleResultFromResultSet(rs);
-      } catch (SQLException e) {
+      } catch (final SQLException e) {
 
         e.printStackTrace();
       }
@@ -271,17 +271,17 @@ public class OperaDaoImpl implements OperaDao {
    * @return l'oggetto Opera
    * @throws SQLException l'eccezione sql lanciata in caso di errore
    */
-  private Opera getSingleResultFromResultSet(ResultSet rs) throws SQLException {
+  private Opera getSingleResultFromResultSet(final ResultSet rs) throws SQLException {
     Opera opera = null;
     if (rs.next()) {
       opera = new Opera();
       opera.setId(rs.getObject("id", Integer.class));
 
-      Utente possessore = new Utente();
+      final Utente possessore = new Utente();
       possessore.setId(rs.getObject("id_utente", Integer.class));
       opera.setPossessore(possessore);
 
-      Utente artista = new Utente();
+      final Utente artista = new Utente();
       artista.setId(rs.getObject("id_artista", Integer.class));
       opera.setArtista(artista);
 
@@ -302,17 +302,17 @@ public class OperaDaoImpl implements OperaDao {
    * @return la collezione di oggetti Opera
    * @throws SQLException l'eccezione sql lanciata in caso di errore
    */
-  private List<Opera> getMultipleResultFromResultSet(ResultSet rs) throws SQLException {
-    List<Opera> opere = new ArrayList<>();
+  private List<Opera> getMultipleResultFromResultSet(final ResultSet rs) throws SQLException {
+    final List<Opera> opere = new ArrayList<>();
     while (rs.next()) {
-      Opera opera = new Opera();
+      final Opera opera = new Opera();
       opera.setId(rs.getObject("id", Integer.class));
 
-      Utente possessore = new Utente();
+      final Utente possessore = new Utente();
       possessore.setId(rs.getObject("id_utente", Integer.class));
       opera.setPossessore(possessore);
 
-      Utente artista = new Utente();
+      final Utente artista = new Utente();
       artista.setId(rs.getObject("id_artista", Integer.class));
       opera.setArtista(artista);
 

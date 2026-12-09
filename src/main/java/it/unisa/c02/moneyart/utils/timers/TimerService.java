@@ -12,6 +12,6 @@ public interface TimerService {
    *
    * @param item dati necessari per l'esecuzione del servizio
    */
-  void executeTimedTask(TimedObject item);
+  void executeTimedTask(final TimedObject item);
 
 }

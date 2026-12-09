@@ -68,6 +68,14 @@
     text-align: justify;
 }
 
+.error-message {
+    color: #BB371A !important;
+}
+
+.success-message {
+    color: #05cf48 !important;
+}
+
 .disabled {
     background-color: lightgrey !important;
     pointer-events: none !important;

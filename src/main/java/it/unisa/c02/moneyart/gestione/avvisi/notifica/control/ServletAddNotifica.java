@@ -23,30 +23,30 @@ public class ServletAddNotifica extends HttpServlet {
 
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
-    int idDestinatario = Integer.parseInt(request.getParameter("idDestinatario"));
-    Utente utente = new Utente();
+    final int idDestinatario = Integer.parseInt(request.getParameter("idDestinatario"));
+    final Utente utente = new Utente();
     utente.setId(idDestinatario);
 
     //sarà uguale a -1 se notifica riferita a rivendita
-    int idAsta = Integer.parseInt(request.getParameter("idAsta"));
-    Asta asta = new Asta();
+    final int idAsta = Integer.parseInt(request.getParameter("idAsta"));
+    final Asta asta = new Asta();
     asta.setId(idAsta);
 
     //sarà uguale a -1 se notifica riferita a asta
-    int idRivendita = Integer.parseInt(request.getParameter("idRivendita"));
-    Rivendita rivendita = new Rivendita();
+    final int idRivendita = Integer.parseInt(request.getParameter("idRivendita"));
+    final Rivendita rivendita = new Rivendita();
     rivendita.setId(idRivendita);
 
-    Notifica.Tipo tipo = Notifica.Tipo.valueOf(request.getParameter("tipo"));
+    final Notifica.Tipo tipo = Notifica.Tipo.valueOf(request.getParameter("tipo"));
 
-    String contenuto = request.getParameter("contenuto");
+    final String contenuto = request.getParameter("contenuto");
 
-    boolean letta = false;
+    final boolean letta = false;
 
-    Notifica notifica = new Notifica(utente, asta, rivendita, tipo, contenuto, letta);
+    final Notifica notifica = new Notifica(utente, asta, rivendita, tipo, contenuto, letta);
 
     notificaService.addNotification(notifica);
   }

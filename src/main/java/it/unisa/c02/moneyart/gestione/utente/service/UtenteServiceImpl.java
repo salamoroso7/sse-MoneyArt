@@ -57,14 +57,14 @@ public class UtenteServiceImpl implements UtenteService {
     if (username == null || password == null) {
       throw new IllegalArgumentException("username o password sono null");
     }
-    byte[] pswC = encryptPassword(password);
+    final byte[] pswC = encryptPassword(password);
 
     Utente utente;
 
     if (!validateEmail(username)) {
-      utente = utenteDao.doRetrieveByUsername(username);
+      utente = utenteDao.doRetrieveCredentialsByUsername(username);
     } else {
-      utente = utenteDao.doRetrieveByEmail(username);
+      utente = utenteDao.doRetrieveCredentialsByEmail(username);
     }
 
     if (utente != null && Arrays.equals(utente.getPassword(), pswC)) {
@@ -81,7 +81,7 @@ public class UtenteServiceImpl implements UtenteService {
    * @return il bean utente se sono state trovate le credenziali nel database, null altrimenti
    */
   @Override
-  public Utente getUserInformation(int id) {
+  public Utente getUserInformation(final int id) {
     Utente utente = utenteDao.doRetrieveById(id);
     if (utente == null) {
       return null;
@@ -92,20 +92,20 @@ public class UtenteServiceImpl implements UtenteService {
         utente.setSeguito(utenteDao.doRetrieveById(utente.getSeguito().getId()));
       }
     }
-    List<Opera> inPossesso = operaDao.doRetrieveAllByOwnerId(utente.getId());
+    final List<Opera> inPossesso = operaDao.doRetrieveAllByOwnerId(utente.getId());
 
     if (inPossesso != null) {
-      for (Opera o : inPossesso) {
+      for (final Opera o : inPossesso) {
         o.setArtista(utenteDao.doRetrieveById(o.getArtista().getId()));
         o.setPossessore(utente);
       }
     }
     utente.setOpereInPossesso(inPossesso);
 
-    List<Opera> create = operaDao.doRetrieveAllByArtistId(utente.getId());
+    final List<Opera> create = operaDao.doRetrieveAllByArtistId(utente.getId());
 
     if (create != null) {
-      for (Opera o : create) {
+      for (final Opera o : create) {
         o.setArtista(utente);
         o.setPossessore(utenteDao.doRetrieveById(o.getPossessore().getId()));
       }
@@ -128,7 +128,7 @@ public class UtenteServiceImpl implements UtenteService {
    * @pre username <> null
    */
   @Override
-  public Utente getUserInformation(String username) {
+  public Utente getUserInformation(final String username) {
     if (username == null) {
       throw new IllegalArgumentException("Username is null");
     }
@@ -143,20 +143,20 @@ public class UtenteServiceImpl implements UtenteService {
         utente.setSeguito(utenteDao.doRetrieveById(utente.getSeguito().getId()));
       }
     }
-    List<Opera>  inPossesso = operaDao.doRetrieveAllByOwnerId(utente.getId());
+    final List<Opera>  inPossesso = operaDao.doRetrieveAllByOwnerId(utente.getId());
 
     if (inPossesso != null) {
-      for (Opera o : inPossesso) {
+      for (final Opera o : inPossesso) {
         o.setArtista(utenteDao.doRetrieveById(o.getArtista().getId()));
         o.setPossessore(utente);
       }
     }
     utente.setOpereInPossesso(inPossesso);
 
-    List<Opera>  create = operaDao.doRetrieveAllByOwnerId(utente.getId());
+    final List<Opera>  create = operaDao.doRetrieveAllByOwnerId(utente.getId());
 
     if (create != null) {
-      for (Opera o : create) {
+      for (final Opera o : create) {
         o.setArtista(utente);
         o.setPossessore(utenteDao.doRetrieveById(o.getPossessore().getId()));
       }
@@ -178,7 +178,7 @@ public class UtenteServiceImpl implements UtenteService {
    * @return true se l'inserimento va a buon fine, false altrimenti
    */
   @Override
-  public boolean signUpUser(Utente utente) {
+  public boolean signUpUser(final Utente utente) {
     if (checkEmail(utente.getEmail()) || checkUsername(utente.getUsername())) {
       return false;
     } else {
@@ -194,7 +194,7 @@ public class UtenteServiceImpl implements UtenteService {
    * @post Utente.allInstance() -> exists(u:Utente | u = utente)
    */
   @Override
-  public void updateUser(Utente utente) {
+  public void updateUser(final Utente utente) {
     if (utente == null) {
       throw new IllegalArgumentException("Utente is null");
     }
@@ -209,7 +209,7 @@ public class UtenteServiceImpl implements UtenteService {
    */
   @Override
   public List<Utente> getAllUsers() {
-    List<Utente> utenti = utenteDao.doRetrieveAll("");
+    final List<Utente> utenti = utenteDao.doRetrieveAll("");
     if (utenti == null) {
       return null;
     }
@@ -220,20 +220,20 @@ public class UtenteServiceImpl implements UtenteService {
           utente.setSeguito(utenteDao.doRetrieveById(utente.getSeguito().getId()));
         }
       }
-      List<Opera>  inPossesso = operaDao.doRetrieveAllByOwnerId(utente.getId());
+      final List<Opera>  inPossesso = operaDao.doRetrieveAllByOwnerId(utente.getId());
 
       if (inPossesso != null) {
-        for (Opera o : inPossesso) {
+        for (final Opera o : inPossesso) {
           o.setArtista(utenteDao.doRetrieveById(o.getArtista().getId()));
           o.setPossessore(utenteDao.doRetrieveById(utente.getId()));
         }
       }
       utente.setOpereInPossesso(inPossesso);
 
-      List<Opera>  create = operaDao.doRetrieveAllByOwnerId(utente.getId());
+      final List<Opera>  create = operaDao.doRetrieveAllByOwnerId(utente.getId());
 
       if (create != null) {
-        for (Opera o : create) {
+        for (final Opera o : create) {
           o.setArtista(utenteDao.doRetrieveById(utente.getId()));
           o.setPossessore(utenteDao.doRetrieveById(o.getPossessore().getId()));
         }
@@ -257,12 +257,12 @@ public class UtenteServiceImpl implements UtenteService {
    * @return la lista ordinata
    */
   @Override
-  public List<Utente> getUsersSortedByFollowers(String order) {
-    List<Utente> utenti = getAllUsers();
+  public List<Utente> getUsersSortedByFollowers(final String order) {
+    final List<Utente> utenti = getAllUsers();
 
     Collections.sort(utenti, new Comparator<Utente>() {
       @Override
-      public int compare(Utente u1, Utente u2) {
+      public int compare(final Utente u1, final Utente u2) {
         return Integer.compare(u1.getnFollowers(), u2.getnFollowers());
       }
     });
@@ -282,11 +282,11 @@ public class UtenteServiceImpl implements UtenteService {
    * @pre txt <> null
    */
   @Override
-  public List<Utente> searchUsers(String txt) {
+  public List<Utente> searchUsers(final String txt) {
     if (txt == null) {
       throw new IllegalArgumentException("txt is null");
     }
-    List<Utente> utenti = utenteDao.researchUser(txt);
+    final List<Utente> utenti = utenteDao.researchUser(txt);
     return utenti;
   }
 
@@ -298,11 +298,11 @@ public class UtenteServiceImpl implements UtenteService {
    * @pre username <> null
    */
   @Override
-  public boolean checkUsername(String username) {
+  public boolean checkUsername(final String username) {
     if (username == null) {
       throw new IllegalArgumentException("username is null");
     }
-    Utente utente = utenteDao.doRetrieveByUsername(username);
+    final Utente utente = utenteDao.doRetrieveByUsername(username);
     return utente != null;
   }
 
@@ -314,11 +314,11 @@ public class UtenteServiceImpl implements UtenteService {
    * @pre email <> null
    */
   @Override
-  public boolean checkEmail(String email) {
+  public boolean checkEmail(final String email) {
     if (email == null) {
       throw new IllegalArgumentException("email is null");
     }
-    Utente utente = utenteDao.doRetrieveByEmail(email);
+    final Utente utente = utenteDao.doRetrieveByEmail(email);
     return utente != null;
   }
 
@@ -335,7 +335,7 @@ public class UtenteServiceImpl implements UtenteService {
    * @post Utente.allInstance() -> exists(u:Utente | u = follower AND u.getSeguito() = followed)
    */
   @Override
-  public boolean follow(Utente follower, Utente followed) {
+  public boolean follow(final Utente follower, Utente followed) {
     if (follower == null || followed == null) {
       throw new IllegalArgumentException("Follower or Followed is null");
     }
@@ -366,7 +366,7 @@ public class UtenteServiceImpl implements UtenteService {
    * @post Utente.allInstance() -> exists(u:Utente | u = follower AND u.getSeguito() = new Utente())
    */
   @Override
-  public boolean unfollow(Utente follower) {
+  public boolean unfollow(final Utente follower) {
     if (follower == null) {
       throw new IllegalArgumentException("Follower is null");
     }
@@ -374,7 +374,7 @@ public class UtenteServiceImpl implements UtenteService {
     if (follower.getSeguito() == null || follower.getSeguito().getId() == null) {
       return false;
     } else {
-      Utente utente = new Utente();
+      final Utente utente = new Utente();
       follower.setSeguito(utente);
       utenteDao.doUpdate(follower);
       return true;
@@ -388,11 +388,11 @@ public class UtenteServiceImpl implements UtenteService {
    * @return il numero di followers dell'utente
    * @pre utente <> null
    */
-  private int getNumberOfFollowers(Utente utente) {
+  private int getNumberOfFollowers(final Utente utente) {
     if (utente == null) {
       throw new IllegalArgumentException("Utente is null");
     }
-    List<Utente> followers = utenteDao.doRetrieveFollowersByUserId(utente.getId());
+    final List<Utente> followers = utenteDao.doRetrieveFollowersByUserId(utente.getId());
 
     return followers.size();
   }
@@ -409,7 +409,7 @@ public class UtenteServiceImpl implements UtenteService {
    * @post utente.getSaldo() = @pre.utente.getSaldo() + amount
    */
   @Override
-  public boolean deposit(Utente utente, double amount) {
+  public boolean deposit(Utente utente, final double amount) {
     if (utente == null || amount <= 0) {
       throw new IllegalArgumentException("Utente is null or amount <= 0");
     }
@@ -438,7 +438,7 @@ public class UtenteServiceImpl implements UtenteService {
    * @post utente.getSaldo() = @pre.utente.getSaldo() - amount
    */
   @Override
-  public boolean withdraw(Utente utente, double amount) {
+  public boolean withdraw(Utente utente, final double amount) {
     if (utente == null) {
       throw new IllegalArgumentException("Utente is null");
     }
@@ -479,16 +479,16 @@ public class UtenteServiceImpl implements UtenteService {
    * @pre password <> null
    */
   @Override
-  public byte[] encryptPassword(String password) {
+  public byte[] encryptPassword(final String password) {
     if (password == null) {
       throw new IllegalArgumentException("Password is null");
     }
 
     byte[] pswC = null;
     try {
-      MessageDigest criptarino = MessageDigest.getInstance("SHA-256");
+      final MessageDigest criptarino = MessageDigest.getInstance("SHA-256");
       pswC = criptarino.digest(password.getBytes());
-    } catch (NoSuchAlgorithmException e) {
+    } catch (final NoSuchAlgorithmException e) {
       e.printStackTrace();
     }
     return pswC;
@@ -503,12 +503,12 @@ public class UtenteServiceImpl implements UtenteService {
    * @return true se la stringa è una mail, false altrimenti.
    * @pre email <> null
    */
-  private boolean validateEmail(String email) {
+  private boolean validateEmail(final String email) {
     if (email == null) {
       throw new IllegalArgumentException("Email is null");
     }
 
-    Matcher matcher = VALID_EMAIL_REGEX.matcher(email);
+    final Matcher matcher = VALID_EMAIL_REGEX.matcher(email);
     return matcher.find();
   }
 

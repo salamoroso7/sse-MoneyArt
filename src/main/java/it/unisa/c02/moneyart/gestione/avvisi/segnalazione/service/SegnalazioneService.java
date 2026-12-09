@@ -9,16 +9,16 @@ import java.util.List;
  */
 public interface SegnalazioneService {
 
-  List<Segnalazione> getReports(String filter);
+  List<Segnalazione> getReports(final String filter);
 
-  Segnalazione getReport(int id);
+  Segnalazione getReport(final int id);
 
-  boolean addReport(Segnalazione segnalazione);
+  boolean addReport(final Segnalazione segnalazione);
 
-  void removeReport(Segnalazione segnalazione);
+  void removeReport(final Segnalazione segnalazione);
 
-  void readReport(Segnalazione segnalazione);
+  void readReport(final Segnalazione segnalazione);
 
-  void unreadReport(Segnalazione segnalazione);
+  void unreadReport(final Segnalazione segnalazione);
 
 }

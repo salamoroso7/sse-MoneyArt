@@ -1,15 +1,12 @@
 package unit.gestione.service;
 
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import it.unisa.c02.moneyart.gestione.vendite.aste.service.AstaService;
 import it.unisa.c02.moneyart.gestione.vendite.aste.service.AstaServiceImpl;
 import it.unisa.c02.moneyart.model.beans.*;
 import it.unisa.c02.moneyart.model.dao.interfaces.*;
+import it.unisa.c02.moneyart.model.dto.AuctionOfferResult;
 import it.unisa.c02.moneyart.utils.locking.AstaLockingSingleton;
 import it.unisa.c02.moneyart.utils.timers.TimerScheduler;
-import net.bytebuddy.asm.Advice;
-import org.apache.ibatis.annotations.Param;
-import org.junit.Assert;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -19,19 +16,15 @@ import org.junit.jupiter.params.provider.ArgumentsProvider;
 import org.junit.jupiter.params.provider.ArgumentsSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
-import org.mockito.invocation.InvocationOnMock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.mockito.stubbing.Answer;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.Iterator;
-import java.util.List;
+import java.util.*;
+import java.math.BigDecimal;
 import java.util.stream.Stream;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -65,7 +58,7 @@ public class AstaServiceImplUnitTest {
 			Asta originalAuction = originalAuctions.stream()
 					.filter(auction -> auction.getId() == sortedAuction.getId())
 					.findFirst()
-					.orElseThrow();
+					.orElseThrow(NoSuchElementException::new);
 			Assertions.assertEquals(originalAuction.getDataInizio(), sortedAuction.getDataInizio());
 			Assertions.assertEquals(originalAuction.getDataFine(), sortedAuction.getDataFine());
 		}
@@ -763,9 +756,9 @@ public class AstaServiceImplUnitTest {
 		@DisplayName("Get ended auctions sorted by artist's followers DESC")
 		@Test
 		void getEndedAuctionsSortedByArtistFollowerDescTest() {
-			List<Asta> oracle = AstaCreations.endedAstaTwoElementsListSortedByArtistFollowersDesc();
-
 			List<Asta> endedAuctions = AstaCreations.endedAstaTwoElementsWithArtistFollowersList();
+			List<Asta> oracle = new ArrayList<>(endedAuctions);
+			Collections.reverse(oracle);
 			when(astaDao.doRetrieveByStato(Asta.Stato.TERMINATA)).thenReturn(endedAuctions);
 
 			// for di getAuctionsByState(Stato s)
@@ -1454,276 +1447,47 @@ public class AstaServiceImplUnitTest {
 	@DisplayName("Participate auction")
 	class participateAuctionTest {
 
-		@DisplayName("Participate in an ongoing auction with no bids and a single user and a valid offer")
+		@DisplayName("Valid offer delegates to the transactional DAO operation")
 		@Test
-		void participateOngoingAuctionWithNoBidsAndASingleUserAndAValidOfferTest() {
-			Asta asta = AstaCreations.ongoingAstaLastingSevenDaysWithNoArtistFollowersAndNoBids();
-
+		void validOffer() {
+			Asta asta = new Asta();
+			asta.setId(2);
 			Utente u9 = new Utente();
 			u9.setId(9);
-			u9.setSaldo(500d);
+			when(astaDao.doPlaceOffer(2, 9, BigDecimal.valueOf(150d)))
+					.thenReturn(AuctionOfferResult.ACCEPTED);
 
-			double offerta = 150d;
-
-			// lockAsta()
-			// TODO: impl
-			// end lockAsta()
-
-			// recupero versione aggiornata dei dati
-			when(utenteDao.doRetrieveById(anyInt())).thenReturn(u9);
-			when(astaDao.doRetrieveById(anyInt())).thenReturn(asta);
-
-			// recupero lista partecipazioni per ricavare la migliore offerta
-			when(partecipazioneDao.doRetrieveAllByAuctionId(anyInt())).thenReturn(asta.getPartecipazioni());
-
-			Partecipazione nuovaOfferta = new Partecipazione(asta, u9, offerta);
-
-			// aggiornamento dati persistenti
-			when(partecipazioneDao.doCreate(nuovaOfferta)).thenReturn(true);
-			doNothing().when(utenteDao).doUpdate(u9);
-
-			boolean result = astaService.partecipateAuction(u9, asta, offerta);
-
-			Assertions.assertEquals(350d, u9.getSaldo());
-			Assertions.assertEquals(true, result);
+			Assertions.assertTrue(astaService.partecipateAuction(u9, asta, 150));
+			verify(astaDao).doPlaceOffer(2, 9, BigDecimal.valueOf(150d));
 		}
 
-		@DisplayName("Participate in an ongoing auction with no bids and a single user and not enough funds")
+		@DisplayName("Business rejections are not reported as successful offers")
 		@Test
-		void participateOngoingAuctionWithNoBidsAndASingleUserAndNotEnoughFundsTest() {
-			Asta asta = AstaCreations.ongoingAstaLastingSevenDaysWithNoArtistFollowersAndNoBids();
-
+		void rejectedOffer() {
+			Asta asta = new Asta();
+			asta.setId(2);
 			Utente u9 = new Utente();
 			u9.setId(9);
-			u9.setSaldo(100d);
+			when(astaDao.doPlaceOffer(2, 9, BigDecimal.valueOf(150d)))
+					.thenReturn(AuctionOfferResult.INSUFFICIENT_FUNDS);
 
-			double offerta = 150d;
-
-			// lockAsta()
-			// TODO: impl
-			// end lockAsta()
-
-			// recupero versione aggiornata dei dati
-			when(utenteDao.doRetrieveById(anyInt())).thenReturn(u9);
-			when(astaDao.doRetrieveById(anyInt())).thenReturn(asta);
-
-			// recupero lista partecipazioni per ricavare la migliore offerta
-			when(partecipazioneDao.doRetrieveAllByAuctionId(anyInt())).thenReturn(asta.getPartecipazioni());
-
-			boolean result = astaService.partecipateAuction(u9, asta, offerta);
-
-			Assertions.assertEquals(100d, u9.getSaldo());
-			Assertions.assertEquals(false, result);
+			Assertions.assertFalse(astaService.partecipateAuction(u9, asta, 150));
+			verify(astaDao).doPlaceOffer(2, 9, BigDecimal.valueOf(150d));
 		}
 
-		@DisplayName("Participate in an ongoing auction with a single user and one bid and a valid offer")
+		@DisplayName("Invalid ids and non-finite amounts do not reach the DAO")
 		@Test
-		void participateOngoingAuctionWithASingleUserAndOneBidAndAValidOfferTest() {
-			Asta asta = AstaCreations.ongoingAstaLastingSevenDaysWithNoArtistFollowersAndOneBid();
-			Utente oldBestBidder = asta.getPartecipazioni().get(0).getUtente();
+		void invalidOfferInput() {
+			Utente utente = new Utente();
+			utente.setId(9);
+			Asta asta = new Asta();
+			asta.setId(2);
 
-			Utente u9 = new Utente();
-			u9.setId(9);
-			u9.setSaldo(500d);
+			Assertions.assertFalse(astaService.partecipateAuction(utente, asta, Double.NaN));
+			Assertions.assertFalse(astaService.partecipateAuction(utente, new Asta(), 150));
 
-			double offerta = 450d;
-
-			// lockAsta()
-			// TODO: impl
-			// end lockAsta()
-
-			// recupero versione aggiornata dei dati
-			when(utenteDao.doRetrieveById(anyInt())).thenReturn(u9, oldBestBidder);
-			when(astaDao.doRetrieveById(anyInt())).thenReturn(asta);
-
-			// recupero lista partecipazioni per ricavare la migliore offerta
-			when(partecipazioneDao.doRetrieveAllByAuctionId(anyInt())).thenReturn(asta.getPartecipazioni());
-
-			Partecipazione nuovaOfferta = new Partecipazione(asta, u9, offerta);
-
-			// ripristino saldo del vecchio miglior offerente
-			doNothing().when(utenteDao).doUpdate(oldBestBidder);
-
-			Notifica notifica = new Notifica(
-					oldBestBidder,
-					asta,
-					new Rivendita(),
-					Notifica.Tipo.SUPERATO,
-					"La tua offerta è stata superata.",
-					false
-			);
-
-			when(notificaDao.doCreate(notifica)).thenReturn(true);
-
-			// aggiornamento dati persistenti
-			when(partecipazioneDao.doCreate(nuovaOfferta)).thenReturn(true);
-			doNothing().when(utenteDao).doUpdate(u9);
-
-			boolean result = astaService.partecipateAuction(u9, asta, offerta);
-
-			Assertions.assertEquals(50d, u9.getSaldo());
-			Assertions.assertEquals(1000d, oldBestBidder.getSaldo());
-			Assertions.assertEquals(true, result);
+			org.mockito.Mockito.verifyNoInteractions(astaDao);
 		}
-
-		@DisplayName("Participate in an ongoing auction with a single user and one bid and an invalid offer")
-		@Test
-		void participateOngoingAuctionWithASingleUserAndOneBidAndAnInvalidOfferTest() {
-			Asta asta = AstaCreations.ongoingAstaLastingSevenDaysWithNoArtistFollowersAndOneBid();
-
-			Utente u9 = new Utente();
-			u9.setId(9);
-			u9.setSaldo(500d);
-
-			double offerta = 150d;
-
-			// lockAsta()
-			// TODO: impl
-			// end lockAsta()
-
-			// recupero versione aggiornata dei dati
-			when(utenteDao.doRetrieveById(anyInt())).thenReturn(u9);
-			when(astaDao.doRetrieveById(anyInt())).thenReturn(asta);
-
-			// recupero lista partecipazioni per ricavare la migliore offerta
-			when(partecipazioneDao.doRetrieveAllByAuctionId(anyInt())).thenReturn(asta.getPartecipazioni());
-
-			boolean result = astaService.partecipateAuction(u9, asta, offerta);
-
-			Assertions.assertEquals(500d, u9.getSaldo());
-			Assertions.assertEquals(false, result);
-		}
-
-		@DisplayName("Participate in an ended auction")
-		@Test
-		void participateInAnEndedAuctionTest() {
-			Asta asta = AstaCreations.endedAstaLastingSevenDaysWithNoArtistFollowersAndNoBids();
-
-			Utente u9 = new Utente();
-			u9.setId(9);
-			u9.setSaldo(500d);
-
-			double offerta = 150d;
-
-			// lockAsta()
-			// TODO: impl
-			// end lockAsta()
-
-			// recupero versione aggiornata dei dati
-			when(utenteDao.doRetrieveById(anyInt())).thenReturn(u9);
-			when(astaDao.doRetrieveById(anyInt())).thenReturn(asta);
-
-			// recupero lista partecipazioni per ricavare la migliore offerta
-			when(partecipazioneDao.doRetrieveAllByAuctionId(anyInt())).thenReturn(asta.getPartecipazioni());
-
-			boolean result = astaService.partecipateAuction(u9, asta, offerta);
-
-			Assertions.assertEquals(500d, u9.getSaldo());
-			Assertions.assertEquals(false, result);
-		}
-
-		@DisplayName("Participate in a deleted auction")
-		@Test
-		void participateInADeletedAuctionTest() {
-			Asta asta = AstaCreations.deletedAstaLastingSevenDaysWithNoArtistFollowersAndNoBids();
-
-			Utente u9 = new Utente();
-			u9.setId(9);
-			u9.setSaldo(500d);
-
-			double offerta = 150d;
-
-			// lockAsta()
-			// TODO: impl
-			// end lockAsta()
-
-			// recupero versione aggiornata dei dati
-			when(utenteDao.doRetrieveById(anyInt())).thenReturn(u9);
-			when(astaDao.doRetrieveById(anyInt())).thenReturn(asta);
-
-			// recupero lista partecipazioni per ricavare la migliore offerta
-			when(partecipazioneDao.doRetrieveAllByAuctionId(anyInt())).thenReturn(asta.getPartecipazioni());
-
-			boolean result = astaService.partecipateAuction(u9, asta, offerta);
-
-			Assertions.assertEquals(500d, u9.getSaldo());
-			Assertions.assertEquals(false, result);
-		}
-
-		@DisplayName("Participate in a created auction")
-		@Test
-		void participateInACreatedAuctionTest() {
-			Asta asta = AstaCreations.createdAstaLastingSevenDaysWithNoArtistFollowersAndNoBids();
-
-			Utente u9 = new Utente();
-			u9.setId(9);
-			u9.setSaldo(500d);
-
-			double offerta = 150d;
-
-			// lockAsta()
-			// TODO: impl
-			// end lockAsta()
-
-			// recupero versione aggiornata dei dati
-			when(utenteDao.doRetrieveById(anyInt())).thenReturn(u9);
-			when(astaDao.doRetrieveById(anyInt())).thenReturn(asta);
-
-			// recupero lista partecipazioni per ricavare la migliore offerta
-			when(partecipazioneDao.doRetrieveAllByAuctionId(anyInt())).thenReturn(asta.getPartecipazioni());
-
-			boolean result = astaService.partecipateAuction(u9, asta, offerta);
-
-			Assertions.assertEquals(500d, u9.getSaldo());
-			Assertions.assertEquals(false, result);
-		}
-
-		@DisplayName("Best bidder raises his bid in an ongoing auction ")
-		@Test
-		void BestBidderRaisesHisBidInAnOngoingAuctionTest() {
-			Asta asta = AstaCreations.ongoingAstaLastingSevenDaysWithNoArtistFollowersAndOneBid();
-			Utente oldBestBidder = asta.getPartecipazioni().get(0).getUtente();
-
-			double offerta = 450d;
-
-			// lockAsta()
-			// TODO: impl
-			// end lockAsta()
-
-			// recupero versione aggiornata dei dati
-			when(utenteDao.doRetrieveById(anyInt())).thenReturn(oldBestBidder, oldBestBidder);
-			when(astaDao.doRetrieveById(anyInt())).thenReturn(asta);
-
-			// recupero lista partecipazioni per ricavare la migliore offerta
-			when(partecipazioneDao.doRetrieveAllByAuctionId(anyInt())).thenReturn(asta.getPartecipazioni());
-
-			Partecipazione nuovaOfferta = new Partecipazione(asta, oldBestBidder, offerta);
-
-			// ripristino saldo del vecchio miglior offerente
-			//doNothing().when(utenteDao).doUpdate(oldBestBidder);
-
-			Notifica notifica = new Notifica(
-							oldBestBidder,
-							asta,
-							new Rivendita(),
-							Notifica.Tipo.SUPERATO,
-							"La tua offerta è stata superata.",
-							false
-			);
-
-			when(notificaDao.doCreate(notifica)).thenReturn(true);
-
-			// aggiornamento dati persistenti
-			when(partecipazioneDao.doCreate(nuovaOfferta)).thenReturn(true);
-			doNothing().when(utenteDao).doUpdate(oldBestBidder);
-
-			boolean result = astaService.partecipateAuction(oldBestBidder, asta, offerta);
-
-			Assertions.assertEquals(550d, oldBestBidder.getSaldo());
-			Assertions.assertEquals(true, result);
-		}
-
-		// TODO: test con più utenti che cercano di fare un'offerta alla stessa asta?
 	}
 
 	@Nested

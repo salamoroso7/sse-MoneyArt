@@ -31,9 +31,9 @@ public class NotificaServiceImpl implements NotificaService {
    * @return List di notifiche
    */
   @Override
-  public List<Notifica> getNotificationsByUser(int idUtente) {
+  public List<Notifica> getNotificationsByUser(final int idUtente) {
 
-    List<Notifica> notifies = notificaDao.doRetrieveAllByUserId(idUtente);
+    final List<Notifica> notifies = notificaDao.doRetrieveAllByUserId(idUtente);
 
     return notifies;
   }
@@ -45,7 +45,7 @@ public class NotificaServiceImpl implements NotificaService {
    * @return la notifica trovata
    */
   @Override
-  public Notifica getNotification(int id) {
+  public Notifica getNotification(final int id) {
     return notificaDao.doRetrieveById(id);
   }
 
@@ -101,7 +101,7 @@ public class NotificaServiceImpl implements NotificaService {
    * @return true o false
    */
   @Override
-  public boolean addNotification(Notifica notifica) {
+  public boolean addNotification(final Notifica notifica) {
 
     if (notificaDao.doCreate(notifica)) {
       return true;

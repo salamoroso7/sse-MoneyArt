@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect width="1280" height="720" fill="#FFF8D9"/>
+  <circle cx="640" cy="360" r="210" fill="#EBA83A"/>
+  <circle cx="640" cy="360" r="160" fill="#BB371A"/>
+  <rect x="472" y="238" width="336" height="244" rx="24" fill="#454545"/>
+  <text x="640" y="378" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif" font-size="72" font-weight="700">NFT</text>
+</svg>

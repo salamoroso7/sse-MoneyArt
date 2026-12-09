@@ -3,7 +3,6 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <%@include file="../static/fragments/sidebar.jsp" %>
-<script>let ctx = "${pageContext.servletContext.contextPath}"</script>
 
 
 <jsp:include page="/getArtworksByUser?action=owned&id=${sessionScope.utente.id}"/>
@@ -92,7 +91,7 @@
                                         </div>
                                         <div class="modal-footer">
                                             <button type="button" class="btn btn-secondary" data-dismiss="modal">Chiudi</button>
-                                            <button type="submit" class="btn btn-primary" style="background-color: #BB371A; border: none">Conferma</button>
+                                            <button type="submit" class="btn btn-primary resale-confirm">Conferma</button>
                                         </div>
                                     </form>
                                 </div>

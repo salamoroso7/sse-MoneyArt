@@ -1,6 +1,7 @@
 package it.unisa.c02.moneyart.model.dao.interfaces;
 
 import it.unisa.c02.moneyart.model.beans.Rivendita;
+import it.unisa.c02.moneyart.model.dto.ResaleListItemDto;
 import java.util.List;
 
 /**
@@ -14,5 +15,9 @@ public interface RivenditaDao extends GenericDao<Rivendita> {
    * @param s stato della rivendita
    * @return la collezione di partecipazioni trovata nel database
    */
-  List<Rivendita> doRetrieveByStato(Rivendita.Stato s);
+  List<Rivendita> doRetrieveByStato(final Rivendita.Stato s);
+
+  List<ResaleListItemDto> doRetrieveListByState(Rivendita.Stato s);
+
+  List<ResaleListItemDto> doRetrieveListAll();
 }

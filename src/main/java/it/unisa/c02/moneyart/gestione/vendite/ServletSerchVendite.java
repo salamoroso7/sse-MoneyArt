@@ -22,19 +22,19 @@ import javax.servlet.http.HttpServletResponse;
 @WebServlet(name = "ServletSerchVendite", value = "/searchVendite")
 public class ServletSerchVendite extends HttpServlet {
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
-    String searchParams = request.getParameter("action");
-    List<Rivendita> rivenditeInCorso = rivenditaService.getResellsByState(Rivendita.Stato.IN_CORSO);
-    List<Asta> asteInCorso = astaService.getAuctionsByState(Asta.Stato.IN_CORSO);
-    List<Rivendita> rivendite = new ArrayList<>();
-    List<Asta> aste = new ArrayList<>();
-    for (Rivendita rivendita : rivenditeInCorso) {
+    final String searchParams = request.getParameter("action");
+    final List<Rivendita> rivenditeInCorso = rivenditaService.getResellsByState(Rivendita.Stato.IN_CORSO);
+    final List<Asta> asteInCorso = astaService.getAuctionsByState(Asta.Stato.IN_CORSO);
+    final List<Rivendita> rivendite = new ArrayList<>();
+    final List<Asta> aste = new ArrayList<>();
+    for (final Rivendita rivendita : rivenditeInCorso) {
       if (rivendita.getOpera().getNome().contains(searchParams)) {
         rivendite.add(rivendita);
       }
     }
-    for (Asta asta : asteInCorso) {
+    for (final Asta asta : asteInCorso) {
       if (asta.getOpera().getNome().contains(searchParams)) {
         aste.add(asta);
       }

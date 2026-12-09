@@ -1,4 +1,13 @@
 $(document).ready(function (){
+    const auctionPageSize = 24;
+    const auctionRequestSize = auctionPageSize + 1;
+    let auctionOffset = 0;
+    let hasMoreAuctions = true;
+    let auctionRequestInProgress = false;
+    let auctionRequest = null;
+    let auctionRequestId = 0;
+    let auctionQuery = {'action' : 'inCorso'};
+
     var hash = location.hash.replace(/^#/, '');  // ^ means starting, meaning only match the first hash
     if(hash === "artists"){
         $("#artisti-tab").tab("show");
@@ -9,46 +18,132 @@ $(document).ready(function (){
         $('#myTabContent').removeClass("loading");
     }, 1000);
 
-    $.get(ctx + '/getAuctions', $.param({'action' : 'inCorso'}), function(response) {
-        $.each(response, function (index, asta) {
-            let countdown = new Date(asta.dataFine).getTime();
-            let idAsta = asta.id;
-            let x = setInterval(function() {
+    fetchAuctionPage(true);
 
-                // Get todays date and time
-                let now = new Date().getTime();
+    setInterval(updateAuctionTimers, 1000);
 
-                // Find the distance between now an the count down date
-                let distance = countdown - now;
+    function updateAuctionTimers() {
+        $('#container-aste .expiration-timer').each(function() {
+            let distance = Number($(this).attr('data-end')) - Date.now();
+            if (!Number.isFinite(distance)) {
+                return;
+            }
+            if (distance < 0) {
+                $(this).find('.timer').text('Scaduta');
+                return;
+            }
 
-                // Time calculations for days, hours, minutes and seconds
-                let days = Math.floor(distance / (1000 * 60 * 60 * 24))
-                let hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                let minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-                let seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-                if(days.toString().length == 1) {
-                    days = '0' + days;
-                }
-                if(hours.toString().length == 1) {
-                    hours = '0' + hours;
-                }
-                if(minutes.toString().length == 1) {
-                    minutes = '0' + minutes;
-                }
-                if(seconds.toString().length == 1) {
-                    seconds = '0' + seconds;
-                }
-
-                $('#' + idAsta + ' .timer').html(days + ':' + hours + ':' + minutes + ':' + seconds);
-
-                // If the count down is over, write some text
-                if (distance < 0) {
-                    clearInterval(x);
-                    $('#' + idAsta + ' .timer').html('Scaduta');
-                }
-            }, 1000);
+            let days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            let hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            let minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            let seconds = Math.floor((distance % (1000 * 60)) / 1000);
+            const pad = value => String(value).padStart(2, '0');
+            $(this).find('.timer').text(
+                pad(days) + ':' + pad(hours) + ':' + pad(minutes) + ':' + pad(seconds));
         });
+    }
+
+    function auctionCard(asta) {
+        const price = asta.prezzoCorrente == null
+            ? 'Nessuna offerta'
+            : '€ ' + Number(asta.prezzoCorrente).toFixed(2).replace('.', ',');
+        const $column = $('<div>', {
+            class: 'col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3'
+        });
+        const $card = $('<div>', {class: 'thumb-wrapper'});
+        const $image = $('<img>', {
+            class: 'img-responsive',
+            src: ctx + '/artworkPicture?id=' + encodeURIComponent(asta.opera.id) + '&width=340',
+            loading: 'lazy',
+            decoding: 'async',
+            alt: "Immagine dell'opera"
+        });
+        const $timer = $('<div>', {
+            class: 'expiration-timer',
+            id: asta.id,
+            'data-end': new Date(asta.dataFine).getTime()
+        }).append($('<span>', {class: 'timer'}));
+        const $content = $('<div>', {class: 'thumb-content'})
+            .append($('<h4>').text(asta.opera.nome))
+            .append($timer)
+            .append($('<p>', {class: 'item-price'}).text(price))
+            .append($('<a>', {
+                class: 'btn btn-primary',
+                href: ctx + '/getAuction?id=' + encodeURIComponent(asta.id),
+                text: "Vai all'asta"
+            }));
+
+        $column.append($card.append(
+            $('<div>', {class: 'img-box'}).append($image),
+            $content
+        ));
+        return $column;
+    }
+
+    function fetchAuctionPage(reset) {
+        if (auctionRequestInProgress) {
+            if (!reset) {
+                return;
+            }
+            const previousRequest = auctionRequest;
+            auctionRequestId++;
+            auctionRequest = null;
+            auctionRequestInProgress = false;
+            if (previousRequest) {
+                previousRequest.abort();
+            }
+        }
+        if (!reset && !hasMoreAuctions) {
+            return;
+        }
+        if (reset) {
+            auctionOffset = 0;
+            hasMoreAuctions = true;
+            $('#container-aste').empty();
+        }
+
+        auctionRequestInProgress = true;
+        updateLoadMoreButton();
+        const requestId = ++auctionRequestId;
+        const parameters = $.extend({}, auctionQuery, {
+            limit: auctionRequestSize,
+            offset: auctionOffset
+        });
+        auctionRequest = $.get(ctx + '/getAuctions', $.param(parameters), function(response) {
+            if (requestId !== auctionRequestId) {
+                return;
+            }
+            if (!Array.isArray(response)) {
+                $('#auction-load-error').prop('hidden', false);
+                hasMoreAuctions = false;
+                return;
+            }
+            const page = response.slice(0, auctionPageSize);
+            page.forEach(asta => $('#container-aste').append(auctionCard(asta)));
+            auctionOffset += page.length;
+            hasMoreAuctions = response.length > auctionPageSize;
+            $('#auction-load-error').prop('hidden', true);
+            updateAuctionTimers();
+        }).fail(function() {
+            if (requestId === auctionRequestId) {
+                $('#auction-load-error').prop('hidden', false);
+            }
+        }).always(function() {
+            if (requestId === auctionRequestId) {
+                auctionRequestInProgress = false;
+                auctionRequest = null;
+                updateLoadMoreButton();
+            }
+        });
+    }
+
+    function updateLoadMoreButton() {
+        $('#load-more-auctions').prop('hidden',
+            !hasMoreAuctions || auctionRequestInProgress);
+    }
+
+    $('#load-more-auctions').click(function() {
+        fetchAuctionPage(false);
     });
 
     $('#auctions .dropdown-item').click(function () {
@@ -69,51 +164,12 @@ $(document).ready(function (){
             icon = 'DESC'
         }
 
-        let parameters = {
+        auctionQuery = {
             action : 'inCorso',
             criteria : text,
             order : icon
         }
-
-        $.get(ctx + '/getAuctions', $.param(parameters), function(response) {
-            $('#container-aste').html('');
-            $.each(response, function (index, asta) {
-                let prezzo;
-                if(asta.partecipazioni.length == 0) {
-                    prezzo = 'Nessuna offerta';
-                } else {
-                    prezzo = asta.partecipazioni[(asta.partecipazioni.length - 1)].offerta.toFixed(2);
-                    prezzo = prezzo.toString().replace('.', ',');
-                    prezzo = '€ '.concat(prezzo);
-                }
-
-                $('#myTabContent').addClass("loading");
-                setTimeout(function() {
-                    $('#myTabContent').removeClass("loading");
-                }, 1000);
-
-                $('#container-aste').append(
-                    `<div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3">` +
-                        `<div class="thumb-wrapper">` +
-                            `<div class="img-box">` +
-                                `<img src="` + ctx + `/artworkPicture?id=` + asta.opera.id + `"`  +
-                                    `class="img-responsive">` +
-                            `</div>` +
-                            `<div class="thumb-content">` +
-                                `<h4>` + asta.opera.nome +`</h4>` +
-                                `<div class="expiration-timer" id="` + asta.id +`">` +
-                                   `<span class="timer"></span>` +
-                                `</div>` +
-                                `<p class="item-price">` + prezzo + `</p>` +
-                                `<a href="`+ ctx +`/getAuction?id=` + asta.id +`" class="btn btn-primary">Vai all'asta</a>` +
-                            `</div>` +
-                        `</div>` +
-                    `</div>`
-
-
-                );
-            });
-        });
+        fetchAuctionPage(true);
     });
 
     $('#auctions .close-drop').click(function (){
@@ -121,44 +177,8 @@ $(document).ready(function (){
         $('#auctions .sort-icon').attr('class', 'fas fa-sort');
         $('#auctions .close-drop').addClass('invisible');
 
-        $.get(ctx + '/getAuctions', $.param({action : 'inCorso'}), function(response) {
-            $('#container-aste').html('');
-            $.each(response, function (index, asta) {
-                let prezzo
-                if(asta.partecipazioni.length == 0) {
-                    prezzo = 'Nessuna offerta';
-                } else {
-                    prezzo = asta.partecipazioni[(asta.partecipazioni.length - 1)].offerta.toFixed(2);
-                    prezzo = prezzo.toString().replace('.', ',');
-                    prezzo = '€ '.concat(prezzo);
-                }
-
-                $('#myTabContent').addClass("loading");
-                setTimeout(function() {
-                    $('#myTabContent').removeClass("loading");
-                }, 1000);
-
-                $('#container-aste').append(
-                    `<div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3">` +
-                        `<div class="thumb-wrapper">` +
-                            `<div class="img-box">` +
-                                `<img src="` + ctx + `/artworkPicture?id=` + asta.opera.id + `"`  +
-                                `class="img-responsive">` +
-                            `</div>` +
-                            `<div class="thumb-content">` +
-                                `<h4>` + asta.opera.nome +`</h4>` +
-                                `<div class="expiration-timer" id="` + asta.id +`">` +
-                                    `<span class="timer"></span>` +
-                                `</div>` +
-                                `<p class="item-price">` + prezzo + `</p>` +
-                                `<a href="#" class="btn btn-primary">Vai all'asta</a>` +    //todo aggiungere il link alla pagina dell'asta
-                            `</div>` +
-                        `</div>` +
-                    `</div>`
-
-                );
-            });
-        });
+        auctionQuery = {'action' : 'inCorso'};
+        fetchAuctionPage(true);
     });
 
     $('#artists .dropdown-item').click(function () {
@@ -194,7 +214,7 @@ $(document).ready(function (){
                     `<div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3">` +
                         `<div class="thumb-wrapper">` +
                             `<div class="img-box">` +
-                                `<div class="ratio img-responsive img-circle" style="background-image: url(../userPicture?id=` + utente.id + `)"></div>` +
+                                `<img class="img-responsive img-circle artist-picture" src="` + ctx + `/userPicture?id=` + encodeURIComponent(utente.id) + `" loading="lazy" decoding="async" alt="Foto profilo">` +
                             `</div>` +
                             `<div class="thumb-content">` +
                                 `<h4>` + utente.username + `</h4>` +
@@ -228,7 +248,7 @@ $(document).ready(function (){
                     `<div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3">` +
                     `<div class="thumb-wrapper">` +
                     `<div class="img-box">` +
-                    `<div class="ratio img-responsive img-circle" style="background-image: url(../userPicture?id=` + utente.id + `)"></div>` +
+                    `<img class="img-responsive img-circle artist-picture" src="` + ctx + `/userPicture?id=` + encodeURIComponent(utente.id) + `" loading="lazy" decoding="async" alt="Foto profilo">` +
                     `</div>` +
                     `<div class="thumb-content">` +
                     `<h4>` + utente.username + `</h4>` +
@@ -246,6 +266,4 @@ $(document).ready(function (){
     });
 
 });
-
-
 

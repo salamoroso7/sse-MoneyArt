@@ -21,10 +21,10 @@ import javax.servlet.http.HttpServletResponse;
 public class ServletGetAsteUtente extends HttpServlet {
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
-    Utente utente = (Utente) request.getSession().getAttribute("utente");
-    String action = request.getParameter("action");
+    final Utente utente = (Utente) request.getSession().getAttribute("utente");
+    final String action = request.getParameter("action");
     List<Asta> aste;
     switch (action) {
       case "won":

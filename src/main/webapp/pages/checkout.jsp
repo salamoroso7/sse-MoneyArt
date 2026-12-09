@@ -61,7 +61,7 @@
                                     </ul>
                                 </div>
                             </div>
-                            <input type="submit" id="btnSubmit" style="cursor: pointer;">
+                            <input type="submit" id="btnSubmit" class="checkout-submit">
                         </form>
                     </article>
                 </section>

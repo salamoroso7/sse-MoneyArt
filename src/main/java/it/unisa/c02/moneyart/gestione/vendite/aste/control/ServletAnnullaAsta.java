@@ -21,20 +21,20 @@ public class ServletAnnullaAsta extends HttpServlet {
 
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
-    Utente utente = (Utente) request.getSession().getAttribute("utente");
+    final Utente utente = (Utente) request.getSession().getAttribute("utente");
     int astaId = astaId = Integer.parseInt(request.getParameter("id"));
 
 
-    Asta asta = astaService.getAuction(astaId);
+    final Asta asta = astaService.getAuction(astaId);
 
     if (asta.getOpera().getArtista().getId() != utente.getId()) {
       response.sendError(HttpServletResponse.SC_BAD_REQUEST, "non sei il creatore dell'asta");
     }
 
-    boolean risultato = astaService.annullaAsta(asta);
+    final boolean risultato = astaService.annullaAsta(asta);
 
     if (!risultato) {
       request.setAttribute("error", "Errore durante l'annullamento dell'asta!");
@@ -42,7 +42,7 @@ public class ServletAnnullaAsta extends HttpServlet {
       return;
     }
 
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/asteCreateUtente.jsp");
+    final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/asteCreateUtente.jsp");
     dispatcher.forward(request, response);
 
   }

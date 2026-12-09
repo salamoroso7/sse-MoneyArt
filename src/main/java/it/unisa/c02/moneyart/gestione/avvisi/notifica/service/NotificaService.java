@@ -9,16 +9,16 @@ import java.util.List;
  */
 public interface NotificaService {
 
-  List<Notifica> getNotificationsByUser(int idUtente);
+  List<Notifica> getNotificationsByUser(final int idUtente);
 
-  Notifica getNotification(int id);
+  Notifica getNotification(final int id);
 
-  void readNotification(Notifica notifica);
+  void readNotification(final Notifica notifica);
 
-  void unreadNotification(Notifica notifica);
+  void unreadNotification(final Notifica notifica);
 
-  void deleteNotification(Notifica notifica);
+  void deleteNotification(final Notifica notifica);
 
-  boolean addNotification(Notifica notifica);
+  boolean addNotification(final Notifica notifica);
 
 }

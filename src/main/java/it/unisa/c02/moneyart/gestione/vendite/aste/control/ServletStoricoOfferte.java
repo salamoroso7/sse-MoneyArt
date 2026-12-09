@@ -20,9 +20,9 @@ import javax.servlet.http.HttpServletResponse;
 public class ServletStoricoOfferte extends HttpServlet {
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
-    List<Partecipazione> partecipazioni = astaService.getAllOffers();
+    final List<Partecipazione> partecipazioni = astaService.getAllOffers();
     request.setAttribute("partecipazioni", partecipazioni);
 
   }

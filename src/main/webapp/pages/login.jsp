@@ -18,13 +18,21 @@
     </div>
 
     <div class="signup-box">
-        <img class="signup-logo" src="<c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart.png" alt="Logo MoneyArt">
+        <img class="signup-logo" src="<c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-150.png"
+             srcset="<c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-150.png 150w,
+                     <c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-170.png 170w,
+                     <c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-240.png 240w,
+                     <c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-260.png 260w,
+                     <c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-340.png 340w"
+             sizes="(min-width: 1201px) 150px, (min-width: 334px) 150px, 150px"
+             width="150" height="49" decoding="async" alt="Logo MoneyArt">
         <form class="signup" method="post" name="login" action="<c:out value="${pageContext.servletContext.contextPath}"/>/login">
             <div class="signup-input">
                 <label for="username">Username - Email</label>
                 <div class="input-icon">
                     <i class="fas fa-at"></i>
-                    <input name="username" id="username" type="text" placeholder="JohnDoe99">
+                    <input name="username" id="username" type="text" placeholder="JohnDoe99"
+                           autocomplete="username" required>
                 </div>
             </div>
 
@@ -33,7 +41,8 @@
                 <label for="password">Password</label>
                 <div class="input-icon">
                     <i class="fas fa-key"></i>
-                    <input name="password" id="password" type="password" placeholder="Password">
+                    <input name="password" id="password" type="password" placeholder="Password"
+                           autocomplete="current-password" required>
                 </div>
             </div>
             <button type="submit">Login</button>

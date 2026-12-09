@@ -5,7 +5,6 @@
 
 <%@include file="../../static/fragments/sidebar_admin.jsp" %>
 
-<script>let ctx = "${pageContext.servletContext.contextPath}"</script>
 
 <c:set var="segnalazioni" value="${requestScope.segnalazioni}"/>
 

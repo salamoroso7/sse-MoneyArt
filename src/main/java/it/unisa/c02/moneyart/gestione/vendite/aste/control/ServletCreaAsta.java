@@ -26,77 +26,77 @@ public class ServletCreaAsta extends HttpServlet {
 
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
-    String idOpera = request.getParameter("id");
-    Opera opera = operaService.getArtwork(Integer.parseInt(idOpera));
-    Utente utente = (Utente) request.getSession().getAttribute("utente");
+    final String idOpera = request.getParameter("id");
+    final Opera opera = operaService.getArtwork(Integer.parseInt(idOpera));
+    final Utente utente = (Utente) request.getSession().getAttribute("utente");
 
     if (opera == null || !utente.getId().equals(opera.getArtista().getId())) {
       request.setAttribute("error",
           "Non sei il creatore di quest'opera!");
-      RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/opereUtente.jsp");
+      final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/opereUtente.jsp");
       dispatcher.forward(request, response);
     } else {
       request.setAttribute("opera", opera);
-      RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/creaAsta.jsp");
+      final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/creaAsta.jsp");
       dispatcher.forward(request, response);
     }
   }
 
   @Override
-  protected void doPost(HttpServletRequest request, HttpServletResponse response)
+  protected void doPost(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
-    String idOperaS = request.getParameter("id");
-    String dataInizioS = request.getParameter("inizio");
-    String dataFineS = request.getParameter("fine");
+    final String idOperaS = request.getParameter("id");
+    final String dataInizioS = request.getParameter("inizio");
+    final String dataFineS = request.getParameter("fine");
     int idOpera;
     Date dataInizio;
     Date dataFine;
     idOpera = Integer.parseInt(idOperaS);
-    Opera opera = operaService.getArtwork(idOpera);
+    final Opera opera = operaService.getArtwork(idOpera);
 
     try {
 
       dataInizio = new SimpleDateFormat("yyyy-MM-dd").parse(dataInizioS);
       dataFine = new SimpleDateFormat("yyyy-MM-dd").parse(dataFineS);
 
-    } catch (Exception e) {
+    } catch (final Exception e) {
       request.setAttribute("error",
           "Formato date non corrette!");
       request.setAttribute("opera", opera);
-      RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/creaAsta.jsp");
+      final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/creaAsta.jsp");
       dispatcher.forward(request, response);
       e.printStackTrace();
       return;
 
     }
 
-    Utente utente = (Utente) request.getSession().getAttribute("utente");
+    final Utente utente = (Utente) request.getSession().getAttribute("utente");
 
     if (opera == null || !utente.getId().equals(opera.getArtista().getId())) {
       request.setAttribute("error",
           "Non sei il creatore di quest'opera!");
       request.setAttribute("opera", opera);
-      RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/creaAsta.jsp");
+      final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/creaAsta.jsp");
       dispatcher.forward(request, response);
       return;
     }
-    Asta asta = new Asta(opera, dataInizio, dataFine, Asta.Stato.CREATA);
+    final Asta asta = new Asta(opera, dataInizio, dataFine, Asta.Stato.CREATA);
     if (!astaService.addAsta(asta)) {
       request.setAttribute("error",
           "Errore creazione asta!");
       request.setAttribute("opera", opera);
-      RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/creaAsta.jsp");
+      final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/creaAsta.jsp");
       dispatcher.forward(request, response);
       return;
     }
 
 
-    Date currentDate = new Date();
-    SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+    final Date currentDate = new Date();
+    final SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
     if (dateFormat.format(currentDate).equals(dateFormat.format(dataInizio))) {
       response.sendRedirect(request.getContextPath() + "/pages/asteCreateUtente.jsp#aste-in-corso");

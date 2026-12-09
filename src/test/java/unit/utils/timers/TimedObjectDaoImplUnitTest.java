@@ -20,6 +20,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Timestamp;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
@@ -104,8 +105,9 @@ class TimedObjectDaoImplUnitTest {
     when(resultSet.getObject("id", Integer.class)).thenReturn(timedObject.getId());
 
     when(resultSet.getBlob("attribute")).thenReturn(createBlob(timedObject.getAttribute()));
-    when(resultSet.getObject("task_type", String.class)).thenReturn(timedObject.getTaskType());
-    when(resultSet.getObject("task_date", Date.class)).thenReturn(timedObject.getTaskDate());
+    when(resultSet.getString("task_type")).thenReturn(timedObject.getTaskType());
+    when(resultSet.getTimestamp("task_date"))
+        .thenReturn(new Timestamp(timedObject.getTaskDate().getTime()));
 
     TimedObject result = timedObjectDao.doRetrieveById(timedObject.getId());
     Assertions.assertEquals(timedObject,result);
@@ -139,10 +141,11 @@ class TimedObjectDaoImplUnitTest {
 
       when(resultSet.getBlob("attribute")).thenReturn(createBlob(timedObject1.getAttribute()),createBlob(timedObject2.getAttribute()));
       when(resultSet.getObject("id", Integer.class)).thenReturn(timedObject1.getId(), timedObject2.getId());
-      when(resultSet.getObject("task_type", String.class)).thenReturn(timedObject1.getTaskType(),
+      when(resultSet.getString("task_type")).thenReturn(timedObject1.getTaskType(),
           timedObject2.getTaskType());
-      when(resultSet.getObject("task_date", Date.class)).thenReturn(timedObject1.getTaskDate(),
-          timedObject2.getTaskDate());
+      when(resultSet.getTimestamp("task_date"))
+          .thenReturn(new Timestamp(timedObject1.getTaskDate().getTime()),
+              new Timestamp(timedObject2.getTaskDate().getTime()));
 
       List<TimedObject> timedObjects = timedObjectDao.doRetrieveAll("id");
 

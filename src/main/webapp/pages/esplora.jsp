@@ -39,7 +39,7 @@
                         </div>
                     </button>
 
-                    <span class="ml-2 invisible close-drop" style="cursor: pointer">
+                    <span class="ml-2 invisible close-drop">
                         <i class="fas fa-times"></i>
                     </span>
 
@@ -89,16 +89,17 @@
 
             <div class="container-fluid d-flex flex-wrap" id="container-aste">
 
-                <c:forEach var="asta" items="${aste}">
+                <c:forEach var="asta" items="${aste}" begin="0" end="23">
                     <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3">
                         <div class="thumb-wrapper">
                             <div class="img-box">
-                                <img src="${pageContext.servletContext.contextPath}/artworkPicture?id=${asta.opera.id}"
-                                     class="img-responsive">
+                                <img src="${pageContext.servletContext.contextPath}/artworkPicture?id=${asta.opera.id}&amp;width=340"
+                                     class="img-responsive" loading="lazy" decoding="async" width="340" height="340"
+                                     alt="Immagine dell'opera">
                             </div>
                             <div class="thumb-content">
                                 <h4><c:out value="${asta.opera.nome}"/></h4>
-                                <div class="expiration-timer" id="${asta.id}">
+                                <div class="expiration-timer" id="${asta.id}" data-end="${asta.dataFine.time}">
                                     <span class="timer"></span>
                                 </div>
                                 <c:choose>
@@ -115,6 +116,14 @@
                         </div>
                     </div>
                 </c:forEach>
+            </div>
+            <div class="text-center mb-4">
+                <button type="button" class="btn btn-primary" id="load-more-auctions" hidden>
+                    Carica altre aste
+                </button>
+                <p class="text-danger" id="auction-load-error" role="alert" hidden>
+                    Non è stato possibile caricare le aste. Riprova più tardi.
+                </p>
             </div>
         </div>
         <!-- /ASTE TAB-->
@@ -133,7 +142,7 @@
                         </div>
                     </button>
 
-                    <span class="ml-2 invisible close-drop" style="cursor: pointer">
+                    <span class="ml-2 invisible close-drop">
                                 <i class="fas fa-times"></i>
                             </span>
 
@@ -160,8 +169,9 @@
                     <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3">
                         <div class="thumb-wrapper">
                             <div class="img-box">
-                                <div class="ratio img-responsive img-circle" style="background-image: url(../userPicture?id=${utente.id})">
-                                </div>
+                                <img class="img-responsive img-circle artist-picture"
+                                     src="${pageContext.servletContext.contextPath}/userPicture?id=${utente.id}"
+                                     loading="lazy" decoding="async" alt="Foto profilo">
                             </div>
                             <div class="thumb-content">
                                 <h4><c:out value="${utente.username}"/></h4>

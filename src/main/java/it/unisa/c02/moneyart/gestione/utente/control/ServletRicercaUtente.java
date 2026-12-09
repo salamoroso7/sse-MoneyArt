@@ -28,13 +28,13 @@ public class ServletRicercaUtente extends HttpServlet {
 
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
-    String name = request.getParameter("name");
-    Set<Integer> adminIds = getAdminIds();
+    final String name = request.getParameter("name");
+    final Set<Integer> adminIds = getAdminIds();
 
-    List<Utente> utenti = utenteService.searchUsers(name);
-    utenti.removeIf((Utente utente) -> adminIds.contains(utente.getId()));
+    final List<Utente> utenti = utenteService.searchUsers(name);
+    utenti.removeIf((final Utente utente) -> adminIds.contains(utente.getId()));
     request.setAttribute("utentiCercati", utenti);
 
   }
@@ -47,13 +47,13 @@ public class ServletRicercaUtente extends HttpServlet {
   }
 
   private Set<Integer> getAdminIds() {
-    Type tipo = new TypeToken<Set<Integer>>() {
+    final Type tipo = new TypeToken<Set<Integer>>() {
     }.getType();
-    Gson gson = new Gson();
-    String filename = "/amministratori.json";
-    InputStream in = getServletContext().getResourceAsStream(filename);
-    InputStreamReader inR = new InputStreamReader(in);
-    JsonReader reader = new JsonReader(inR);
+    final Gson gson = new Gson();
+    final String filename = "/amministratori.json";
+    final InputStream in = getServletContext().getResourceAsStream(filename);
+    final InputStreamReader inR = new InputStreamReader(in);
+    final JsonReader reader = new JsonReader(inR);
     return gson.fromJson(reader, tipo);
 
   }

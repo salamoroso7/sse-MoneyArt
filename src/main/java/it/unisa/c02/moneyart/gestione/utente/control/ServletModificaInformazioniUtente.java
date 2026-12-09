@@ -36,19 +36,19 @@ public class ServletModificaInformazioniUtente extends HttpServlet {
   }
 
   @Override
-  protected void doPost(HttpServletRequest request, HttpServletResponse response)
+  protected void doPost(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
-    HttpSession session = request.getSession();
+    final HttpSession session = request.getSession();
     Utente utente = (Utente) session.getAttribute("utente");
     utente = utenteService.getUserInformation(utente.getId());
 
-    boolean ajax = "XMLHttpRequest".equals(request.getHeader("X-Requested-With"));
+    final boolean ajax = "XMLHttpRequest".equals(request.getHeader("X-Requested-With"));
 
     if (ajax) {
-      String password = request.getParameter("password");
+      final String password = request.getParameter("password");
 
-      Utente checkUtente = utenteService.checkUser(utente.getUsername(), password);
+      final Utente checkUtente = utenteService.checkUser(utente.getUsername(), password);
 
       boolean passOk;
 
@@ -58,18 +58,18 @@ public class ServletModificaInformazioniUtente extends HttpServlet {
         passOk = true;
       }
 
-      String json = new Gson().toJson(passOk);
+      final String json = new Gson().toJson(passOk);
       response.setContentType("application/json");
       response.setCharacterEncoding("UTF-8");
       response.getWriter().write(json);
     } else {
 
-      String name = request.getParameter("name");
-      String surname = request.getParameter("surname");
-      String username = request.getParameter("username");
-      String email = request.getParameter("email");
-      Part immagine = request.getPart("picture");
-      String password = request.getParameter("new-password");
+      final String name = request.getParameter("name");
+      final String surname = request.getParameter("surname");
+      final String username = request.getParameter("username");
+      final String email = request.getParameter("email");
+      final Part immagine = request.getPart("picture");
+      final String password = request.getParameter("new-password");
 
       Blob nuovaImmagine = null;
 
@@ -77,7 +77,7 @@ public class ServletModificaInformazioniUtente extends HttpServlet {
         try {
           System.out.println("immagine trovata");
           nuovaImmagine = new SerialBlob(IOUtils.toByteArray(immagine.getInputStream()));
-        } catch (SQLException e) {
+        } catch (final SQLException e) {
           request.setAttribute("error", "Errore nel caricamento dell'immagine");
         }
       } else {
@@ -94,16 +94,16 @@ public class ServletModificaInformazioniUtente extends HttpServlet {
       }
 
 
-      Utente newUtente =
+      final Utente newUtente =
           new Utente(name, surname, nuovaImmagine, email, username, utente.getSeguito(),
               newPassword, utente.getSaldo());
       newUtente.setId(utente.getId());
       try {
 
         utenteService.updateUser(newUtente);
-      } catch (IllegalArgumentException e) {
+      } catch (final IllegalArgumentException e) {
         request.setAttribute("error", "Esiste già un account con queste informazioni");
-        RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/profiloUtente.jsp");
+        final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/profiloUtente.jsp");
         dispatcher.forward(request, response);
         return;
       }
@@ -111,7 +111,7 @@ public class ServletModificaInformazioniUtente extends HttpServlet {
       session.removeAttribute("utente");
       session.setAttribute("utente", newUtente);
 
-      RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/profiloUtente.jsp");
+      final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/profiloUtente.jsp");
       dispatcher.forward(request, response);
     }
 

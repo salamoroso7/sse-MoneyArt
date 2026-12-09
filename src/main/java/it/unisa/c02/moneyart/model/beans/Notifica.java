@@ -206,13 +206,13 @@ public class Notifica {
    *         false altrimenti
    */
   @Override
-  public boolean equals(Object o) {
+  public boolean equals(final Object o) {
     if (this == o) {
       return true;
     }
 
-    Notifica notifica = (Notifica) o;
-    BooleanComparator booleanComparator =
+    final Notifica notifica = (Notifica) o;
+    final BooleanComparator booleanComparator =
         new BooleanComparator(Objects.equals(getId(), notifica.getId()));
     return booleanComparator
         .and(Objects.equals(getUtente(), notifica.getUtente()))

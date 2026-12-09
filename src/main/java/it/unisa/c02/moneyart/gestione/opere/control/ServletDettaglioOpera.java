@@ -19,15 +19,15 @@ public class ServletDettaglioOpera extends HttpServlet {
 
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
-    int id = Integer.parseInt(request.getParameter("idOpera"));
+    final int id = Integer.parseInt(request.getParameter("idOpera"));
 
-    Opera opera = operaService.getArtwork(id);
+    final Opera opera = operaService.getArtwork(id);
     request.setAttribute("opera", opera);
 
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/artworkDetails.jsp");
+    final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/artworkDetails.jsp");
     dispatcher.forward(request, response);
 
   }

@@ -4,7 +4,6 @@
 
 <%@include file="../../static/fragments/sidebar_admin.jsp" %>
 
-    <script>let ctx = "${pageContext.servletContext.contextPath}"</script>
 
     <jsp:include page="/getAuctions?action=inCorso"/>
     <c:set var="aste" value="${requestScope.aste}"/>

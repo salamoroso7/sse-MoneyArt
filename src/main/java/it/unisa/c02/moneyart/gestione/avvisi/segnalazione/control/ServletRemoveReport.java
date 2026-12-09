@@ -17,11 +17,11 @@ import javax.servlet.http.HttpServletResponse;
 @WebServlet(name = "ServletRemoveReport", value = "/removeReport")
 public class ServletRemoveReport extends HttpServlet {
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
-    int id = Integer.parseInt(request.getParameter("idReport"));
+    final int id = Integer.parseInt(request.getParameter("idReport"));
 
-    Segnalazione s = new Segnalazione();
+    final Segnalazione s = new Segnalazione();
     s.setId(id);
 
     segnalazioneService.removeReport(s);

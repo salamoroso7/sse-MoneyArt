@@ -133,3 +133,8 @@
     height: auto;
     max-width: 100%;
 }
+
+.resale-confirm {
+    background-color: #BB371A;
+    border: none;
+}

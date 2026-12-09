@@ -26,16 +26,16 @@ public class ServletCheckout extends HttpServlet {
   }
 
   @Override
-  protected void doPost(HttpServletRequest request, HttpServletResponse response)
+  protected void doPost(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
-    Integer idRivendita = Integer.parseInt(request.getParameter("rivendita"));
-    Rivendita rivendita = rivenditaService.getResell(idRivendita);
-    Opera opera = rivendita.getOpera();
+    final Integer idRivendita = Integer.parseInt(request.getParameter("rivendita"));
+    final Rivendita rivendita = rivenditaService.getResell(idRivendita);
+    final Opera opera = rivendita.getOpera();
 
     request.setAttribute("rivendita", rivendita);
     request.setAttribute("opera", opera);
 
-    RequestDispatcher dispatcher =
+    final RequestDispatcher dispatcher =
             request.getRequestDispatcher("/pages/checkout.jsp");
     dispatcher.forward(request, response);
   }

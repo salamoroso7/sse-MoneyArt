@@ -14,7 +14,7 @@ public interface UtenteDao extends GenericDao<Utente> {
    * @param username l'username dell'utente
    * @return l'utente con quell'username
    */
-  Utente doRetrieveByUsername(String username);
+  Utente doRetrieveByUsername(final String username);
 
   /**
    * Restituisce tutti gli utenti che seguono uno specifico utente.
@@ -22,7 +22,7 @@ public interface UtenteDao extends GenericDao<Utente> {
    * @param id l'identificativo dell'utente di cui vogliamo conoscere i follower
    * @return i follower di quell'utente
    */
-  List<Utente> doRetrieveFollowersByUserId(int id);
+  List<Utente> doRetrieveFollowersByUserId(final int id);
 
   /**
    * Restituisce tutti gli utenti nel database che hanno un riscontro con la ricerca.
@@ -30,7 +30,7 @@ public interface UtenteDao extends GenericDao<Utente> {
    * @param text stringa da ricercare
    * @return una lista di utenti che hanno un riscontro positivo con la ricerca
    */
-  List<Utente> researchUser(String text);
+  List<Utente> researchUser(final String text);
 
   /**
    * Restituisce l'utente in base all'email.
@@ -38,6 +38,22 @@ public interface UtenteDao extends GenericDao<Utente> {
    * @param email l'email dell'utente
    * @return l'utente con quell'email
    */
-  Utente doRetrieveByEmail(String email);
+  Utente doRetrieveByEmail(final String email);
+
+  /**
+   * Restituisce i soli dati necessari per verificare le credenziali, senza caricare la foto.
+   *
+   * @param username username dell'utente
+   * @return utente trovato o null
+   */
+  Utente doRetrieveCredentialsByUsername(final String username);
+
+  /**
+   * Restituisce i soli dati necessari per verificare le credenziali, senza caricare la foto.
+   *
+   * @param email email dell'utente
+   * @return utente trovato o null
+   */
+  Utente doRetrieveCredentialsByEmail(final String email);
 
 }

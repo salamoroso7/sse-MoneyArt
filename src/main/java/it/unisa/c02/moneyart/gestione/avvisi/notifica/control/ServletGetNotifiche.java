@@ -25,17 +25,17 @@ import javax.servlet.http.HttpServletResponse;
 public class ServletGetNotifiche extends HttpServlet {
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
-    Utente utente = (Utente) request.getSession().getAttribute("utente");
+    final Utente utente = (Utente) request.getSession().getAttribute("utente");
 
-    List<Notifica> notifiche = notificaService.getNotificationsByUser(utente.getId());
-    for (Notifica notifica : notifiche) {
+    final List<Notifica> notifiche = notificaService.getNotificationsByUser(utente.getId());
+    for (final Notifica notifica : notifiche) {
       if (notifica.getAsta().getId() != null) {
-        Asta asta = astaService.getAuction(notifica.getAsta().getId());
+        final Asta asta = astaService.getAuction(notifica.getAsta().getId());
         notifica.setAsta(asta);
       } else {
-        Rivendita rivendita = rivenditaService.getResell(notifica.getRivendita().getId());
+        final Rivendita rivendita = rivenditaService.getResell(notifica.getRivendita().getId());
         notifica.setRivendita(rivendita);
       }
     }

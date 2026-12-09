@@ -12,18 +12,21 @@
 
     <div class="container">
         <div class="img-box mt-3 ml-auto mr-auto">
-            <div class="ratio img-responsive img-circle" style="background-image: url(./userPicture?id=${artista.id})">
-            </div>
+            <img class="ratio img-responsive img-circle artista-profile-picture"
+                 src="${pageContext.servletContext.contextPath}/userPicture?id=${artista.id}"
+                 data-artist-id="${artista.id}"
+                 loading="lazy" decoding="async" alt="Foto profilo dell'artista"
+                 width="320" height="320">
         </div>
         <div class="d-flex flex-column align-items-center mt-3">
             <h2><c:out value="${artista.username}"/></h2>
             <div class="d-flex flex-row align-items-baseline">
                 <h4 class="mb-3 mr-3">Followers:</h4>
-                <h5 style="color: #eba83a !important;"><c:out value="${artista.nFollowers}"/></h5>
+                <h5 class="artist-stat"><c:out value="${artista.nFollowers}"/></h5>
             </div>
             <div class="d-flex flex-row align-items-baseline">
                 <h4 class="mb-3 mr-3">Opere create:</h4>
-                <h5 style="color: #eba83a !important;"><c:out value="${artista.opereCreate.size()}"/></h5>
+                <h5 class="artist-stat"><c:out value="${artista.opereCreate.size()}"/></h5>
             </div>
             <div class="following">
                 <c:choose>
@@ -31,13 +34,13 @@
                     <c:when test="${empty utente}">
                         <div class="follow d-flex flex-column align-items-center">
                             <a href="javascript:void(0)" class="btn disabled mb-3">Segui</a>
-                            <p style="color: #BB371A !important;">Devi effettuare l'accesso per seguire questo artista!</p>
+                            <p class="artist-message">Devi effettuare l'accesso per seguire questo artista!</p>
                         </div>
                     </c:when>
                     <c:when test="${not empty utente && (utente.id == artista.id) }">
                         <div class="follow d-flex flex-column align-items-center">
                             <a href="javascript:void(0)" class="btn disabled mb-3">Segui</a>
-                            <p style="color: #BB371A !important;">Non puoi seguire te stesso!</p>
+                            <p class="artist-message">Non puoi seguire te stesso!</p>
                         </div>
                     </c:when>
                     <c:when test="${not empty utente && empty utente.seguito.id}">
@@ -53,7 +56,7 @@
                     <c:when test="${not empty utente && not empty utente.seguito.id && utente.seguito.id != artista.id}">
                         <div class="follow d-flex flex-column align-items-center">
                             <a href="javascript:void(0)" class="btn mb-3">Segui</a>
-                            <p style="color: #BB371A !important;">Se seguirai ${artista.username}, smetterai di seguire ${utente.seguito.username} automaticamente</p>
+                            <p class="artist-message">Se seguirai ${artista.username}, smetterai di seguire ${utente.seguito.username} automaticamente</p>
                         </div>
                     </c:when>
                 </c:choose>
@@ -81,8 +84,11 @@
                 <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3">
                     <div class="thumb-wrapper">
                         <div class="img-box artwork">
-                            <img src="${pageContext.servletContext.contextPath}/artworkPicture?id=${opera.id}"
-                                 class="img-responsive">
+                            <img src="${pageContext.servletContext.contextPath}/artworkPicture?id=${opera.id}&amp;width=320"
+                                 srcset="${pageContext.servletContext.contextPath}/artworkPicture?id=${opera.id}&amp;width=320 320w"
+                                 sizes="(max-width: 576px) 90vw, 320px"
+                                 class="img-responsive" loading="lazy" decoding="async"
+                                 width="320" height="320" alt="Immagine dell'opera">
                         </div>
                         <div class="thumb-content">
                             <h4><c:out value="${opera.nome}"/></h4>
@@ -101,8 +107,11 @@
                 <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3">
                     <div class="thumb-wrapper">
                         <div class="img-box artwork">
-                            <img src="${pageContext.servletContext.contextPath}/artworkPicture?id=${opera.id}"
-                                 class="img-responsive">
+                            <img src="${pageContext.servletContext.contextPath}/artworkPicture?id=${opera.id}&amp;width=320"
+                                 srcset="${pageContext.servletContext.contextPath}/artworkPicture?id=${opera.id}&amp;width=320 320w"
+                                 sizes="(max-width: 576px) 90vw, 320px"
+                                 class="img-responsive" loading="lazy" decoding="async"
+                                 width="320" height="320" alt="Immagine dell'opera">
                         </div>
                         <div class="thumb-content">
                             <h4><c:out value="${opera.nome}"/></h4>
@@ -114,7 +123,5 @@
         </div>
     </div>
 </div>
-
-    <script>let idArtista = "${artista.id}"</script>
 
 <%@include file="../static/fragments/footer.jsp" %>

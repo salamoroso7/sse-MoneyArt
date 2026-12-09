@@ -3,7 +3,6 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <%@include file="../static/fragments/sidebar.jsp" %>
-<script>let ctx = "${pageContext.servletContext.contextPath}"</script>
 
 
 <jsp:include page="/getAuctions?action="/>

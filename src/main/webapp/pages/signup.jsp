@@ -18,7 +18,14 @@
     </div>
 
     <div class="signup-box">
-        <img class="signup-logo" src="<c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart.png" alt="Logo MoneyArt">
+        <img class="signup-logo" src="<c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-150.png"
+             srcset="<c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-150.png 150w,
+                     <c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-170.png 170w,
+                     <c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-240.png 240w,
+                     <c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-260.png 260w,
+                     <c:out value="${pageContext.servletContext.contextPath}"/>/static/image/logo-moneyart-340.png 340w"
+             sizes="(min-width: 1201px) 150px, (min-width: 334px) 150px, 150px"
+             width="150" height="49" decoding="async" alt="Logo MoneyArt">
         <!-- Form -->
         <form class="signup" method="post" name="signup" action="<c:out value="${pageContext.servletContext.contextPath}"/>/signup">
             <div class="signup-input">
@@ -49,7 +56,7 @@
                 <label for="username">Username</label>
                 <div class="input-icon">
                     <i class="fas fa-at"></i>
-                    <input name="username" id="username" type="text" placeholder="JohnDoe99" requirede>
+                    <input name="username" id="username" type="text" placeholder="JohnDoe99" required>
                 </div>
             </div>
 

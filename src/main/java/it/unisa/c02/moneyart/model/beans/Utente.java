@@ -323,12 +323,12 @@ public class Utente {
    *         false altrimenti
    */
   @Override
-  public boolean equals(Object o) {
+  public boolean equals(final Object o) {
     if (this == o) {
       return true;
     }
-    Utente utente = (Utente) o;
-    BooleanComparator booleanComparator =
+    final Utente utente = (Utente) o;
+    final BooleanComparator booleanComparator =
         new BooleanComparator(Objects.equals(getnFollowers(), utente.getnFollowers()));
     return booleanComparator
         .and(Objects.equals(getId(), utente.getId()))

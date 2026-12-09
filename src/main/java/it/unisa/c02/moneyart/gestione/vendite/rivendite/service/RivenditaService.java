@@ -2,6 +2,7 @@ package it.unisa.c02.moneyart.gestione.vendite.rivendite.service;
 
 import it.unisa.c02.moneyart.model.beans.Opera;
 import it.unisa.c02.moneyart.model.beans.Rivendita;
+import it.unisa.c02.moneyart.model.dto.ResaleListItemDto;
 import java.util.List;
 
 /**
@@ -18,7 +19,7 @@ public interface RivenditaService {
    * @param opera bean dell'opera da valutare
    * @return valore attuale dell'opera
    */
-  double getResellPrice(Opera opera);
+  double getResellPrice(final Opera opera);
 
   /**
    * Pone un'opera posseduta dall'utente in rivendita.
@@ -28,7 +29,7 @@ public interface RivenditaService {
    * @pre opera.stato = IN_POSSESSO
    * @post Rivendita.allIStances() -> size() = @pre Rivendita.allIStances() -> size() + 1
    */
-  boolean resell(Integer idOpera);
+  boolean resell(final Integer idOpera);
 
   /**
    * Realizza la funzionalità di acquisto diretto di un'opera.
@@ -37,7 +38,7 @@ public interface RivenditaService {
    * @param idUtente    identificativo dell'utente che vuole acquistare l'opera in vendita
    * @return true se l'operazione va a buon fine, false altrimenti
    */
-  boolean buy(Integer idRivendita, Integer idUtente);
+  boolean buy(final Integer idRivendita, final Integer idUtente);
 
   /**
    * Restituisce tutte le rivendite.
@@ -52,7 +53,9 @@ public interface RivenditaService {
    * @param stato stato ricercato dall'utente
    * @return rivendite con stato uguale a quello ricercato
    */
-  List<Rivendita> getResellsByState(Rivendita.Stato stato);
+  List<Rivendita> getResellsByState(final Rivendita.Stato stato);
+
+  List<ResaleListItemDto> getResaleList(Rivendita.Stato stato, String criteria, String order);
 
   /**
    * Restituisce tutte le rivendite con un determinato stato ordinate in base al prezzo.
@@ -61,7 +64,7 @@ public interface RivenditaService {
    * @param s lo stato della rivendita
    * @return la lista ordinata
    */
-  List<Rivendita> getResellsSortedByPrice(String order, Rivendita.Stato s);
+  List<Rivendita> getResellsSortedByPrice(final String order, final Rivendita.Stato s);
 
   /**
    * Restituisce tutte le rivendite con un determinato stato ordinate in base
@@ -71,7 +74,7 @@ public interface RivenditaService {
    * @param s lo stato della rivendita
    * @return la lista ordinata
    */
-  List<Rivendita> getResellsSortedByArtistFollowers(String order, Rivendita.Stato s);
+  List<Rivendita> getResellsSortedByArtistFollowers(final String order, final Rivendita.Stato s);
 
   /**
    * Restituisce tutte le informazioni relative ad una rivendita.
@@ -79,6 +82,6 @@ public interface RivenditaService {
    * @param id l'identificativo della rivendita
    * @return la rivendita identificata dall'id
    */
-  Rivendita getResell(Integer id);
+  Rivendita getResell(final Integer id);
 
 }

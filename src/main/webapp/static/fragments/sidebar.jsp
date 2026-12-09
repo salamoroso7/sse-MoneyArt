@@ -5,7 +5,7 @@
 <c:set var = "requestURI" value = "${pageContext.request.requestURI}"/>
 
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" data-context-path="${pageContext.servletContext.contextPath}">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Content-type" content="text/html; charset=UTF-8">
@@ -47,17 +47,15 @@
 
 
     <!-- STYLESHEETS -->
-    <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/fragments_style.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.1/dist/css/adminlte.min.css">
-
+    <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/fragments_style.min.css">
+    <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/print.min.css" media="print">
     <!-- FAVICON -->
     <link rel="shortcut icon" href="${pageContext.servletContext.contextPath}/static/favicon.ico" type="image/x-icon">
     <link rel="icon" href="${pageContext.servletContext.contextPath}/static/favicon.ico" type="image/x-icon">
 
     <!-- JQUERY CDN -->
-    <script src="https://code.jquery.com/jquery-3.6.0.js" integrity="sha256-H+K7U5CnXl1h5ywQfKtSj8PCmoN9aaq30gDh27Xc0jk=" crossorigin="anonymous"></script>
-    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js" integrity="sha256-T0Vest3yCU7pafRw9r+settMBX6JkKN06dqBnpQ8d30=" crossorigin="anonymous"></script>
-
+    <script src="${pageContext.servletContext.contextPath}/static/js/context.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
     <!-- CROPPIE -->
     <script src="https://cdn.jsdelivr.net/npm/exif-js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/croppie/2.6.5/croppie.min.css" />
@@ -70,92 +68,70 @@
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
 
     <!-- FONTAWESOME CDN -->
-    <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.10.0/css/all.css" integrity="sha384-AYmEC3Yw5cVb3ZcuHtOA93w35dYTsvhLPVnYs9eStHfGJvOvKxVfELGroGkvsg+p" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.13.0/css/all.css">
 
 
     <c:choose>
         <c:when test="${fn:contains(requestURI, '/profiloUtente')}">
-            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/profilo_utente_style.css">
+            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/profilo_utente_style.min.css">
         </c:when>
         <c:when test="${fn:contains(requestURI, '/wallet')}">
-            <!-- JQUERY CDN -->
-            <script src="https://code.jquery.com/jquery-3.6.0.js" integrity="sha256-H+K7U5CnXl1h5ywQfKtSj8PCmoN9aaq30gDh27Xc0jk=" crossorigin="anonymous"></script>
-            <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js" integrity="sha256-T0Vest3yCU7pafRw9r+settMBX6JkKN06dqBnpQ8d30=" crossorigin="anonymous"></script>
-
-            <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.1/dist/css/bootstrap.min.css">
-            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.1/dist/js/bootstrap.bundle.min.js"></script>
-            <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.2/css/all.css">
-            <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
-            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/wallet.css">
+            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/wallet.min.css">
         </c:when>
         <c:when test="${fn:contains(requestURI, '/creaOpera')}">
-            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/crea_opera.css">
+            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/crea_opera.min.css">
         </c:when>
         <c:when test="${fn:contains(requestURI, '/creaAsta')}">
-            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/crea_asta.css">
+            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/crea_asta.min.css">
         </c:when>
         <c:when test="${fn:contains(requestURI, '/opereUtente')}">
-            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/opereUtente.css">
+            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/opereUtente.min.css">
         </c:when>
         <c:when test="${fn:contains(requestURI, '/asteUtente')}">
-            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/aste_utente_style.css">
+            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/aste_utente_style.min.css">
         </c:when>
         <c:when test="${fn:contains(requestURI, '/notifiche')}">
-            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/notifiche.css">
+            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/notifiche.min.css">
         </c:when>
         <c:when test="${fn:contains(requestURI, '/asteCreateUtente')}">
-            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/asteCreateUtente.css">
+            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/asteCreateUtente.min.css">
         </c:when>
         <c:when test="${fn:contains(requestURI, '/rivenditeUtente')}">
-            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/rivenditeUtente.css">
+            <link rel="stylesheet" href="${pageContext.servletContext.contextPath}/static/style/rivenditeUtente.min.css">
         </c:when>
 
     </c:choose>
 
     <!-- JS -->
-        <script src="${pageContext.servletContext.contextPath}/static/js/sidebar.js"></script>
+        <script src="${pageContext.servletContext.contextPath}/static/js/sidebar.min.js"></script>
         <c:choose>
             <c:when test="${fn:contains(requestURI, '/profiloUtente')}">
-                <script src="${pageContext.servletContext.contextPath}/static/js/updateProfile.js"></script>
+                <script src="${pageContext.servletContext.contextPath}/static/js/updateProfile.min.js"></script>
             </c:when>
             <c:when test="${fn:contains(requestURI, '/creaOpera')}">
-                <script src="${pageContext.servletContext.contextPath}/static/js/creaOpera.js"></script>
+                <script src="${pageContext.servletContext.contextPath}/static/js/creaOpera.min.js"></script>
             </c:when>
             <c:when test="${fn:contains(requestURI, '/creaAsta')}">
-                <script src="${pageContext.servletContext.contextPath}/static/js/creaAsta.js"></script>
+                <script src="${pageContext.servletContext.contextPath}/static/js/creaAsta.min.js"></script>
             </c:when>
             <c:when test="${fn:contains(requestURI, '/opereUtente')}">
-                <script src="${pageContext.servletContext.contextPath}/static/js/opereUtente.js"></script>
+                <script src="${pageContext.servletContext.contextPath}/static/js/opereUtente.min.js"></script>
             </c:when>
             <c:when test="${fn:contains(requestURI, '/asteUtente')}">
-                <script src="${pageContext.servletContext.contextPath}/static/js/asteUtente.js"></script>
+                <script src="${pageContext.servletContext.contextPath}/static/js/asteUtente.min.js"></script>
             </c:when>
             <c:when test="${fn:contains(requestURI, '/notifiche')}">
-                <script src="${pageContext.servletContext.contextPath}/static/js/notifiche.js"></script>
+                <script src="${pageContext.servletContext.contextPath}/static/js/notifiche.min.js"></script>
             </c:when>
             <c:when test="${fn:contains(requestURI, '/asteCreateUtente')}">
-                <script src="${pageContext.servletContext.contextPath}/static/js/asteCreateUtente.js"></script>
+                <script src="${pageContext.servletContext.contextPath}/static/js/asteCreateUtente.min.js"></script>
             </c:when>
 
 
         </c:choose>
-    <style>
-        .sidebar .nav-icon {
-            color: #EBA83A !important;
-        }
-
-        a.nav-link:hover p, a.nav-link:hover i {
-            color: #BB371A !important;
-        }
-
-        .content-wrapper{
-            background: none !important;
-        }
-    </style>
-
 </head>
 
-<body class="sidebar-mini layout-fixed sidebar-collapse" style="height: auto;">
+<body class="sidebar-mini layout-fixed sidebar-collapse sidebar-auto-height">
     <div class="wrapper layout-top-nav sticky-top">
         <nav class="main-header navbar navbar-expand navbar-white navbar-light">
             <!-- Left navbar links -->
@@ -172,14 +148,14 @@
             <!-- Sidebar -->
             <div class="sidebar os-host os-theme-light os-host-overflow os-host-overflow-y os-host-resize-disabled os-host-transition os-host-scrollbar-horizontal-hidden">
                 <div class="os-resize-observer-host observed">
-                    <div class="os-resize-observer" style="left: 0px; right: auto;"></div>
+                    <div class="os-resize-observer os-resize-observer-left"></div>
                 </div>
-                <div class="os-size-auto-observer observed" style="height: calc(100% + 1px); float: left;">
+                <div class="os-size-auto-observer observed os-size-auto-observer-left">
                     <div class="os-resize-observer"></div>
                 </div>
                 <div class="os-padding">
                     <div class="os-viewport os-viewport-native-scrollbars-invisible">
-                        <div class="os-content" style="padding: 0px 8px; height: 100%; width: 100%;">
+                        <div class="os-content os-content-padded">
                             <!-- Sidebar Menu -->
                             <nav class="mt-2">
                                 <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
@@ -253,12 +229,12 @@
                 </div>
                 <div class="os-scrollbar os-scrollbar-horizontal os-scrollbar-unusable os-scrollbar-auto-hidden">
                     <div class="os-scrollbar-track">
-                        <div class="os-scrollbar-handle" style="width: 100%; transform: translate(0px, 0px);"></div>
+                        <div class="os-scrollbar-handle os-scrollbar-horizontal"></div>
                     </div>
                 </div>
                 <div class="os-scrollbar os-scrollbar-vertical os-scrollbar-auto-hidden">
                     <div class="os-scrollbar-track">
-                        <div class="os-scrollbar-handle" style="height: 29.9017%; transform: translate(0px, 0px);"></div>
+                        <div class="os-scrollbar-handle os-scrollbar-vertical"></div>
                     </div>
                 </div>
                 <div class="os-scrollbar-corner"></div>

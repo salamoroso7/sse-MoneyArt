@@ -120,12 +120,12 @@ public class TimedObject {
   }
 
   @Override
-  public boolean equals(Object o) {
+  public boolean equals(final Object o) {
     if (this == o) {
       return true;
     }
-    TimedObject that = (TimedObject) o;
-    BooleanComparator booleanComparator =
+    final TimedObject that = (TimedObject) o;
+    final BooleanComparator booleanComparator =
         new BooleanComparator(Objects.equals(getId(), that.getId()));
     return booleanComparator
         .and(Objects.equals(getAttribute(), that.getAttribute()))

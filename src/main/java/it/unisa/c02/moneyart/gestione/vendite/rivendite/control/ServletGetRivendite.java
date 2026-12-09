@@ -3,6 +3,7 @@ package it.unisa.c02.moneyart.gestione.vendite.rivendite.control;
 import com.google.gson.Gson;
 import it.unisa.c02.moneyart.gestione.vendite.rivendite.service.RivenditaService;
 import it.unisa.c02.moneyart.model.beans.Rivendita;
+import it.unisa.c02.moneyart.model.dto.ResaleListItemDto;
 import java.io.IOException;
 import java.util.List;
 import javax.inject.Inject;
@@ -22,77 +23,48 @@ public class ServletGetRivendite extends HttpServlet {
 
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
 
-    String action = request.getParameter("action");
-
-    List<Rivendita> rivendite = null;
+    final String action = request.getParameter("action");
 
     Rivendita.Stato stato = null;
+    boolean tutteLeRivendite = false;
 
     switch (action) {
       case "inCorso":
         stato = Rivendita.Stato.IN_CORSO;
-        rivendite = rivenditaService.getResellsByState(stato);
         break;
       case "terminate":
         stato = Rivendita.Stato.TERMINATA;
-        rivendite = rivenditaService.getResellsByState(stato);
         break;
       default:
         stato = Rivendita.Stato.IN_CORSO;
-        rivendite = rivenditaService.getResells();
+        tutteLeRivendite = true;
         break;
     }
 
-    boolean ajax = "XMLHttpRequest".equals(request.getHeader("X-Requested-With"));
+    final boolean ajax = "XMLHttpRequest".equals(request.getHeader("X-Requested-With"));
 
-    if (ajax) {
-
-      String criteria = request.getParameter("criteria");
-      String order = request.getParameter("order");
-
-
-      if (criteria != null && order != null) {
-
-        List<Rivendita> rivenditeFiltrate = null;
-
-        switch (criteria) {
-          case "Prezzo":
-            rivenditeFiltrate = rivenditaService.getResellsSortedByPrice(order, stato);
-            break;
-          case "Followers":
-            rivenditeFiltrate = rivenditaService.getResellsSortedByArtistFollowers(order, stato);
-            break;
-          default:
-            rivenditeFiltrate = rivendite;
-            break;
-        }
-
-        for (Rivendita r : rivenditeFiltrate) {
-          r.setNotifiche(null);
-        }
-
-        String jsonFiltrato = new Gson().toJson(rivenditeFiltrate);
-        response.setContentType("application/json");
-        response.setCharacterEncoding("UTF-8");
-        response.getWriter().write(jsonFiltrato);
-      } else {
-
-
-        for (Rivendita r : rivendite) {
-          r.setNotifiche(null);
-        }
-
-        String json = new Gson().toJson(rivendite);
-        response.setContentType("application/json");
-        response.setCharacterEncoding("UTF-8");
-        response.getWriter().write(json);
-      }
-    } else {
+    if (!ajax) {
+      final List<Rivendita> rivendite = tutteLeRivendite
+          ? rivenditaService.getResells() : rivenditaService.getResellsByState(stato);
       request.setAttribute("rivendite", rivendite);
+      return;
     }
+
+    final String criteria = request.getParameter("criteria");
+    final String order = request.getParameter("order");
+    final boolean sortRequested = criteria != null && order != null
+        && ("Prezzo".equals(criteria) || "Followers".equals(criteria));
+    final Rivendita.Stato listState = sortRequested || !tutteLeRivendite ? stato : null;
+    final List<ResaleListItemDto> rivendite =
+        rivenditaService.getResaleList(listState, sortRequested ? criteria : null,
+            sortRequested ? order : null);
+    String json = new Gson().toJson(rivendite);
+    response.setContentType("application/json");
+    response.setCharacterEncoding("UTF-8");
+    response.getWriter().write(json);
 
 
   }

@@ -37,6 +37,10 @@
     margin-bottom: 4vh;
 }
 
+.close-drop {
+    cursor: pointer;
+}
+
 .dropdown-toggle::after {
     display: none !important;
 }
@@ -123,6 +127,12 @@
     display: block;
     height: auto;
     max-width: 100%;
+}
+
+.artist-picture {
+    aspect-ratio: 1;
+    object-fit: cover;
+    width: 100%;
 }
 
 

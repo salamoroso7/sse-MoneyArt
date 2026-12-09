@@ -20,15 +20,15 @@ public class ServletDettaglioAsta extends HttpServlet {
 
 
   @Override
-  protected void doGet(HttpServletRequest request, HttpServletResponse response)
+  protected void doGet(final HttpServletRequest request, final HttpServletResponse response)
       throws ServletException, IOException {
-    int id = Integer.parseInt(request.getParameter("idAsta"));
+    final int id = Integer.parseInt(request.getParameter("idAsta"));
 
-    Asta asta = astaService.getAuction(id);
+    final Asta asta = astaService.getAuction(id);
 
     request.setAttribute("asta", asta);
 
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/auctionDetails.jsp");
+    final RequestDispatcher dispatcher = request.getRequestDispatcher("/pages/auctionDetails.jsp");
     dispatcher.forward(request, response);
 
   }

@@ -19,7 +19,7 @@ public interface OperaService {
    *      utente.carica -> forAll(o:Opera | o.getNome() <> opera.getNome())
    * @post utente.carica -> includes(opera)
    */
-  boolean addArtwork(Opera opera) throws Exception;
+  boolean addArtwork(final Opera opera) throws Exception;
 
   /**
    * Controlla l'univocità del nome di un'opera, per un determinato artista, presente nel db.
@@ -30,7 +30,7 @@ public interface OperaService {
    *         false altrimenti
    * @pre Utente.allIstances() -> exists(u:Utente | id = u.getId()) AND name <> null
    */
-  boolean checkArtwork(int id, String name);
+  boolean checkArtwork(final int id, final String name);
 
   /**
    * Restituisce un bean opera.
@@ -38,7 +38,7 @@ public interface OperaService {
    * @param id dell'opera
    * @return del bean opera se presente nel database, null altrimenti
    */
-  Opera getArtwork(int id);
+  Opera getArtwork(final int id);
 
   /**
    * Restituisce l'opera cercata nel database.
@@ -46,7 +46,7 @@ public interface OperaService {
    * @param name dell'opera da cercare
    * @return una lista di opere avente il nome dell'argomento, null altrimenti
    */
-  List<Opera> searchOpera(String name);
+  List<Opera> searchOpera(final String name);
 
   /**
    * Restituisce tutte le opere di un artista.
@@ -54,7 +54,7 @@ public interface OperaService {
    * @param id dell'artista
    * @return una lista di opere
    */
-  List<Opera> getArtworkByUser(int id);
+  List<Opera> getArtworkByUser(final int id);
 
   /**
    * Restituisce tutte le opere possedute da un utente.
@@ -62,5 +62,5 @@ public interface OperaService {
    * @param id dell'utente
    * @return una lista di opere
    */
-  List<Opera> getArtworkByOwner(int id);
+  List<Opera> getArtworkByOwner(final int id);
 }
