@@ -48,7 +48,8 @@ public class UtenteServiceBenchmark {
         user.setId(1);
 
         UtenteDaoImpl uDao = new UtenteDaoImpl(null) {
-            @Override public Utente doRetrieveByUsername(String u) { return user; }
+            @Override public Utente doRetrieveCredentialsByUsername(String u) { return user; }
+            @Override public Utente doRetrieveCredentialsByEmail(String email) { return user; }
             @Override public Utente doRetrieveById(int id) { return user; }
         };
 

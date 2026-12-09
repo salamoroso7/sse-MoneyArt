@@ -16,8 +16,10 @@ import org.openjdk.jmh.annotations.Param;
 import org.openjdk.jmh.annotations.Scope;
 import org.openjdk.jmh.annotations.Setup;
 import org.openjdk.jmh.annotations.State;
+import org.openjdk.jmh.annotations.Threads;
 import org.openjdk.jmh.annotations.Warmup;
 import org.openjdk.jmh.infra.Blackhole;
+import org.openjdk.jmh.infra.ThreadParams;
 
 @State(Scope.Benchmark)
 @BenchmarkMode(Mode.AverageTime)
@@ -32,7 +34,6 @@ public class AstaLockingBenchmark {
 
     private AstaLockingSingleton lockingSingleton;
     private Asta[] aste;
-    private int index;
 
     @Setup(Level.Trial)
     public void setup() {
@@ -45,17 +46,74 @@ public class AstaLockingBenchmark {
             a.setId(i + 1);
             aste[i] = a;
         }
-        this.index = 0;
     }
 
     @Benchmark
-    public void baseline_lockAndUnlock(Blackhole bh) {
-        Asta target = aste[index++ % distinctAuctions];
+    public void baseline_lockAndUnlock(Blackhole bh, ThreadParams threadParams) {
+        int targetIndex = threadParams.getThreadIndex() % distinctAuctions;
+        Asta target = aste[targetIndex];
         lockingSingleton.lockAsta(target);
         try {
             bh.consume(target);
         } finally {
             lockingSingleton.unlockAsta(target);
+        }
+    }
+
+    @Benchmark
+    public void benchmark_lockAndUnlockUser(Blackhole bh, ThreadParams threadParams) {
+        int userId = threadParams.getThreadIndex() % distinctAuctions + 1;
+        lockingSingleton.lockUser(userId);
+        try {
+            bh.consume(userId);
+        } finally {
+            lockingSingleton.unlockUser(userId);
+        }
+    }
+
+    @Benchmark
+    @Threads(8)
+    public void benchmark_lockAndUnlockUserContended(Blackhole bh) {
+        lockingSingleton.lockUser(1);
+        try {
+            bh.consume(1);
+        } finally {
+            lockingSingleton.unlockUser(1);
+        }
+    }
+
+    @Benchmark
+    public void benchmark_lockUserAndAuction(Blackhole bh, ThreadParams threadParams) {
+        int targetIndex = threadParams.getThreadIndex() % distinctAuctions;
+        int userId = targetIndex + 1;
+        Asta target = aste[targetIndex];
+        lockingSingleton.lockUser(userId);
+        try {
+            lockingSingleton.lockAsta(target);
+            try {
+                bh.consume(target);
+            } finally {
+                lockingSingleton.unlockAsta(target);
+            }
+        } finally {
+            lockingSingleton.unlockUser(userId);
+        }
+    }
+
+    @Benchmark
+    @Threads(8)
+    public void benchmark_lockUserAndAuctionContended(Blackhole bh) {
+        Asta target = aste[0];
+        lockingSingleton.lockUser(1);
+        try {
+            lockingSingleton.lockAsta(target);
+            try {
+                bh.consume(target);
+            } finally {
+                lockingSingleton.unlockAsta(target);
+            }
+        } finally {
+            lockingSingleton.unlockUser(1);
         }
     }
 }

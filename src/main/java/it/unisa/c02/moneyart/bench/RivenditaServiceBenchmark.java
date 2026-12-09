@@ -53,8 +53,8 @@ public class RivenditaServiceBenchmark {
         this.singleOpera = new Opera("OperaTest", "Desc", Opera.Stato.ALL_ASTA, null, user, user, "cert");
         this.singleOpera.setId(1);
 
-        Asta singleAsta = new Asta(singleOpera, new Date(),
-                new Date(System.currentTimeMillis() + 3600_000L), Asta.Stato.IN_CORSO);
+        Asta singleAsta = new Asta(singleOpera, new Date(System.currentTimeMillis() - 7200_000L),
+                new Date(System.currentTimeMillis() - 3600_000L), Asta.Stato.TERMINATA);
         singleAsta.setId(1);
 
         List<Partecipazione> partecipazioni = new ArrayList<>(bidsCount);
