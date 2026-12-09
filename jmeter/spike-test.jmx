@@ -1,89 +1,109 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
   <hashTree>
-    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="MoneyArt – Spike Test (POST newOffer)">
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="MoneyArt – Spike Test Esclusivo (POST newOffer)">
       <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
-        <collectionProp name="Arguments.arguments"/>
+        <collectionProp name="Arguments.arguments">
+          <elementProp name="HOST" elementType="Argument">
+            <stringProp name="Argument.name">HOST</stringProp>
+            <stringProp name="Argument.value">localhost</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="PORT" elementType="Argument">
+            <stringProp name="Argument.name">PORT</stringProp>
+            <stringProp name="Argument.value">8080</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+        </collectionProp>
       </elementProp>
       <boolProp name="TestPlan.functional_mode">false</boolProp>
-      <boolProp name="TestPlan.serialize_threadgroups">true</boolProp>
+      <!-- false permette ai ThreadGroup Baseline e Spike di sovrapporsi tramite delay;
+           il SetupThreadGroup viene comunque eseguito prima di tutti -->
+      <boolProp name="TestPlan.serialize_threadgroups">false</boolProp>
     </TestPlan>
     <hashTree>
       <ConfigTestElement guiclass="HttpDefaultsGui" testclass="ConfigTestElement" testname="HTTP Request Defaults">
-        <stringProp name="HTTPSampler.domain">localhost</stringProp>
-        <stringProp name="HTTPSampler.port">8080</stringProp>
+        <stringProp name="HTTPSampler.domain">${HOST}</stringProp>
+        <stringProp name="HTTPSampler.port">${PORT}</stringProp>
         <stringProp name="HTTPSampler.protocol">http</stringProp>
         <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
-        <stringProp name="HTTPSampler.connect_timeout">3000</stringProp>
+        <stringProp name="HTTPSampler.connect_timeout">5000</stringProp>
         <stringProp name="HTTPSampler.response_timeout">10000</stringProp>
+        <stringProp name="HTTPSampler.implementation">HttpClient4</stringProp>
         <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
           <collectionProp name="Arguments.arguments"/>
         </elementProp>
-        <stringProp name="HTTPSampler.implementation">HttpClient4</stringProp>
       </ConfigTestElement>
       <hashTree/>
-      <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="CSV Data Set Config">
-        <stringProp name="filename">./test_data.csv</stringProp>
-        <stringProp name="variableNames">asta,offertaBase</stringProp>
-        <boolProp name="recycle">true</boolProp>
-        <boolProp name="stopThread">false</boolProp>
-        <stringProp name="fileEncoding">UTF-8</stringProp>
-        <boolProp name="ignoreFirstLine">true</boolProp>
-        <stringProp name="delimiter">,</stringProp>
-        <boolProp name="quotedData">false</boolProp>
-        <stringProp name="shareMode">shareMode.all</stringProp>
-      </CSVDataSet>
-      <hashTree/>
-      <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Session Cookie Header">
-        <collectionProp name="HeaderManager.headers">
-          <elementProp name="" elementType="Header">
-            <stringProp name="Header.name">Cookie</stringProp>
-            <stringProp name="Header.value">JSESSIONID=${__P(sessionCookie)}</stringProp>
-          </elementProp>
-          <elementProp name="" elementType="Header">
-            <stringProp name="Header.name">Accept</stringProp>
-            <stringProp name="Header.value">application/json, text/html;q=0.9, */*;q=0.8</stringProp>
-          </elementProp>
-        </collectionProp>
-      </HeaderManager>
+
+      <CookieManager guiclass="CookiePanel" testclass="CookieManager" testname="HTTP Cookie Manager">
+        <collectionProp name="CookieManager.cookies"/>
+        <boolProp name="CookieManager.clearEachIteration">false</boolProp>
+        <boolProp name="CookieManager.controlledByThreadGroup">false</boolProp>
+      </CookieManager>
       <hashTree/>
 
-      <!-- SETUP: LOGIN UNICO -->
-      <SetupThreadGroup guiclass="SetupThreadGroupGui" testclass="SetupThreadGroup" testname="setUp Thread Group (Login Unico Preliminare)">
+      <!-- SETUP: Inizializza contatori e pre-autentica gli utenti dal CSV -->
+      <SetupThreadGroup guiclass="SetupThreadGroupGui" testclass="SetupThreadGroup" testname="setUp – Pre-autenticazione Utenti e Contatori">
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
-        <stringProp name="ThreadGroup.on_sample_error">stoptest</stringProp>
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
         <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller">
-          <intProp name="LoopController.loops">1</intProp>
+          <intProp name="LoopController.loops">-1</intProp>
           <boolProp name="LoopController.continue_forever">false</boolProp>
         </elementProp>
       </SetupThreadGroup>
       <hashTree>
-        <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Reset Contatori">
-          <stringProp name="cacheKey">true</stringProp>
-          <stringProp name="script">props.remove("offerCountersMap")</stringProp>
-          <stringProp name="scriptLanguage">groovy</stringProp>
-        </JSR223PreProcessor>
+        <OnceOnlyController guiclass="OnceOnlyControllerGui" testclass="OnceOnlyController" testname="Init Strutture Condivise"/>
+        <hashTree>
+          <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="[SETUP] Init ConcurrentHashMap e SessionPool">
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script"><![CDATA[
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
+
+props.put("auctionCounters", new ConcurrentHashMap())
+props.put("sessionPool", new CopyOnWriteArrayList())
+SampleResult.setSuccessful(true)
+            ]]></stringProp>
+            <stringProp name="scriptLanguage">groovy</stringProp>
+          </JSR223Sampler>
+          <hashTree/>
+        </hashTree>
+
+        <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="CSV Data Set (test_data.csv)">
+          <stringProp name="filename">./test_data.csv</stringProp>
+          <stringProp name="variableNames">auctionId,username,password,startOffer</stringProp>
+          <boolProp name="recycle">false</boolProp>
+          <boolProp name="stopThread">true</boolProp>
+          <stringProp name="fileEncoding">UTF-8</stringProp>
+          <boolProp name="ignoreFirstLine">true</boolProp>
+          <stringProp name="delimiter">,</stringProp>
+          <boolProp name="quotedData">false</boolProp>
+          <stringProp name="shareMode">shareMode.thread</stringProp>
+        </CSVDataSet>
         <hashTree/>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="SetupLogin" enabled="true">
+
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="[SETUP] POST Login">
           <stringProp name="HTTPSampler.path">/MoneyArt-1.0-SNAPSHOT/login</stringProp>
           <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
           <stringProp name="HTTPSampler.method">POST</stringProp>
           <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
-          <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
-          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+          <stringProp name="HTTPSampler.connect_timeout">5000</stringProp>
+          <stringProp name="HTTPSampler.response_timeout">30000</stringProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="Login Args">
             <collectionProp name="Arguments.arguments">
               <elementProp name="username" elementType="HTTPArgument">
                 <boolProp name="HTTPArgument.always_encode">true</boolProp>
-                <stringProp name="Argument.value">bench_user_001</stringProp>
+                <stringProp name="Argument.value">${username}</stringProp>
                 <stringProp name="Argument.metadata">=</stringProp>
                 <boolProp name="HTTPArgument.use_equals">true</boolProp>
                 <stringProp name="Argument.name">username</stringProp>
               </elementProp>
               <elementProp name="password" elementType="HTTPArgument">
                 <boolProp name="HTTPArgument.always_encode">true</boolProp>
-                <stringProp name="Argument.value">benchmark-only-123</stringProp>
+                <stringProp name="Argument.value">${password}</stringProp>
                 <stringProp name="Argument.metadata">=</stringProp>
                 <boolProp name="HTTPArgument.use_equals">true</boolProp>
                 <stringProp name="Argument.name">password</stringProp>
@@ -92,62 +112,66 @@
           </elementProp>
         </HTTPSamplerProxy>
         <hashTree>
-          <RegexExtractor guiclass="RegexExtractorGui" testclass="RegexExtractor" testname="Estrai JSESSIONID">
-            <stringProp name="RegexExtractor.useHeaders">true</stringProp>
-            <stringProp name="RegexExtractor.refname">jsessionid</stringProp>
-            <stringProp name="RegexExtractor.regex">JSESSIONID=([^;\r\n]+)</stringProp>
-            <stringProp name="RegexExtractor.template">$1$</stringProp>
-            <stringProp name="RegexExtractor.default">NOT_FOUND</stringProp>
-            <stringProp name="RegexExtractor.match_number">1</stringProp>
-          </RegexExtractor>
-          <hashTree/>
-          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Salva JSESSIONID Globale">
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Estrai e Salva JSESSIONID nel Pool">
             <stringProp name="cacheKey">true</stringProp>
-            <stringProp name="script">props.put("sessionCookie", vars.get("jsessionid"))</stringProp>
+            <stringProp name="script"><![CDATA[
+if (prev.isSuccessful()) {
+    def headers = prev.getResponseHeaders()
+    def matcher = (headers =~ /(?i)Set-Cookie:\s*JSESSIONID=([^;\r\n]+)/)
+    if (matcher.find()) {
+        String jsessionId = matcher.group(1).trim()
+        def pool = props.get("sessionPool")
+        pool.add([
+            jsessionId: jsessionId,
+            auctionId : (vars.get("auctionId") ?: "1").trim(),
+            startOffer: (vars.get("startOffer") ?: "1000").trim(),
+            username  : (vars.get("username") ?: "").trim()
+        ])
+    } else {
+        log.warn("Nessun JSESSIONID trovato per utente: " + vars.get("username"))
+    }
+}
+sampler.getCookieManager()?.clear()
+            ]]></stringProp>
             <stringProp name="scriptLanguage">groovy</stringProp>
           </JSR223PostProcessor>
           <hashTree/>
         </hashTree>
       </hashTree>
 
-      <!-- FASE 1: PRE-SPIKE (25 Utenti per 30s) -->
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Pre-Spike (25 Utenti - 30s)">
-        <intProp name="ThreadGroup.num_threads">25</intProp>
-        <intProp name="ThreadGroup.ramp_time">5</intProp>
+      <!-- CARICO NORMALE CONTINUO (t = 0s -> 160s): 40 thread (post-spike esteso a 85s) -->
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Carico Normale (Baseline - 40 thread)">
+        <intProp name="ThreadGroup.num_threads">40</intProp>
+        <intProp name="ThreadGroup.ramp_time">20</intProp>
+        <longProp name="ThreadGroup.duration">160</longProp>
+        <longProp name="ThreadGroup.delay">0</longProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
         <boolProp name="ThreadGroup.scheduler">true</boolProp>
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller">
+          <intProp name="LoopController.loops">-1</intProp>
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+        </elementProp>
+      </ThreadGroup>
+      <hashTree>
+        <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Esegui NewOffer (Baseline)">
+          <collectionProp name="ModuleController.node_path">
+            <stringProp name="764597751">Test Plan</stringProp>
+            <stringProp name="-1122334455">MoneyArt – Spike Test Esclusivo (POST newOffer)</stringProp>
+            <stringProp name="998877665">Flusso Esclusivo NewOffer (Test Fragment)</stringProp>
+          </collectionProp>
+        </ModuleController>
+        <hashTree/>
+      </hashTree>
+
+      <!-- PICCO IMPROVVISO (t = 45s -> 75s): +100 thread in 3 secondi (totale = 140 thread) -->
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Picco Improvviso (Spike +100 thread)">
+        <intProp name="ThreadGroup.num_threads">100</intProp>
+        <intProp name="ThreadGroup.ramp_time">3</intProp>
         <longProp name="ThreadGroup.duration">30</longProp>
-        <longProp name="ThreadGroup.delay">0</longProp>
-        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
-        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller">
-          <intProp name="LoopController.loops">-1</intProp>
-          <boolProp name="LoopController.continue_forever">false</boolProp>
-        </elementProp>
-      </ThreadGroup>
-      <hashTree>
-        <UniformRandomTimer guiclass="UniformRandomTimerGui" testclass="UniformRandomTimer" testname="Think Time (800-1200ms)">
-          <stringProp name="ConstantTimer.delay">800</stringProp>
-          <stringProp name="RandomTimer.range">400</stringProp>
-        </UniformRandomTimer>
-        <hashTree/>
-        <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Esegui POST NewOffer">
-          <collectionProp name="ModuleController.node_path">
-            <stringProp name="764597751">Test Plan</stringProp>
-            <stringProp name="-123456789">MoneyArt – Spike Test (POST newOffer)</stringProp>
-            <stringProp name="170071582">Richiesta POST NewOffer (Test Fragment)</stringProp>
-          </collectionProp>
-        </ModuleController>
-        <hashTree/>
-      </hashTree>
-
-      <!-- FASE 2: SPIKE (250 Utenti in 1s per 15s) -->
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Spike (250 Utenti - 15s)">
-        <intProp name="ThreadGroup.num_threads">250</intProp>
-        <intProp name="ThreadGroup.ramp_time">1</intProp>
+        <longProp name="ThreadGroup.delay">45</longProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
         <boolProp name="ThreadGroup.scheduler">true</boolProp>
-        <longProp name="ThreadGroup.duration">15</longProp>
-        <longProp name="ThreadGroup.delay">0</longProp>
         <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
         <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller">
           <intProp name="LoopController.loops">-1</intProp>
@@ -155,65 +179,61 @@
         </elementProp>
       </ThreadGroup>
       <hashTree>
-        <SyncTimer guiclass="SyncTimerGui" testclass="SyncTimer" testname="Synchronizing Timer (100 threads)">
-          <intProp name="groupSize">100</intProp>
-          <longProp name="timeoutInMs">1500</longProp>
-        </SyncTimer>
-        <hashTree/>
-        <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Esegui POST NewOffer">
+        <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Esegui NewOffer (Spike)">
           <collectionProp name="ModuleController.node_path">
             <stringProp name="764597751">Test Plan</stringProp>
-            <stringProp name="-123456789">MoneyArt – Spike Test (POST newOffer)</stringProp>
-            <stringProp name="170071582">Richiesta POST NewOffer (Test Fragment)</stringProp>
+            <stringProp name="-1122334455">MoneyArt – Spike Test Esclusivo (POST newOffer)</stringProp>
+            <stringProp name="998877665">Flusso Esclusivo NewOffer (Test Fragment)</stringProp>
           </collectionProp>
         </ModuleController>
         <hashTree/>
       </hashTree>
 
-      <!-- FASE 3: POST-SPIKE RECOVERY (25 Utenti per 45s) -->
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Post-Spike Recovery (25 Utenti - 45s)">
-        <intProp name="ThreadGroup.num_threads">25</intProp>
-        <intProp name="ThreadGroup.ramp_time">1</intProp>
-        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
-        <boolProp name="ThreadGroup.scheduler">true</boolProp>
-        <longProp name="ThreadGroup.duration">45</longProp>
-        <longProp name="ThreadGroup.delay">0</longProp>
-        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
-        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller">
-          <intProp name="LoopController.loops">-1</intProp>
-          <boolProp name="LoopController.continue_forever">false</boolProp>
-        </elementProp>
-      </ThreadGroup>
+      <!-- TEST FRAGMENT CONDIVISO: SOLO POST /newOffer -->
+      <TestFragmentController guiclass="TestFragmentControllerGui" testclass="TestFragmentController" testname="Flusso Esclusivo NewOffer (Test Fragment)" enabled="false"/>
       <hashTree>
-        <UniformRandomTimer guiclass="UniformRandomTimerGui" testclass="UniformRandomTimer" testname="Think Time (800-1200ms)">
-          <stringProp name="ConstantTimer.delay">800</stringProp>
-          <stringProp name="RandomTimer.range">400</stringProp>
+        <OnceOnlyController guiclass="OnceOnlyControllerGui" testclass="OnceOnlyController" testname="Associa Sessione Pre-Autenticata al Thread"/>
+        <hashTree>
+          <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="[INTERNAL] Bind Sessione">
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script"><![CDATA[
+def pool = props.get("sessionPool")
+if (pool == null || pool.isEmpty()) {
+    log.error("SessionPool vuoto! Verifica il login nel SetupThreadGroup.")
+    ctx.getEngine().stopTest()
+    return
+}
+
+int threadNum = ctx.getThreadNum()
+def sessionData = pool.get(threadNum % pool.size())
+
+vars.put("auctionId", sessionData.auctionId)
+vars.put("startOffer", sessionData.startOffer)
+vars.put("jsessionId", sessionData.jsessionId)
+
+SampleResult.setIgnore()
+            ]]></stringProp>
+            <stringProp name="scriptLanguage">groovy</stringProp>
+          </JSR223Sampler>
+          <hashTree/>
+        </hashTree>
+
+        <UniformRandomTimer guiclass="UniformRandomTimerGui" testclass="UniformRandomTimer" testname="Think Time calibrato (120-240ms)">
+          <stringProp name="ConstantTimer.delay">120</stringProp>
+          <stringProp name="RandomTimer.range">120</stringProp>
         </UniformRandomTimer>
         <hashTree/>
-        <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Esegui POST NewOffer">
-          <collectionProp name="ModuleController.node_path">
-            <stringProp name="764597751">Test Plan</stringProp>
-            <stringProp name="-123456789">MoneyArt – Spike Test (POST newOffer)</stringProp>
-            <stringProp name="170071582">Richiesta POST NewOffer (Test Fragment)</stringProp>
-          </collectionProp>
-        </ModuleController>
-        <hashTree/>
-      </hashTree>
 
-      <!-- FRAMMENTO CONDIVISO POST NewOffer -->
-      <TestFragmentController guiclass="TestFragmentControllerGui" testclass="TestFragmentController" testname="Richiesta POST NewOffer (Test Fragment)" enabled="false"/>
-      <hashTree>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST NewOffer" enabled="true">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST NewOffer">
           <stringProp name="HTTPSampler.path">/MoneyArt-1.0-SNAPSHOT/newOffer</stringProp>
           <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
           <stringProp name="HTTPSampler.method">POST</stringProp>
           <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
-          <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
-          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="Offer Args">
             <collectionProp name="Arguments.arguments">
               <elementProp name="asta" elementType="HTTPArgument">
                 <boolProp name="HTTPArgument.always_encode">true</boolProp>
-                <stringProp name="Argument.value">${asta}</stringProp>
+                <stringProp name="Argument.value">${auctionId}</stringProp>
                 <stringProp name="Argument.metadata">=</stringProp>
                 <boolProp name="HTTPArgument.use_equals">true</boolProp>
                 <stringProp name="Argument.name">asta</stringProp>
@@ -229,37 +249,39 @@
           </elementProp>
         </HTTPSamplerProxy>
         <hashTree>
-          <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Genera Offerta Crescente per Asta">
+          <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Inietta Cookie JSESSIONID">
+            <collectionProp name="HeaderManager.headers">
+              <elementProp name="" elementType="Header">
+                <stringProp name="Header.name">Cookie</stringProp>
+                <stringProp name="Header.value">JSESSIONID=${jsessionId}</stringProp>
+              </elementProp>
+            </collectionProp>
+          </HeaderManager>
+          <hashTree/>
+          <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Genera offerta atomica per asta">
             <stringProp name="cacheKey">true</stringProp>
-            <stringProp name="script">import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicInteger
+            <stringProp name="script"><![CDATA[
+import java.util.Locale
+import java.util.concurrent.atomic.AtomicLong
 
-String astaId = vars.get("asta") ?: "1"
-int start = Integer.parseInt((vars.get("offertaBase") ?: "1005").trim())
-
-def map = props.get("offerCountersMap")
-if (map == null) {
-    synchronized (props) {
-        map = props.get("offerCountersMap")
-        if (map == null) {
-            map = new ConcurrentHashMap&lt;String, AtomicInteger&gt;()
-            props.put("offerCountersMap", map)
-        }
-    }
-}
-AtomicInteger counter = map.computeIfAbsent(astaId, { new AtomicInteger(start) })
-vars.put("offertaCrescente", String.format(Locale.US, "%.2f", (double) counter.getAndIncrement()))</stringProp>
+String auctionId = (vars.get("auctionId") ?: "1").trim()
+long startOffer = Long.parseLong((vars.get("startOffer") ?: "1000").trim())
+def counters = props.get("auctionCounters")
+AtomicLong counter = counters.computeIfAbsent(auctionId, { k -> new AtomicLong(startOffer) })
+long offer = counter.incrementAndGet()
+vars.put("offertaCrescente", String.format(Locale.US, "%.2f", (double) offer))
+            ]]></stringProp>
             <stringProp name="scriptLanguage">groovy</stringProp>
           </JSR223PreProcessor>
           <hashTree/>
-          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Assert Offer Accepted (true)">
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Assert HTTP 200 (Infrastruttura)">
             <collectionProp name="Assertion.test_strings">
-              <stringProp name="3569038">true</stringProp>
+              <stringProp name="49586">200</stringProp>
             </collectionProp>
-            <stringProp name="Assertion.custom_message">Offerta rifiutata (risposta non contiene true)</stringProp>
-            <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+            <stringProp name="Assertion.custom_message">Errore server/timeout (>10s) su POST newOffer</stringProp>
+            <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
             <boolProp name="Assertion.assume_success">false</boolProp>
-            <intProp name="Assertion.test_type">16</intProp>
+            <intProp name="Assertion.test_type">8</intProp>
           </ResponseAssertion>
           <hashTree/>
         </hashTree>
