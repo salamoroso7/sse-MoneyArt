@@ -6,6 +6,8 @@ import it.unisa.c02.moneyart.model.dao.interfaces.AstaDao;
 import it.unisa.c02.moneyart.model.dto.ArtistSummaryDto;
 import it.unisa.c02.moneyart.model.dto.ArtworkSummaryDto;
 import it.unisa.c02.moneyart.model.dto.AuctionListItemDto;
+import it.unisa.c02.moneyart.model.dto.AuctionOfferResult;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -14,9 +16,13 @@ import java.sql.Statement;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import javax.inject.Inject;
 import javax.sql.DataSource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Implementa la classe che esplicita i metodi
@@ -241,38 +247,63 @@ public class AstaDaoImpl implements AstaDao {
 
   @Override
   public List<AuctionListItemDto> doRetrieveListByState(Asta.Stato s) {
-    return doRetrieveList(" WHERE a.stato = ? ", s);
+    return doRetrieveList(s, null, "ASC", Integer.MAX_VALUE, 0);
   }
 
   @Override
   public List<AuctionListItemDto> doRetrieveListAll() {
-    return doRetrieveList("", null);
+    return doRetrieveList(null, null, "ASC", Integer.MAX_VALUE, 0);
   }
 
-  private List<AuctionListItemDto> doRetrieveList(String whereClause, Asta.Stato state) {
+  @Override
+  public List<AuctionListItemDto> doRetrieveList(Asta.Stato state, String criteria, String order,
+                                                  int limit, int offset) {
+    if (limit < 1 || offset < 0) {
+      throw new IllegalArgumentException("Invalid auction page bounds");
+    }
+
+    final String orderBy;
+    if (criteria == null || criteria.isEmpty()) {
+      orderBy = "a.id";
+    } else if ("Prezzo".equals(criteria)) {
+      orderBy = "prezzo_corrente";
+    } else if ("Followers".equals(criteria)) {
+      orderBy = "numero_followers";
+    } else if ("Scadenza".equals(criteria)) {
+      orderBy = "a.data_fine";
+    } else {
+      throw new IllegalArgumentException("Unsupported auction sort criteria");
+    }
+
+    final String direction = order == null || order.isEmpty() ? "ASC" : order;
+    if (!"ASC".equalsIgnoreCase(direction) && !"DESC".equalsIgnoreCase(direction)) {
+      throw new IllegalArgumentException("Unsupported auction sort direction");
+    }
+
+    final String whereClause = state == null ? "" : " WHERE a.stato = ? ";
     String sql = "SELECT a.id AS asta_id, a.data_fine, a.stato AS asta_stato, "
         + "o.id AS opera_id, o.nome AS opera_nome, "
         + "artista.id AS artista_id, artista.username AS artista_username, "
-        + "COALESCE(follower_count.numero, 0) AS numero_followers, "
-        + "best_offer.prezzo_corrente "
+        + "(SELECT COUNT(*) FROM utente follower "
+        + "WHERE follower.id_seguito = artista.id) AS numero_followers, "
+        + "(SELECT MAX(p.offerta) FROM partecipazione p "
+        + "WHERE p.id_asta = a.id) AS prezzo_corrente "
         + "FROM asta a "
         + "JOIN opera o ON o.id = a.id_opera "
         + "JOIN utente artista ON artista.id = o.id_artista "
-        + "LEFT JOIN (SELECT id_seguito, COUNT(*) AS numero "
-        + "FROM utente WHERE id_seguito IS NOT NULL GROUP BY id_seguito) follower_count "
-        + "ON follower_count.id_seguito = artista.id "
-        + "LEFT JOIN (SELECT id_asta, MAX(offerta) AS prezzo_corrente "
-        + "FROM partecipazione GROUP BY id_asta) best_offer "
-        + "ON best_offer.id_asta = a.id "
         + whereClause
-        + " ORDER BY a.id";
+        + " ORDER BY " + orderBy + " " + direction.toUpperCase()
+        + ", a.id ASC LIMIT ? OFFSET ?";
 
     List<AuctionListItemDto> auctionItems = new ArrayList<>();
     try (Connection connection = ds.getConnection();
          PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+      int parameterIndex = 1;
       if (state != null) {
-        preparedStatement.setString(1, state.name());
+        preparedStatement.setString(parameterIndex++, state.name());
       }
+      preparedStatement.setInt(parameterIndex++, limit);
+      preparedStatement.setInt(parameterIndex, offset);
 
       try (ResultSet rs = preparedStatement.executeQuery()) {
         while (rs.next()) {
@@ -300,6 +331,165 @@ public class AstaDaoImpl implements AstaDao {
     }
 
     return auctionItems;
+  }
+
+  @Override
+  public AuctionOfferResult doPlaceOffer(int auctionId, int userId, BigDecimal amount) {
+    if (auctionId <= 0 || userId <= 0 || amount == null || amount.signum() <= 0
+        || !Double.isFinite(amount.doubleValue()) || amount.doubleValue() <= 0) {
+      return AuctionOfferResult.INVALID_AMOUNT;
+    }
+
+    try (Connection connection = ds.getConnection()) {
+      connection.setAutoCommit(false);
+      try {
+        final String auctionSql = "SELECT stato, data_fine < CURRENT_DATE() AS scaduta "
+            + "FROM asta WHERE id = ? FOR UPDATE";
+        String state;
+        boolean expired;
+        try (PreparedStatement statement = connection.prepareStatement(auctionSql)) {
+          statement.setQueryTimeout(5);
+          statement.setInt(1, auctionId);
+          try (ResultSet resultSet = statement.executeQuery()) {
+            if (!resultSet.next()) {
+              rollback(connection, null);
+              return AuctionOfferResult.AUCTION_NOT_FOUND;
+            }
+            state = resultSet.getString("stato");
+            expired = resultSet.getBoolean("scaduta");
+          }
+        }
+        if (!Asta.Stato.IN_CORSO.name().equals(state) || expired) {
+          rollback(connection, null);
+          return AuctionOfferResult.AUCTION_CLOSED;
+        }
+
+        Integer previousBidderId = null;
+        BigDecimal previousAmount = null;
+        final String bestOfferSql = "SELECT id_utente, offerta FROM partecipazione "
+            + "WHERE id_asta = ? ORDER BY offerta DESC, id DESC LIMIT 1";
+        try (PreparedStatement statement = connection.prepareStatement(bestOfferSql)) {
+          statement.setQueryTimeout(5);
+          statement.setInt(1, auctionId);
+          try (ResultSet resultSet = statement.executeQuery()) {
+            if (resultSet.next()) {
+              previousBidderId = resultSet.getInt("id_utente");
+              previousAmount = resultSet.getBigDecimal("offerta");
+            }
+          }
+        }
+        if (previousAmount != null && amount.compareTo(previousAmount) <= 0) {
+          rollback(connection, null);
+          return AuctionOfferResult.OFFER_NOT_HIGHER;
+        }
+
+        final Map<Integer, BigDecimal> balances =
+            lockUserBalances(connection, userId, previousBidderId);
+        final BigDecimal bidderBalance = balances.get(userId);
+        if (bidderBalance == null) {
+          rollback(connection, null);
+          return AuctionOfferResult.USER_NOT_FOUND;
+        }
+        if (previousBidderId != null && !balances.containsKey(previousBidderId)) {
+          throw new SQLException("Previous bidder no longer exists");
+        }
+
+        final BigDecimal availableBalance = previousBidderId != null
+            && previousBidderId == userId
+            ? bidderBalance.add(previousAmount) : bidderBalance;
+        if (availableBalance.compareTo(amount) < 0) {
+          rollback(connection, null);
+          return AuctionOfferResult.INSUFFICIENT_FUNDS;
+        }
+
+        if (previousBidderId != null && previousBidderId == userId) {
+          updateBalance(connection, userId, bidderBalance.add(previousAmount).subtract(amount));
+        } else {
+          if (previousBidderId != null) {
+            updateBalance(connection, previousBidderId,
+                balances.get(previousBidderId).add(previousAmount));
+          }
+          updateBalance(connection, userId, bidderBalance.subtract(amount));
+        }
+
+        final String insertOfferSql =
+            "INSERT INTO partecipazione (id_utente, id_asta, offerta) VALUES (?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(insertOfferSql)) {
+          statement.setQueryTimeout(5);
+          statement.setInt(1, userId);
+          statement.setInt(2, auctionId);
+          statement.setBigDecimal(3, amount);
+          statement.executeUpdate();
+        }
+
+        if (previousBidderId != null) {
+          final String notificationSql = "INSERT INTO notifica "
+              + "(id_utente, id_asta, id_rivendita, letta, tipo, contenuto) "
+              + "VALUES (?, ?, NULL, FALSE, 'SUPERATO', ?)";
+          try (PreparedStatement statement = connection.prepareStatement(notificationSql)) {
+            statement.setQueryTimeout(5);
+            statement.setInt(1, previousBidderId);
+            statement.setInt(2, auctionId);
+            statement.setString(3, "La tua offerta è stata superata.");
+            statement.executeUpdate();
+          }
+        }
+
+        connection.commit();
+        return AuctionOfferResult.ACCEPTED;
+      } catch (SQLException e) {
+        rollback(connection, e);
+        throw e;
+      } catch (RuntimeException e) {
+        rollback(connection, e);
+        throw e;
+      }
+    } catch (SQLException e) {
+      LOGGER.error("Unable to place offer (auctionId={}, userId={})", auctionId, userId, e);
+      throw new IllegalStateException("Unable to place auction offer", e);
+    }
+  }
+
+  private Map<Integer, BigDecimal> lockUserBalances(Connection connection, int userId,
+                                                     Integer previousBidderId)
+      throws SQLException {
+    final String sql = "SELECT id, saldo FROM utente WHERE id IN (?, ?) ORDER BY id FOR UPDATE";
+    final Map<Integer, BigDecimal> balances = new HashMap<>();
+    try (PreparedStatement statement = connection.prepareStatement(sql)) {
+      statement.setQueryTimeout(5);
+      statement.setInt(1, userId);
+      statement.setInt(2, previousBidderId == null ? userId : previousBidderId);
+      try (ResultSet resultSet = statement.executeQuery()) {
+        while (resultSet.next()) {
+          balances.put(resultSet.getInt("id"), resultSet.getBigDecimal("saldo"));
+        }
+      }
+    }
+    return balances;
+  }
+
+  private void updateBalance(Connection connection, int userId, BigDecimal balance)
+      throws SQLException {
+    final String sql = "UPDATE utente SET saldo = ? WHERE id = ?";
+    try (PreparedStatement statement = connection.prepareStatement(sql)) {
+      statement.setQueryTimeout(5);
+      statement.setBigDecimal(1, balance);
+      statement.setInt(2, userId);
+      if (statement.executeUpdate() != 1) {
+        throw new SQLException("Unable to update user balance");
+      }
+    }
+  }
+
+  private void rollback(Connection connection, Throwable cause) throws SQLException {
+    try {
+      connection.rollback();
+    } catch (SQLException rollbackError) {
+      if (cause == null) {
+        throw rollbackError;
+      }
+      cause.addSuppressed(rollbackError);
+    }
   }
 
   /**
@@ -347,5 +537,6 @@ public class AstaDaoImpl implements AstaDao {
   @Inject
   private DataSource ds;
 
+  private static final Logger LOGGER = LoggerFactory.getLogger(AstaDaoImpl.class);
   private static final String TABLE_NAME = "asta";
 }

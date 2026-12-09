@@ -12,11 +12,13 @@ import it.unisa.c02.moneyart.model.dao.interfaces.OperaDao;
 import it.unisa.c02.moneyart.model.dao.interfaces.PartecipazioneDao;
 import it.unisa.c02.moneyart.model.dao.interfaces.UtenteDao;
 import it.unisa.c02.moneyart.model.dto.AuctionListItemDto;
+import it.unisa.c02.moneyart.model.dto.AuctionOfferResult;
 import it.unisa.c02.moneyart.utils.locking.AstaLockingSingleton;
 import it.unisa.c02.moneyart.utils.production.Sing;
 import it.unisa.c02.moneyart.utils.timers.TimedObject;
 import it.unisa.c02.moneyart.utils.timers.TimerScheduler;
 import it.unisa.c02.moneyart.utils.timers.TimerService;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -233,32 +235,38 @@ public class AstaServiceImpl implements AstaService, TimerService {
 
   @Override
   public List<AuctionListItemDto> getAuctionList(Asta.Stato s, String criteria, String order) {
-    List<AuctionListItemDto> aste = s == null
-        ? astaDao.doRetrieveListAll() : astaDao.doRetrieveListByState(s);
-    Comparator<AuctionListItemDto> comparator;
+    return astaDao.doRetrieveList(s, criteria, order, Integer.MAX_VALUE, 0);
+  }
 
-    if ("Prezzo".equals(criteria)) {
-      comparator = Comparator.comparing(
-          asta -> asta.getPrezzoCorrente() != null ? asta.getPrezzoCorrente() : 0.0
-      );
-    } else if ("Followers".equals(criteria)) {
-      comparator = Comparator.comparingInt(
-          asta -> asta.getOpera().getArtista().getnFollowers()
-      );
-    } else if ("Scadenza".equals(criteria)) {
-      comparator = Comparator.comparing(
-          AuctionListItemDto::getDataFine,
-          Comparator.nullsFirst(Date::compareTo)
-      );
-    } else {
-      return aste;
+  @Override
+  public List<AuctionListItemDto> getAuctionList(Asta.Stato s, String criteria, String order,
+                                                 int limit, int offset) {
+    if (limit < 1 || offset < 0) {
+      throw new IllegalArgumentException("Invalid auction page bounds");
     }
+    return astaDao.doRetrieveList(s, criteria, order, limit, offset);
+  }
 
-    aste.sort(comparator);
-    if ("DESC".equalsIgnoreCase(order)) {
-      Collections.reverse(aste);
+  @Override
+  public AuctionOfferResult placeOffer(int auctionId, int userId, BigDecimal amount) {
+    if (auctionId <= 0 || userId <= 0 || amount == null || amount.signum() <= 0
+        || !Double.isFinite(amount.doubleValue()) || amount.doubleValue() <= 0) {
+      return AuctionOfferResult.INVALID_AMOUNT;
     }
-    return aste;
+    final Asta lockKey = new Asta();
+    lockKey.setId(auctionId);
+    // Serialize each bidder's balance before taking a connection or locking an auction row.
+    astaLockingSingleton.lockUser(userId);
+    try {
+      astaLockingSingleton.lockAsta(lockKey);
+      try {
+        return astaDao.doPlaceOffer(auctionId, userId, amount);
+      } finally {
+        astaLockingSingleton.unlockAsta(lockKey);
+      }
+    } finally {
+      astaLockingSingleton.unlockUser(userId);
+    }
   }
 
   /**
@@ -281,61 +289,12 @@ public class AstaServiceImpl implements AstaService, TimerService {
   // TODO: qui va messo "participate"
   @Override
   public boolean partecipateAuction(Utente utente, Asta asta, final double offerta) {
-    astaLockingSingleton.lockAsta(asta);
-    try {
-      //prendo la versione aggiornata di asta e utente
-      utente = utenteDao.doRetrieveById(utente.getId());
-      asta = astaDao.doRetrieveById(asta.getId());
-
-      //prendo la migliore offerta attuale
-      Partecipazione currentBestOffer = bestOffer(asta);
-
-      //controllo le precondizioni
-      if (!asta.getStato().equals(Asta.Stato.IN_CORSO) || utente.getSaldo() < offerta
-          || (currentBestOffer != null && offerta <= currentBestOffer.getOfferta())) {
-        return false;
-      }
-
-      //creo la nuova offerta
-      final Partecipazione nuovaOfferta = new Partecipazione(asta, utente, offerta);
-      //asta.getPartecipazioni().add(nuovaOfferta);
-
-      //ripristino il saldo disponibile del vecchio miglior offerente
-      if (currentBestOffer != null) {
-        Utente oldBestBidder = utenteDao.doRetrieveById(currentBestOffer.getUtente().getId());
-        oldBestBidder.setSaldo(oldBestBidder.getSaldo() + currentBestOffer.getOfferta());
-
-        // Caso in cui il miglior offerente vuole alzare
-        // la sua offerta
-        if (oldBestBidder.getId() == utente.getId()) {
-          utente = oldBestBidder;
-        } else {
-          utenteDao.doUpdate(oldBestBidder);
-        }
-
-        final Notifica notifica = new Notifica(
-            oldBestBidder,
-            asta,
-            new Rivendita(),
-            Notifica.Tipo.SUPERATO,
-            "La tua offerta è stata superata.",
-            false
-        );
-
-        notificaDao.doCreate(notifica);
-      }
-
-      //riduco il saldo dell'offerente
-      utente.setSaldo(utente.getSaldo() - offerta);
-
-      //aggiorno i dati persistenti
-      partecipazioneDao.doCreate(nuovaOfferta);
-      utenteDao.doUpdate(utente);
-
-      return true;
-    } finally {
-      astaLockingSingleton.unlockAsta(asta);
+    if (utente == null || utente.getId() == null || asta == null || asta.getId() == null
+        || !Double.isFinite(offerta)) {
+      return false;
     }
+    return placeOffer(asta.getId(), utente.getId(), BigDecimal.valueOf(offerta))
+        == AuctionOfferResult.ACCEPTED;
   }
 
   /**

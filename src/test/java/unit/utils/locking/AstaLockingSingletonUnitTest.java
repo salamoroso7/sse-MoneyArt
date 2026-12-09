@@ -4,6 +4,12 @@ import it.unisa.c02.moneyart.model.beans.Asta;
 import it.unisa.c02.moneyart.utils.locking.AstaLockingSingleton;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -33,6 +39,62 @@ class AstaLockingSingletonUnitTest {
     AstaLockingSingleton astaLockingSingleton1 = AstaLockingSingleton.retrieveIstance();
     AstaLockingSingleton astaLockingSingleton2 = AstaLockingSingleton.retrieveIstance();
     Assertions.assertSame(astaLockingSingleton1, astaLockingSingleton2);
+  }
+
+  @Test
+  void serializesOffersByUserAcrossDifferentAuctions() throws Exception {
+    final CountDownLatch ready = new CountDownLatch(2);
+    final CountDownLatch start = new CountDownLatch(1);
+    final AtomicInteger activeOffers = new AtomicInteger();
+    final AtomicInteger maximumConcurrentOffers = new AtomicInteger();
+    final ExecutorService executor = Executors.newFixedThreadPool(2);
+
+    try {
+      final Future<?> first = executor.submit(() -> {
+        ready.countDown();
+        start.await();
+        simulateOffer(11, activeOffers, maximumConcurrentOffers);
+        return null;
+      });
+      final Future<?> second = executor.submit(() -> {
+        ready.countDown();
+        start.await();
+        simulateOffer(12, activeOffers, maximumConcurrentOffers);
+        return null;
+      });
+
+      Assertions.assertTrue(ready.await(2, TimeUnit.SECONDS));
+      start.countDown();
+      first.get(2, TimeUnit.SECONDS);
+      second.get(2, TimeUnit.SECONDS);
+      Assertions.assertEquals(1, maximumConcurrentOffers.get());
+    } finally {
+      executor.shutdownNow();
+    }
+  }
+
+  private void simulateOffer(final int auctionId, final AtomicInteger activeOffers,
+                             final AtomicInteger maximumConcurrentOffers)
+      throws InterruptedException {
+    final Asta asta = new Asta();
+    asta.setId(auctionId);
+    astaLockingSingleton.lockUser(7);
+    try {
+      astaLockingSingleton.lockAsta(asta);
+      try {
+        final int active = activeOffers.incrementAndGet();
+        maximumConcurrentOffers.accumulateAndGet(active, Math::max);
+        try {
+          Thread.sleep(25L);
+        } finally {
+          activeOffers.decrementAndGet();
+        }
+      } finally {
+        astaLockingSingleton.unlockAsta(asta);
+      }
+    } finally {
+      astaLockingSingleton.unlockUser(7);
+    }
   }
 
   @Nested

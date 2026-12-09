@@ -1,25 +1,41 @@
 package it.unisa.c02.moneyart.model.dto;
 
 public class ArtistSummaryDto {
-  private final Integer id;
-  private final String username;
-  private final int nFollowers;
 
-  public ArtistSummaryDto(Integer id, String username, int nFollowers) {
+  public ArtistSummaryDto() {
+  }
+
+  public ArtistSummaryDto(Integer id, String username, int numFollowers) {
     this.id = id;
     this.username = username;
-    this.nFollowers = nFollowers;
+    this.numFollowers = numFollowers;
   }
 
   public Integer getId() {
     return id;
   }
 
+  public void setId(Integer id) {
+    this.id = id;
+  }
+
   public String getUsername() {
     return username;
   }
 
-  public int getnFollowers() {
-    return nFollowers;
+  public void setUsername(String username) {
+    this.username = username;
   }
+
+  public int getNumFollowers() {
+    return numFollowers;
+  }
+
+  public void setNumFollowers(int numFollowers) {
+    this.numFollowers = numFollowers;
+  }
+
+  private Integer id;
+  private String username;
+  private int numFollowers;
 }

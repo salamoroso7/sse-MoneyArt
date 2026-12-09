@@ -40,4 +40,20 @@ public interface UtenteDao extends GenericDao<Utente> {
    */
   Utente doRetrieveByEmail(final String email);
 
+  /**
+   * Restituisce i soli dati necessari per verificare le credenziali, senza caricare la foto.
+   *
+   * @param username username dell'utente
+   * @return utente trovato o null
+   */
+  Utente doRetrieveCredentialsByUsername(final String username);
+
+  /**
+   * Restituisce i soli dati necessari per verificare le credenziali, senza caricare la foto.
+   *
+   * @param email email dell'utente
+   * @return utente trovato o null
+   */
+  Utente doRetrieveCredentialsByEmail(final String email);
+
 }

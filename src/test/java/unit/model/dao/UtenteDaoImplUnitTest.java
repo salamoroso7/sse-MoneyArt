@@ -5,16 +5,21 @@ import it.unisa.c02.moneyart.model.dao.UtenteDaoImpl;
 
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import javax.sql.DataSource;
 import java.sql.*;
 import java.util.Arrays;
 import java.util.List;
+import org.mockito.ArgumentCaptor;
 
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -315,4 +320,33 @@ public class UtenteDaoImplUnitTest {
 
   }
 
+  @Test
+  void retrieveCredentialsDoesNotLoadProfilePhoto() throws SQLException {
+    when(connection.prepareStatement(anyString())).thenReturn(preparedStatement);
+    when(preparedStatement.executeQuery()).thenReturn(resultSet);
+    when(resultSet.next()).thenReturn(Boolean.TRUE, Boolean.TRUE);
+    when(resultSet.getObject("id", Integer.class)).thenReturn(user.getId());
+    when(resultSet.getObject("id_seguito", Integer.class)).thenReturn(user.getSeguito().getId());
+    when(resultSet.getBytes("pwd")).thenReturn(user.getPassword());
+    when(resultSet.getString("email")).thenReturn(user.getEmail());
+    when(resultSet.getString("username")).thenReturn(user.getUsername());
+    when(resultSet.getString("nome")).thenReturn(user.getNome());
+    when(resultSet.getString("cognome")).thenReturn(user.getCognome());
+    when(resultSet.getObject("saldo", Double.class)).thenReturn(user.getSaldo());
+
+    final UtenteDaoImpl userDao = new UtenteDaoImpl(dataSource);
+    final Utente byUsername = userDao.doRetrieveCredentialsByUsername(user.getUsername());
+    final Utente byEmail = userDao.doRetrieveCredentialsByEmail(user.getEmail());
+
+    assertTrue(byUsername.getId() == user.getId());
+    assertTrue(byEmail.getId() == user.getId());
+    assertNull(byUsername.getFotoProfilo());
+    assertNull(byEmail.getFotoProfilo());
+    verify(resultSet, never()).getBlob("foto");
+
+    final ArgumentCaptor<String> sql = ArgumentCaptor.forClass(String.class);
+    verify(connection, times(2)).prepareStatement(sql.capture());
+    assertFalse(sql.getAllValues().get(0).contains("foto"));
+    assertFalse(sql.getAllValues().get(1).contains("foto"));
+  }
 }

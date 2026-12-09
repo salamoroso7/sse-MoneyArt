@@ -2,13 +2,15 @@ package it.unisa.c02.moneyart.gestione.utente.control;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import com.google.gson.stream.JsonReader;
 import it.unisa.c02.moneyart.gestione.utente.service.UtenteService;
 import it.unisa.c02.moneyart.model.beans.Utente;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.Type;
+import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Set;
 import javax.inject.Inject;
 import javax.servlet.RequestDispatcher;
@@ -78,17 +80,40 @@ public class ServletLogin extends HttpServlet {
   }
 
   private Set<Integer> getAdminIds() {
-    final Type tipo = new TypeToken<Set<Integer>>() {
-    }.getType();
-    final Gson gson = new Gson();
-    final String filename = "/amministratori.json";
-    final InputStream in = getServletContext().getResourceAsStream(filename);
-    final InputStreamReader inR = new InputStreamReader(in);
-    final JsonReader reader = new JsonReader(inR);
-    return gson.fromJson(reader, tipo);
+    Set<Integer> cachedIds = adminIds;
+    if (cachedIds != null) {
+      return cachedIds;
+    }
+
+    synchronized (this) {
+      cachedIds = adminIds;
+      if (cachedIds != null) {
+        return cachedIds;
+      }
+
+      final String filename = "/amministratori.json";
+      final InputStream in = getServletContext().getResourceAsStream(filename);
+      if (in == null) {
+        throw new IllegalStateException("File amministratori.json non trovato");
+      }
+      final Type tipo = new TypeToken<Set<Integer>>() {
+      }.getType();
+      try (InputStreamReader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+        final Set<Integer> ids = new Gson().fromJson(reader, tipo);
+        if (ids == null) {
+          throw new IllegalStateException("File amministratori.json non valido");
+        }
+        adminIds = Collections.unmodifiableSet(new HashSet<>(ids));
+        return adminIds;
+      } catch (final IOException e) {
+        throw new IllegalStateException("Impossibile leggere amministratori.json", e);
+      }
+    }
 
   }
 
   @Inject
   private UtenteService utenteService;
+
+  private volatile Set<Integer> adminIds;
 }

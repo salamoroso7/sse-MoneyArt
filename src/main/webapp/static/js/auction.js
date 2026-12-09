@@ -153,6 +153,13 @@ $(document).ready(function() {
                 if (offerta.length === 0) {
                     $(".error").html(``);
                 }
+            }).fail(function(xhr) {
+                $('.offer-input button').addClass('disabled');
+                const message = xhr.responseJSON && xhr.responseJSON.message
+                    ? xhr.responseJSON.message
+                    : 'Devi effettuare il login!';
+                $('.error').empty().append(
+                    $('<p>', {class: 'mt-3'}).text(message));
             });
         });
 
@@ -174,6 +181,12 @@ $(document).ready(function() {
                 } else {
                     $('.message').html('<p class="mt-3 auction-error">Problema con la registrazione dell\'offerta</p>');
                 }
+            }).fail(function(xhr) {
+                const message = xhr.responseJSON && xhr.responseJSON.message
+                    ? xhr.responseJSON.message
+                    : 'Problema con la registrazione dell\'offerta';
+                $('.message').empty().append(
+                    $('<p>', {class: 'mt-3 auction-error'}).text(message));
             });
 
         });

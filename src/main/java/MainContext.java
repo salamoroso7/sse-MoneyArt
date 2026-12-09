@@ -64,29 +64,19 @@ public class MainContext implements ServletContextListener {
    * @param sce l'evento di attivazione del sistema
    */
   public void contextInitialized(final ServletContextEvent sce) {
-    System.out.println("Startup web application");
-    DataSource ds = null;
-
+    final DataSource ds;
     try {
       final Context initCtx = new InitialContext();
       final Context envCtx = (Context) initCtx.lookup("java:comp/env");
-
       ds = (DataSource) envCtx.lookup("jdbc/storage");
-
     } catch (final NamingException e) {
-      e.printStackTrace();
+      throw new IllegalStateException("Datasource jdbc/storage is unavailable", e);
     }
 
-    System.out.println("-- Ripristino dei timer persistenti --");
     final int timerRipristinati = initializeTimerService(ds);
-    System.out.println("-- " + timerRipristinati + " timer sono stati ripristinati --");
-
     final ServletContext context = sce.getServletContext();
     context.setAttribute("DataSource", ds);
-
-    System.out.println("DataSource creation: " + ds.toString());
-
-
+    logger.info("Application started; restored " + timerRipristinati + " persisted timers");
 
   }
 
@@ -102,8 +92,7 @@ public class MainContext implements ServletContextListener {
     final DataSource ds = (DataSource) context.getAttribute("DataSource");
     context.removeAttribute("DataSource");
     TimerScheduler.getInstance().shutdownTimers();
-
-    System.out.println("DataSource deletion: " + ds.toString());
+    logger.info("Application stopped; datasource managed by Tomcat: " + (ds != null));
   }
 
 

@@ -1,12 +1,14 @@
 package it.unisa.c02.moneyart.utils.timers;
 
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.Timer;
-import java.util.TimerTask;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
@@ -28,19 +30,17 @@ public class TimerScheduler {
 
 
   private TimerScheduler() {
-    DataSource dataSource = null;
-    Context initCtx = null;
     try {
-      initCtx = new InitialContext();
+      final Context initCtx = new InitialContext();
       final Context envCtx = (Context) initCtx.lookup("java:comp/env");
-      dataSource = (DataSource) envCtx.lookup("jdbc/timer");
+      final DataSource dataSource = (DataSource) envCtx.lookup("jdbc/timer");
       timedObjectDao = new TimedObjectDaoImpl(dataSource);
     } catch (final NamingException e) {
-      timedObjectDao = null;
+      LOGGER.log(Level.WARNING, "Timer persistence is unavailable until configured", e);
     }
 
-    services = new HashMap<>();
-    timerSet = new HashSet<>();
+    services = new ConcurrentHashMap<>();
+    scheduler = createScheduler();
   }
 
   /**
@@ -60,6 +60,9 @@ public class TimerScheduler {
    * @post services -> include(serviceName)
    */
   public void registerTimedService(final String serviceName, final TimerService service) {
+    if (serviceName == null || service == null) {
+      throw new IllegalArgumentException("serviceName and service must not be null");
+    }
     services.put(serviceName, service);
   }
 
@@ -71,25 +74,48 @@ public class TimerScheduler {
    * @throw IllegalArgumentException
    */
   public void scheduleTimedService(TimedObject timedObject) {
-    TimerService task = services.get(timedObject.getTaskType());
+    schedule(timedObject, true);
+  }
+
+  private void schedule(final TimedObject timedObject, final boolean persist) {
+    if (timedObject == null || timedObject.getTaskDate() == null) {
+      throw new IllegalArgumentException("timedObject and taskDate must not be null");
+    }
+    final TimerService task = services.get(timedObject.getTaskType());
     if (task == null) {
       throw new IllegalArgumentException(
           "non esiste un servizio registrato sotto il nome di " + timedObject.getTaskType());
     }
-    Timer timer = new Timer();
-    final TimedTask timedTask = new TimedTask(task, timedObject, timedObjectDao, timerSet, timer);
-    timedObjectDao.doCreate(timedObject);
-    timer.schedule(timedTask, timedObject.getTaskDate());
-    timerSet.add(timer);
+    final TimedObjectDao dao = requireDao();
+    if (persist && !dao.doCreate(timedObject)) {
+      LOGGER.severe("Timer will run only in memory because persistence failed. type="
+          + timedObject.getTaskType());
+    }
 
+    final long delay = Math.max(0L,
+        timedObject.getTaskDate().getTime() - System.currentTimeMillis());
+    getScheduler().schedule(() -> executeTimedTask(task, timedObject, dao), delay,
+        TimeUnit.MILLISECONDS);
+  }
+
+  private void executeTimedTask(final TimerService service, final TimedObject timedObject,
+                                final TimedObjectDao dao) {
+    try {
+      service.executeTimedTask(timedObject);
+      dao.doDelete(timedObject);
+    } catch (final RuntimeException e) {
+      LOGGER.log(Level.SEVERE, "Timed task failed; persisted task retained. taskId="
+          + timedObject.getId() + ", type=" + timedObject.getTaskType(), e);
+    }
   }
 
   /**
    * Disattiva i timer attuallmente attivi.
    */
-  public void shutdownTimers() {
-    for (final Timer t : timerSet) {
-      t.cancel();
+  public synchronized void shutdownTimers() {
+    if (scheduler != null) {
+      scheduler.shutdownNow();
+      scheduler = null;
     }
   }
 
@@ -97,13 +123,13 @@ public class TimerScheduler {
    * Ripristina i timer che erano stati salvati nella memoria persistente e li riattiva.
    */
   public int retrivePersistentTimers() {
-    final List<TimedObject> timedObjects = timedObjectDao.doRetrieveAll("id");
+    final TimedObjectDao dao = requireDao();
+    final List<TimedObject> timedObjects = dao.doRetrieveAll("id");
     if (timedObjects == null) {
-      return 0;
+      throw new IllegalStateException("Unable to retrieve persisted timers");
     }
     for (TimedObject timedObject : timedObjects) {
-      timedObjectDao.doDelete(timedObject);
-      scheduleTimedService(timedObject);
+      schedule(timedObject, false);
     }
     return timedObjects.size();
   }
@@ -114,6 +140,9 @@ public class TimerScheduler {
    * @param timedObjectDao il dao per la persistenza dei timer
    */
   public void setTimedObjectDao(TimedObjectDao timedObjectDao) {
+    if (timedObjectDao == null) {
+      throw new IllegalArgumentException("timedObjectDao must not be null");
+    }
     this.timedObjectDao = timedObjectDao;
   }
 
@@ -123,68 +152,35 @@ public class TimerScheduler {
    * @return l'insieme dei servizi registrati
    */
   public Set<String> getServices() {
-    return services.keySet();
+    return Collections.unmodifiableSet(new HashSet<>(services.keySet()));
   }
 
-
-  /**
-   * rappresenta la struttura di una qualsiasi esecuzione di un servizio allo scadere del timer.
-   */
-  private static class TimedTask extends TimerTask {
-
-    /**
-     * Crea un oggetto TimedTask con le informazioni necessarie per la sua esecuzione.
-     *
-     * @param service        il servizio che deve essere effettuato alla fine del timer
-     * @param timedObject    le informazioni relative al timer che è stato attivato
-     * @param timedObjectDao permette di effettuare operazioni di persistenza sul timer
-     * @param timedTaskSet   il set di timer attualmente attivi nel sistema
-     * @param timer          il timer associato al task che deve essere eseguito
-     */
-    public TimedTask(TimerService service, TimedObject timedObject, TimedObjectDao timedObjectDao,
-                     Set<Timer> timedTaskSet, Timer timer) {
-
-      this.service = service;
-      this.timedObject = timedObject;
-      this.timedObjectDao = timedObjectDao;
-      this.timedTaskSet = timedTaskSet;
-      this.timer = timer;
+  private TimedObjectDao requireDao() {
+    if (timedObjectDao == null) {
+      throw new IllegalStateException("Timer persistence is not configured");
     }
-
-    /**
-     * esegue il servizio associato al timer,
-     * chiude il thread in cui viene eseguito il servizio,
-     * elimina il timer dai timer attivi del sistema,
-     * elimina il timer dalla memoria persistente.
-     */
-    @Override
-    public void run() {
-      try {
-
-        service.executeTimedTask(timedObject);
-      } finally {
-        timedObjectDao.doDelete(timedObject);
-        timedTaskSet.remove(timer);
-        timer.cancel();
-        cancel();
-      }
-
-    }
-
-
-    private TimerService service;
-    private TimedObject timedObject;
-    private TimedObjectDao timedObjectDao;
-    private Set<Timer> timedTaskSet;
-    private Timer timer;
+    return timedObjectDao;
   }
 
+  private synchronized ScheduledThreadPoolExecutor getScheduler() {
+    if (scheduler == null || scheduler.isShutdown()) {
+      scheduler = createScheduler();
+    }
+    return scheduler;
+  }
 
-  private Map<String, TimerService> services;
+  private ScheduledThreadPoolExecutor createScheduler() {
+    final ScheduledThreadPoolExecutor executor = new ScheduledThreadPoolExecutor(2, runnable -> {
+      final Thread thread = new Thread(runnable, "moneyart-timer");
+      thread.setDaemon(true);
+      return thread;
+    });
+    executor.setRemoveOnCancelPolicy(true);
+    return executor;
+  }
 
+  private final java.util.concurrent.ConcurrentMap<String, TimerService> services;
   private TimedObjectDao timedObjectDao;
-
-  private Set<Timer> timerSet;
-
-
+  private ScheduledThreadPoolExecutor scheduler;
+  private static final Logger LOGGER = Logger.getLogger(TimerScheduler.class.getName());
 }

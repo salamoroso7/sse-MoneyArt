@@ -1,7 +1,12 @@
 $(document).ready(function (){
     const auctionPageSize = 24;
-    let auctions = [];
-    let displayedAuctions = auctionPageSize;
+    const auctionRequestSize = auctionPageSize + 1;
+    let auctionOffset = 0;
+    let hasMoreAuctions = true;
+    let auctionRequestInProgress = false;
+    let auctionRequest = null;
+    let auctionRequestId = 0;
+    let auctionQuery = {'action' : 'inCorso'};
 
     var hash = location.hash.replace(/^#/, '');  // ^ means starting, meaning only match the first hash
     if(hash === "artists"){
@@ -13,18 +18,7 @@ $(document).ready(function (){
         $('#myTabContent').removeClass("loading");
     }, 1000);
 
-    $.get(ctx + '/getAuctions', $.param({'action' : 'inCorso'}), function(response) {
-        if (!Array.isArray(response)) {
-            $('#auction-load-error').prop('hidden', false);
-            return;
-        }
-        auctions = response;
-        $('#auction-load-error').prop('hidden', true);
-        updateAuctionTimers();
-        updateLoadMoreButton();
-    }).fail(function() {
-        $('#auction-load-error').prop('hidden', false);
-    });
+    fetchAuctionPage(true);
 
     setInterval(updateAuctionTimers, 1000);
 
@@ -86,32 +80,71 @@ $(document).ready(function (){
         return $column;
     }
 
-    function renderNextAuctionPage() {
-        const nextAuctions = auctions.slice(
-            displayedAuctions, displayedAuctions + auctionPageSize);
-        nextAuctions.forEach(asta => $('#container-aste').append(auctionCard(asta)));
-        displayedAuctions += nextAuctions.length;
+    function fetchAuctionPage(reset) {
+        if (auctionRequestInProgress) {
+            if (!reset) {
+                return;
+            }
+            const previousRequest = auctionRequest;
+            auctionRequestId++;
+            auctionRequest = null;
+            auctionRequestInProgress = false;
+            if (previousRequest) {
+                previousRequest.abort();
+            }
+        }
+        if (!reset && !hasMoreAuctions) {
+            return;
+        }
+        if (reset) {
+            auctionOffset = 0;
+            hasMoreAuctions = true;
+            $('#container-aste').empty();
+        }
+
+        auctionRequestInProgress = true;
         updateLoadMoreButton();
-        updateAuctionTimers();
+        const requestId = ++auctionRequestId;
+        const parameters = $.extend({}, auctionQuery, {
+            limit: auctionRequestSize,
+            offset: auctionOffset
+        });
+        auctionRequest = $.get(ctx + '/getAuctions', $.param(parameters), function(response) {
+            if (requestId !== auctionRequestId) {
+                return;
+            }
+            if (!Array.isArray(response)) {
+                $('#auction-load-error').prop('hidden', false);
+                hasMoreAuctions = false;
+                return;
+            }
+            const page = response.slice(0, auctionPageSize);
+            page.forEach(asta => $('#container-aste').append(auctionCard(asta)));
+            auctionOffset += page.length;
+            hasMoreAuctions = response.length > auctionPageSize;
+            $('#auction-load-error').prop('hidden', true);
+            updateAuctionTimers();
+        }).fail(function() {
+            if (requestId === auctionRequestId) {
+                $('#auction-load-error').prop('hidden', false);
+            }
+        }).always(function() {
+            if (requestId === auctionRequestId) {
+                auctionRequestInProgress = false;
+                auctionRequest = null;
+                updateLoadMoreButton();
+            }
+        });
     }
 
     function updateLoadMoreButton() {
-        $('#load-more-auctions').prop('hidden', displayedAuctions >= auctions.length);
+        $('#load-more-auctions').prop('hidden',
+            !hasMoreAuctions || auctionRequestInProgress);
     }
 
-    function showSortedAuctions(response) {
-        if (!Array.isArray(response)) {
-            $('#auction-load-error').prop('hidden', false);
-            return;
-        }
-        auctions = response;
-        $('#auction-load-error').prop('hidden', true);
-        displayedAuctions = 0;
-        $('#container-aste').empty();
-        renderNextAuctionPage();
-    }
-
-    $('#load-more-auctions').click(renderNextAuctionPage);
+    $('#load-more-auctions').click(function() {
+        fetchAuctionPage(false);
+    });
 
     $('#auctions .dropdown-item').click(function () {
         let text = $(this).find('p').text();
@@ -131,17 +164,12 @@ $(document).ready(function (){
             icon = 'DESC'
         }
 
-        let parameters = {
+        auctionQuery = {
             action : 'inCorso',
             criteria : text,
             order : icon
         }
-
-        $.get(ctx + '/getAuctions', $.param(parameters), function(response) {
-            showSortedAuctions(response);
-        }).fail(function() {
-            $('#auction-load-error').prop('hidden', false);
-        });
+        fetchAuctionPage(true);
     });
 
     $('#auctions .close-drop').click(function (){
@@ -149,11 +177,8 @@ $(document).ready(function (){
         $('#auctions .sort-icon').attr('class', 'fas fa-sort');
         $('#auctions .close-drop').addClass('invisible');
 
-        $.get(ctx + '/getAuctions', $.param({action : 'inCorso'}), function(response) {
-            showSortedAuctions(response);
-        }).fail(function() {
-            $('#auction-load-error').prop('hidden', false);
-        });
+        auctionQuery = {'action' : 'inCorso'};
+        fetchAuctionPage(true);
     });
 
     $('#artists .dropdown-item').click(function () {
@@ -241,6 +266,4 @@ $(document).ready(function (){
     });
 
 });
-
-
 

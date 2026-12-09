@@ -1,9 +1,9 @@
 package it.unisa.c02.moneyart.model.dto;
 
 public class ArtworkSummaryDto {
-  private final Integer id;
-  private final String nome;
-  private final ArtistSummaryDto artista;
+
+  public ArtworkSummaryDto() {
+  }
 
   public ArtworkSummaryDto(Integer id, String nome, ArtistSummaryDto artista) {
     this.id = id;
@@ -15,11 +15,27 @@ public class ArtworkSummaryDto {
     return id;
   }
 
+  public void setId(Integer id) {
+    this.id = id;
+  }
+
   public String getNome() {
     return nome;
+  }
+
+  public void setNome(String nome) {
+    this.nome = nome;
   }
 
   public ArtistSummaryDto getArtista() {
     return artista;
   }
+
+  public void setArtista(ArtistSummaryDto artista) {
+    this.artista = artista;
+  }
+
+  private Integer id;
+  private String nome;
+  private ArtistSummaryDto artista;
 }

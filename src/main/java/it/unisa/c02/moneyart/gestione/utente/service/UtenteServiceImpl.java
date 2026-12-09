@@ -62,9 +62,9 @@ public class UtenteServiceImpl implements UtenteService {
     Utente utente;
 
     if (!validateEmail(username)) {
-      utente = utenteDao.doRetrieveByUsername(username);
+      utente = utenteDao.doRetrieveCredentialsByUsername(username);
     } else {
-      utente = utenteDao.doRetrieveByEmail(username);
+      utente = utenteDao.doRetrieveCredentialsByEmail(username);
     }
 
     if (utente != null && Arrays.equals(utente.getPassword(), pswC)) {

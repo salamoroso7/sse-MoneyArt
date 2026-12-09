@@ -3,6 +3,8 @@ package it.unisa.c02.moneyart.model.dao.interfaces;
 import it.unisa.c02.moneyart.model.beans.Asta;
 import it.unisa.c02.moneyart.model.beans.Opera;
 import it.unisa.c02.moneyart.model.dto.AuctionListItemDto;
+import it.unisa.c02.moneyart.model.dto.AuctionOfferResult;
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -24,6 +26,11 @@ public interface AstaDao extends GenericDao<Asta> {
   List<AuctionListItemDto> doRetrieveListByState(Asta.Stato s);
 
   List<AuctionListItemDto> doRetrieveListAll();
+
+  List<AuctionListItemDto> doRetrieveList(Asta.Stato state, String criteria, String order,
+                                          int limit, int offset);
+
+  AuctionOfferResult doPlaceOffer(int auctionId, int userId, BigDecimal amount);
 
   /**
    * Restituisce le aste associate ad una specifica opera.

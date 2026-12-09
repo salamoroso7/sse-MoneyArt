@@ -31,7 +31,7 @@ import org.junit.jupiter.api.Test;
 class ListingServiceUnitTest {
 
   @Test
-  void auctionListSortTreatsMissingOfferAsZero() {
+  void auctionListDelegatesPriceOrderingToDatabase() {
     AstaDao astaDao = mock(AstaDao.class);
     AstaServiceImpl service = new AstaServiceImpl(
         astaDao,
@@ -44,8 +44,9 @@ class ListingServiceUnitTest {
     );
     AuctionListItemDto withoutOffer = auction(1, null);
     AuctionListItemDto withOffer = auction(2, 15.0);
-    when(astaDao.doRetrieveListByState(Asta.Stato.IN_CORSO))
-        .thenReturn(new ArrayList<>(List.of(withOffer, withoutOffer)));
+    when(astaDao.doRetrieveList(Asta.Stato.IN_CORSO, "Prezzo", "ASC",
+        Integer.MAX_VALUE, 0))
+        .thenReturn(new ArrayList<>(List.of(withoutOffer, withOffer)));
 
     List<AuctionListItemDto> result =
         service.getAuctionList(Asta.Stato.IN_CORSO, "Prezzo", "ASC");

@@ -4,6 +4,8 @@ import it.unisa.c02.moneyart.model.beans.Asta;
 import it.unisa.c02.moneyart.model.beans.Partecipazione;
 import it.unisa.c02.moneyart.model.beans.Utente;
 import it.unisa.c02.moneyart.model.dto.AuctionListItemDto;
+import it.unisa.c02.moneyart.model.dto.AuctionOfferResult;
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -36,6 +38,11 @@ public interface AstaService {
   List<Asta> getAuctionsByState(final Asta.Stato s);
 
   List<AuctionListItemDto> getAuctionList(Asta.Stato s, String criteria, String order);
+
+  List<AuctionListItemDto> getAuctionList(Asta.Stato s, String criteria, String order,
+                                          int limit, int offset);
+
+  AuctionOfferResult placeOffer(int auctionId, int userId, BigDecimal amount);
 
   /**
    * Restituisce tutte le aste con un determinato stato ordinate in base al prezzo.

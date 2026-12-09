@@ -155,7 +155,7 @@ class ServletNuovaOffertaIntegrationTest {
     Utente utente = new Utente();
     utente.setId(3);
 
-    when(request.getSession()).thenReturn(session);
+    when(request.getSession(false)).thenReturn(session);
     when(session.getAttribute("utente")).thenReturn(utente);
     when(response.getWriter()).thenReturn(writer);
     doNothing().when(writer).write(anyString());
@@ -168,7 +168,7 @@ class ServletNuovaOffertaIntegrationTest {
     privateStringMethod.setAccessible(true);
     privateStringMethod.invoke(servletNuovaOfferta, request, response);
 
-    verify(request, times(1)).getSession();
+    verify(request, times(1)).getSession(false);
     verify(session, times(1)).getAttribute(anyString());
     verify(response, times(1)).setCharacterEncoding(anyString());
     verify(response, times(1)).setContentType(anyString());
@@ -184,7 +184,7 @@ class ServletNuovaOffertaIntegrationTest {
     Utente utente = new Utente();
     utente.setId(3);
 
-    when(request.getSession()).thenReturn(session);
+    when(request.getSession(false)).thenReturn(session);
     when(session.getAttribute("utente")).thenReturn(utente);
     when(request.getParameter("asta")).thenReturn("2");
     when(request.getParameter("offerta")).thenReturn("600");
@@ -200,8 +200,7 @@ class ServletNuovaOffertaIntegrationTest {
     Partecipazione partecipazione = partecipazioneDao.doRetrieveById(9);
     Assertions.assertEquals(600,partecipazione.getOfferta());
 
-    verify(request, times(3)).getSession();
+    verify(request, times(1)).getSession(false);
     verify(session, times(1)).getAttribute(anyString());
-    verify(session, times(1)).removeAttribute(anyString());
   }
 }

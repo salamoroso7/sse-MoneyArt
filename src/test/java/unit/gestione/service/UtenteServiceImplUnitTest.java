@@ -126,8 +126,8 @@ class UtenteServiceImplUnitTest {
             String pwdOrigin = "gattoPardo";
             utente.setPassword(encryptPassword(pwdOrigin));
 
-            when(utenteDao.doRetrieveByUsername(anyString())).thenReturn(utente);
-            when(utenteDao.doRetrieveByEmail(anyString())).thenReturn(utente);
+            when(utenteDao.doRetrieveCredentialsByUsername(anyString())).thenReturn(utente);
+            when(utenteDao.doRetrieveCredentialsByEmail(anyString())).thenReturn(utente);
 
             Utente result = utenteService.checkUser(utente.getUsername(), pwdOrigin);
 
@@ -140,8 +140,8 @@ class UtenteServiceImplUnitTest {
         @ArgumentsSource(UtenteProvider.class)
         void checkUserUsernameNull(Utente utente) {
 
-            when(utenteDao.doRetrieveByUsername(anyString())).thenReturn(utente);
-            when(utenteDao.doRetrieveByEmail(anyString())).thenReturn(utente);
+            when(utenteDao.doRetrieveCredentialsByUsername(anyString())).thenReturn(utente);
+            when(utenteDao.doRetrieveCredentialsByEmail(anyString())).thenReturn(utente);
 
             assertThrows(IllegalArgumentException.class, () -> utenteService.checkUser(null, utente.getPassword().toString()));
         }
@@ -150,8 +150,8 @@ class UtenteServiceImplUnitTest {
         @ParameterizedTest
         @ArgumentsSource(UtenteProvider.class)
         void checkUserPasswordNull(Utente utente) {
-            when(utenteDao.doRetrieveByUsername(anyString())).thenReturn(utente);
-            when(utenteDao.doRetrieveByEmail(anyString())).thenReturn(utente);
+            when(utenteDao.doRetrieveCredentialsByUsername(anyString())).thenReturn(utente);
+            when(utenteDao.doRetrieveCredentialsByEmail(anyString())).thenReturn(utente);
 
            assertThrows(IllegalArgumentException.class, () -> utenteService.checkUser(utente.getUsername(), null));
 
@@ -162,8 +162,8 @@ class UtenteServiceImplUnitTest {
         @ArgumentsSource(UtenteProvider.class)
         void checkUserErr(Utente utente) {
 
-            when(utenteDao.doRetrieveByUsername(anyString())).thenReturn(utente);
-            when(utenteDao.doRetrieveByEmail(anyString())).thenReturn(utente);
+            when(utenteDao.doRetrieveCredentialsByUsername(anyString())).thenReturn(utente);
+            when(utenteDao.doRetrieveCredentialsByEmail(anyString())).thenReturn(utente);
 
             Utente result = utenteService.checkUser(utente.getUsername(), utente.getPassword().toString());
 
@@ -676,4 +676,3 @@ class UtenteServiceImplUnitTest {
 
 
 }
-
