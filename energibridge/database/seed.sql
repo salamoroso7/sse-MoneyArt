@@ -79,6 +79,22 @@ SELECT 3 + n,
        NULL, 'ALL_ASTA'
 FROM seq;
 
+INSERT INTO opera
+  (id, id_utente, id_artista, nome, descrizione, immagine, certificato, stato)
+WITH RECURSIVE seq(n) AS (
+  SELECT 1
+  UNION ALL
+  SELECT n + 1 FROM seq WHERE n < 49
+)
+SELECT 253 + n,
+       6 + MOD(n - 1, 50),
+       2,
+       CONCAT('Benchmark Resale ', LPAD(n + 1, 3, '0')),
+       'EnergiBridge benchmark fixture',
+       @resale_image,
+       NULL, 'IN_VENDITA'
+FROM seq;
+
 INSERT INTO asta (id, id_opera, data_inizio, data_fine, stato)
 VALUES
     (1, 1, '2026-01-01', '2099-12-31', 'IN_CORSO'),
@@ -95,6 +111,15 @@ FROM seq;
 
 INSERT INTO rivendita (id, id_opera, prezzo, stato)
 VALUES (1, 3, 250.00, 'IN_CORSO');
+
+INSERT INTO rivendita (id, id_opera, prezzo, stato)
+WITH RECURSIVE seq(n) AS (
+  SELECT 1
+  UNION ALL
+  SELECT n + 1 FROM seq WHERE n < 49
+)
+SELECT 1 + n, 253 + n, 250.00 + (n * 10), 'IN_CORSO'
+FROM seq;
 
 INSERT INTO partecipazione (id, id_utente, id_asta, offerta)
 VALUES

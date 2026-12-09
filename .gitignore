@@ -219,3 +219,5 @@ buildNumber.properties
 # End of https://www.toptal.com/developers/gitignore/api/java,maven,intellij,intellij+all
 
 .env
+sonarqube.yaml
+sse-reports/improvements/*.md
