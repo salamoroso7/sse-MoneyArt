@@ -11,11 +11,14 @@ import it.unisa.c02.moneyart.model.dao.interfaces.NotificaDao;
 import it.unisa.c02.moneyart.model.dao.interfaces.OperaDao;
 import it.unisa.c02.moneyart.model.dao.interfaces.PartecipazioneDao;
 import it.unisa.c02.moneyart.model.dao.interfaces.UtenteDao;
+import it.unisa.c02.moneyart.model.dto.AuctionListItemDto;
+import it.unisa.c02.moneyart.model.dto.AuctionOfferResult;
 import it.unisa.c02.moneyart.utils.locking.AstaLockingSingleton;
 import it.unisa.c02.moneyart.utils.production.Sing;
 import it.unisa.c02.moneyart.utils.timers.TimedObject;
 import it.unisa.c02.moneyart.utils.timers.TimerScheduler;
 import it.unisa.c02.moneyart.utils.timers.TimerService;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -78,11 +81,11 @@ public class AstaServiceImpl implements AstaService, TimerService {
    * @return l'asta identificata dall'id
    */
   @Override
-  public Asta getAuction(int id) {
-    Asta asta = astaDao.doRetrieveById(id);
+  public Asta getAuction(final int id) {
+    final Asta asta = astaDao.doRetrieveById(id);
     if (asta != null) {
       asta.setOpera(operaDao.doRetrieveById(asta.getOpera().getId()));
-      List<Partecipazione> partecipazioni = partecipazioneDao.doRetrieveAllByAuctionId(
+      final List<Partecipazione> partecipazioni = partecipazioneDao.doRetrieveAllByAuctionId(
           asta.getId()
       );
       asta.setPartecipazioni(partecipazioni);
@@ -91,7 +94,7 @@ public class AstaServiceImpl implements AstaService, TimerService {
           getNumberOfFollowers(asta.getOpera().getArtista())
       );
 
-      for (Partecipazione p : partecipazioni) {
+      for (final Partecipazione p : partecipazioni) {
         p.setUtente(utenteDao.doRetrieveById(p.getUtente().getId()));
       }
     }
@@ -105,9 +108,9 @@ public class AstaServiceImpl implements AstaService, TimerService {
    */
   @Override
   public List<Asta> getAllAuctions() {
-    List<Asta> aste = astaDao.doRetrieveAll(null);
+    final List<Asta> aste = astaDao.doRetrieveAll(null);
     if (aste != null) {
-      for (Asta asta : aste) {
+      for (final Asta asta : aste) {
         asta.setOpera(operaDao.doRetrieveById(asta.getOpera().getId()));
         asta.setPartecipazioni(partecipazioneDao.doRetrieveAllByAuctionId(asta.getId()));
         asta.getOpera().setArtista(utenteDao.doRetrieveById(asta.getOpera().getArtista().getId()));
@@ -127,16 +130,16 @@ public class AstaServiceImpl implements AstaService, TimerService {
    * @return la lista ordinata
    */
   @Override
-  public List<Asta> getAuctionsSortedByPrice(String order, Asta.Stato s) {
+  public List<Asta> getAuctionsSortedByPrice(String order, final Asta.Stato s) {
 
-    List<Asta> aste = getAuctionsByState(s);
+    final List<Asta> aste = getAuctionsByState(s);
 
-    aste.sort((a1, a2) -> {
-      Double maxA1 =
-          a1.getPartecipazioni().size() > 0
-          ? a1.getPartecipazioni().get(a1.getPartecipazioni().size() - 1).getOfferta() : 0;
-      Double maxA2 = a2.getPartecipazioni().size() > 0
-          ? a2.getPartecipazioni().get(a2.getPartecipazioni().size() - 1).getOfferta() : 0;
+    aste.sort((final Asta a1, final Asta a2) -> {
+      final Double maxA1 =
+              a1.getPartecipazioni().size() > 0
+                      ? a1.getPartecipazioni().get(a1.getPartecipazioni().size() - 1).getOfferta() : 0;
+      final Double maxA2 = a2.getPartecipazioni().size() > 0
+              ? a2.getPartecipazioni().get(a2.getPartecipazioni().size() - 1).getOfferta() : 0;
       return Double.compare(maxA1, maxA2);
     });
 
@@ -156,14 +159,14 @@ public class AstaServiceImpl implements AstaService, TimerService {
    * @return la lista ordinata
    */
   @Override
-  public List<Asta> getAuctionsSortedByArtistFollowers(String order, Asta.Stato s) {
-    List<Asta> aste = getAuctionsByState(s);
+  public List<Asta> getAuctionsSortedByArtistFollowers(String order, final Asta.Stato s) {
+    final List<Asta> aste = getAuctionsByState(s);
 
     Collections.sort(aste, new Comparator<Asta>() {
       @Override
-      public int compare(Asta a1, Asta a2) {
-        int f1 = a1.getOpera().getArtista().getnFollowers();
-        int f2 = a2.getOpera().getArtista().getnFollowers();
+      public int compare(final Asta a1, final Asta a2) {
+        final int f1 = a1.getOpera().getArtista().getnFollowers();
+        final int f2 = a2.getOpera().getArtista().getnFollowers();
         return Integer.compare(f1, f2);
       }
     });
@@ -183,14 +186,14 @@ public class AstaServiceImpl implements AstaService, TimerService {
    * @return la lista ordinata
    */
   @Override
-  public List<Asta> getAuctionsSortedByExpirationTime(String order, Asta.Stato s) {
-    List<Asta> aste = getAuctionsByState(s);
+  public List<Asta> getAuctionsSortedByExpirationTime(String order, final Asta.Stato s) {
+    final List<Asta> aste = getAuctionsByState(s);
 
     Collections.sort(aste, new Comparator<Asta>() {
       @Override
-      public int compare(Asta a1, Asta a2) {
-        Date d1 = a1.getDataFine();
-        Date d2 = a2.getDataFine();
+      public int compare(final Asta a1, final Asta a2) {
+        final Date d1 = a1.getDataFine();
+        final Date d2 = a2.getDataFine();
         if (d1.before(d2)) {
           return -1;
         } else if (d1.after(d2)) {
@@ -214,12 +217,12 @@ public class AstaServiceImpl implements AstaService, TimerService {
    * @param s stato delle aste da restituire
    * @return la lista di tutte le aste presenti sulla piattaforma in un determinato stato.
    */
-  public List<Asta> getAuctionsByState(Asta.Stato s) {
-    List<Asta> aste = astaDao.doRetrieveByStato(s);
+  public List<Asta> getAuctionsByState(final Asta.Stato s) {
+    final List<Asta> aste = astaDao.doRetrieveByStato(s);
     if (aste == null) {
       return null;
     }
-    for (Asta asta : aste) {
+    for (final Asta asta : aste) {
       asta.setOpera(operaDao.doRetrieveById(asta.getOpera().getId()));
       asta.setPartecipazioni(partecipazioneDao.doRetrieveAllByAuctionId(asta.getId()));
       asta.getOpera().setArtista(utenteDao.doRetrieveById(asta.getOpera().getArtista().getId()));
@@ -228,6 +231,42 @@ public class AstaServiceImpl implements AstaService, TimerService {
       );
     }
     return aste;
+  }
+
+  @Override
+  public List<AuctionListItemDto> getAuctionList(Asta.Stato s, String criteria, String order) {
+    return astaDao.doRetrieveList(s, criteria, order, Integer.MAX_VALUE, 0);
+  }
+
+  @Override
+  public List<AuctionListItemDto> getAuctionList(Asta.Stato s, String criteria, String order,
+                                                 int limit, int offset) {
+    if (limit < 1 || offset < 0) {
+      throw new IllegalArgumentException("Invalid auction page bounds");
+    }
+    return astaDao.doRetrieveList(s, criteria, order, limit, offset);
+  }
+
+  @Override
+  public AuctionOfferResult placeOffer(int auctionId, int userId, BigDecimal amount) {
+    if (auctionId <= 0 || userId <= 0 || amount == null || amount.signum() <= 0
+        || !Double.isFinite(amount.doubleValue()) || amount.doubleValue() <= 0) {
+      return AuctionOfferResult.INVALID_AMOUNT;
+    }
+    final Asta lockKey = new Asta();
+    lockKey.setId(auctionId);
+    // Serialize each bidder's balance before taking a connection or locking an auction row.
+    astaLockingSingleton.lockUser(userId);
+    try {
+      astaLockingSingleton.lockAsta(lockKey);
+      try {
+        return astaDao.doPlaceOffer(auctionId, userId, amount);
+      } finally {
+        astaLockingSingleton.unlockAsta(lockKey);
+      }
+    } finally {
+      astaLockingSingleton.unlockUser(userId);
+    }
   }
 
   /**
@@ -249,62 +288,13 @@ public class AstaServiceImpl implements AstaService, TimerService {
 
   // TODO: qui va messo "participate"
   @Override
-  public boolean partecipateAuction(Utente utente, Asta asta, double offerta) {
-    astaLockingSingleton.lockAsta(asta);
-    try {
-      //prendo la versione aggiornata di asta e utente
-      utente = utenteDao.doRetrieveById(utente.getId());
-      asta = astaDao.doRetrieveById(asta.getId());
-
-      //prendo la migliore offerta attuale
-      Partecipazione currentBestOffer = bestOffer(asta);
-
-      //controllo le precondizioni
-      if (!asta.getStato().equals(Asta.Stato.IN_CORSO) || utente.getSaldo() < offerta
-          || (currentBestOffer != null && offerta <= currentBestOffer.getOfferta())) {
-        return false;
-      }
-
-      //creo la nuova offerta
-      Partecipazione nuovaOfferta = new Partecipazione(asta, utente, offerta);
-      //asta.getPartecipazioni().add(nuovaOfferta);
-
-      //ripristino il saldo disponibile del vecchio miglior offerente
-      if (currentBestOffer != null) {
-        Utente oldBestBidder = utenteDao.doRetrieveById(currentBestOffer.getUtente().getId());
-        oldBestBidder.setSaldo(oldBestBidder.getSaldo() + currentBestOffer.getOfferta());
-
-        // Caso in cui il miglior offerente vuole alzare
-        // la sua offerta
-        if (oldBestBidder.getId() == utente.getId()) {
-          utente = oldBestBidder;
-        } else {
-          utenteDao.doUpdate(oldBestBidder);
-        }
-
-        Notifica notifica = new Notifica(
-            oldBestBidder,
-            asta,
-            new Rivendita(),
-            Notifica.Tipo.SUPERATO,
-            "La tua offerta è stata superata.",
-            false
-        );
-
-        notificaDao.doCreate(notifica);
-      }
-
-      //riduco il saldo dell'offerente
-      utente.setSaldo(utente.getSaldo() - offerta);
-
-      //aggiorno i dati persistenti
-      partecipazioneDao.doCreate(nuovaOfferta);
-      utenteDao.doUpdate(utente);
-
-      return true;
-    } finally {
-      astaLockingSingleton.unlockAsta(asta);
+  public boolean partecipateAuction(Utente utente, Asta asta, final double offerta) {
+    if (utente == null || utente.getId() == null || asta == null || asta.getId() == null
+        || !Double.isFinite(offerta)) {
+      return false;
     }
+    return placeOffer(asta.getId(), utente.getId(), BigDecimal.valueOf(offerta))
+        == AuctionOfferResult.ACCEPTED;
   }
 
   /**
@@ -317,9 +307,9 @@ public class AstaServiceImpl implements AstaService, TimerService {
    */
 
   // TODO: Controllare se sono null (e aggiornare @pre di addAsta())
-  private boolean checkDate(Date startDate, Date endDate) {
-    long millis = System.currentTimeMillis();
-    Date today = setMidnightTime(new Date(millis));
+  private boolean checkDate(final Date startDate, final Date endDate) {
+    final long millis = System.currentTimeMillis();
+    final Date today = setMidnightTime(new Date(millis));
 
     return (startDate.after(today) || startDate.equals(today)) && endDate.after(startDate);
   }
@@ -336,10 +326,10 @@ public class AstaServiceImpl implements AstaService, TimerService {
    * @post aste.allIstances() -> includes(asta) and asta.getOpera().getStato() = ALL_ASTA
    */
   @Override
-  public boolean addAsta(Asta asta) {
+  public boolean addAsta(final Asta asta) {
     asta.setDataInizio(setMidnightTime(asta.getDataInizio()));
     asta.setDataFine(setMidnightTime(asta.getDataFine()));
-    Opera opera = operaDao.doRetrieveById(asta.getOpera().getId());
+    final Opera opera = operaDao.doRetrieveById(asta.getOpera().getId());
 
     if (!checkDate(asta.getDataInizio(), asta.getDataFine())
         || !opera.getStato().equals(Opera.Stato.PREVENDITA)) {
@@ -349,14 +339,14 @@ public class AstaServiceImpl implements AstaService, TimerService {
     asta.setStato(Asta.Stato.CREATA);
     astaDao.doCreate(asta);
     operaDao.doUpdate(opera);
-    TimedObject timedObject = new TimedObject(asta.getId(), "avviaAsta", asta.getDataInizio());
+    final TimedObject timedObject = new TimedObject(asta.getId(), "avviaAsta", asta.getDataInizio());
     timerScheduler.scheduleTimedService(timedObject);
     return true;
   }
 
   /* La data viene restituita con il tempo impostato a mezzanotte */
-  private Date setMidnightTime(Date date) {
-    Calendar calendar = new GregorianCalendar();
+  private Date setMidnightTime(final Date date) {
+    final Calendar calendar = new GregorianCalendar();
     calendar.setTime(date);
 
     calendar.set(Calendar.HOUR_OF_DAY, 0);
@@ -381,12 +371,12 @@ public class AstaServiceImpl implements AstaService, TimerService {
    *       and n.tipo = ANNULLAMENTO))
    */
   @Override
-  public boolean removeAsta(Asta asta) {
+  public boolean removeAsta(final Asta asta) {
     if (asta.getStato().equals(Asta.Stato.IN_CORSO) || asta.getStato().equals(Asta.Stato.CREATA)) {
       astaAnnullata(asta);
       Opera opera = operaDao.doRetrieveById(asta.getOpera().getId());
-      Utente artista = utenteDao.doRetrieveById(opera.getArtista().getId());
-      Notifica notifica =
+      final Utente artista = utenteDao.doRetrieveById(opera.getArtista().getId());
+      final Notifica notifica =
           new Notifica(artista, asta, new Rivendita(), Notifica.Tipo.ANNULLAMENTO, "", false);
       notificaDao.doCreate(notifica);
       asta.setStato(Asta.Stato.ELIMINATA);
@@ -430,16 +420,16 @@ public class AstaServiceImpl implements AstaService, TimerService {
    */
   private void astaAnnullata(Asta asta) {
 
-    Partecipazione bestOffer = bestOffer(asta);
+    final Partecipazione bestOffer = bestOffer(asta);
     if (bestOffer != null) {
-      Utente offerente = utenteDao.doRetrieveById(bestOffer.getUtente().getId());
+      final Utente offerente = utenteDao.doRetrieveById(bestOffer.getUtente().getId());
       offerente.setSaldo(offerente.getSaldo() + bestOffer.getOfferta());
       utenteDao.doUpdate(offerente);
-      Notifica notifica =
+      final Notifica notifica =
           new Notifica(offerente, asta, new Rivendita(), Notifica.Tipo.ANNULLAMENTO, "", false);
       notificaDao.doCreate(notifica);
     }
-    Opera opera = operaDao.doRetrieveById(asta.getOpera().getId());
+    final Opera opera = operaDao.doRetrieveById(asta.getOpera().getId());
     opera.setStato(Opera.Stato.PREVENDITA);
     operaDao.doUpdate(opera);
   }
@@ -452,21 +442,21 @@ public class AstaServiceImpl implements AstaService, TimerService {
    * @return la migliore offerta per l'asta o null se non è presente alcuna offerta
    */
   @Override
-  public Partecipazione bestOffer(Asta asta) {
-    List<Partecipazione> partecipazioni = partecipazioneDao.doRetrieveAllByAuctionId(asta.getId());
+  public Partecipazione bestOffer(final Asta asta) {
+    final List<Partecipazione> partecipazioni = partecipazioneDao.doRetrieveAllByAuctionId(asta.getId());
     if (partecipazioni == null || partecipazioni.isEmpty()) {
       return null;
     }
     return partecipazioni.get(partecipazioni.size() - 1);
   }
 
-  private List<Partecipazione> bestAuctionOfferByUser(Utente utente) {
-    Map<Integer, Partecipazione> maxForAsta = new HashMap<>();
-    List<Partecipazione> miglioriPartecipazioni = new ArrayList<>();
-    List<Partecipazione> partecipazioni = partecipazioneDao.doRetrieveAllByUserId(utente.getId());
-    for (Partecipazione partecipazione : partecipazioni) {
+  private List<Partecipazione> bestAuctionOfferByUser(final Utente utente) {
+    final Map<Integer, Partecipazione> maxForAsta = new HashMap<>();
+    final List<Partecipazione> miglioriPartecipazioni = new ArrayList<>();
+    final List<Partecipazione> partecipazioni = partecipazioneDao.doRetrieveAllByUserId(utente.getId());
+    for (final Partecipazione partecipazione : partecipazioni) {
       if (maxForAsta.containsKey(partecipazione.getAsta().getId())) {
-        Partecipazione max = maxForAsta.get(partecipazione.getAsta().getId());
+        final Partecipazione max = maxForAsta.get(partecipazione.getAsta().getId());
         if (max.getOfferta() < partecipazione.getOfferta()) {
           maxForAsta.put(partecipazione.getAsta().getId(), partecipazione);
         }
@@ -474,7 +464,7 @@ public class AstaServiceImpl implements AstaService, TimerService {
         maxForAsta.put(partecipazione.getAsta().getId(), partecipazione);
       }
     }
-    for (Partecipazione partecipazione : maxForAsta.values()) {
+    for (final Partecipazione partecipazione : maxForAsta.values()) {
       miglioriPartecipazioni.add(partecipazione);
     }
     return miglioriPartecipazioni;
@@ -489,9 +479,9 @@ public class AstaServiceImpl implements AstaService, TimerService {
   @Override
   public List<Asta> getWonAuctions(Utente utente) {
     List<Partecipazione> partecipazioni = bestAuctionOfferByUser(utente);
-    List<Asta> aste = new ArrayList<>();
-    for (Partecipazione partecipazione : partecipazioni) {
-      Asta asta = astaDao.doRetrieveById(partecipazione.getAsta().getId());
+    final List<Asta> aste = new ArrayList<>();
+    for (final Partecipazione partecipazione : partecipazioni) {
+      final Asta asta = astaDao.doRetrieveById(partecipazione.getAsta().getId());
       if (asta.getStato().equals(Asta.Stato.TERMINATA)
           && bestOffer(asta).getId().equals(partecipazione.getId())) {
         aste.add(asta);
@@ -516,9 +506,9 @@ public class AstaServiceImpl implements AstaService, TimerService {
   @Override
   public List<Asta> getLostAuctions(Utente utente) {
     List<Partecipazione> partecipazioni = bestAuctionOfferByUser(utente);
-    List<Asta> aste = new ArrayList<>();
-    for (Partecipazione partecipazione : partecipazioni) {
-      Asta asta = astaDao.doRetrieveById(partecipazione.getAsta().getId());
+    final List<Asta> aste = new ArrayList<>();
+    for (final Partecipazione partecipazione : partecipazioni) {
+      final Asta asta = astaDao.doRetrieveById(partecipazione.getAsta().getId());
       if (asta.getStato().equals(Asta.Stato.TERMINATA)
           && !bestOffer(asta).getId().equals(partecipazione.getId())) {
         aste.add(asta);
@@ -543,9 +533,9 @@ public class AstaServiceImpl implements AstaService, TimerService {
   @Override
   public List<Asta> getCurrentAuctions(Utente utente) {
     List<Partecipazione> partecipazioni = bestAuctionOfferByUser(utente);
-    List<Asta> aste = new ArrayList<>();
-    for (Partecipazione partecipazione : partecipazioni) {
-      Asta asta = astaDao.doRetrieveById(partecipazione.getAsta().getId());
+    final List<Asta> aste = new ArrayList<>();
+    for (final Partecipazione partecipazione : partecipazioni) {
+      final Asta asta = astaDao.doRetrieveById(partecipazione.getAsta().getId());
       if (asta.getStato().equals(Asta.Stato.IN_CORSO)
           && bestOffer(asta).getId().equals(partecipazione.getId())) {
         aste.add(asta);
@@ -571,11 +561,11 @@ public class AstaServiceImpl implements AstaService, TimerService {
     return partecipazioneDao.doRetrieveAll(null);
   }
 
-  private void avviaAsta(Asta asta) {
+  private void avviaAsta(final Asta asta) {
     if (asta.getStato().equals(Asta.Stato.CREATA)) {
       asta.setStato(Asta.Stato.IN_CORSO);
       astaDao.doUpdate(asta);
-      TimedObject timedObject = new TimedObject(asta.getId(), "terminaAsta", asta.getDataFine());
+      final TimedObject timedObject = new TimedObject(asta.getId(), "terminaAsta", asta.getDataFine());
       timerScheduler.scheduleTimedService(timedObject);
     }
 
@@ -589,19 +579,19 @@ public class AstaServiceImpl implements AstaService, TimerService {
       asta = astaDao.doRetrieveById(asta.getId());
       asta.setStato(Asta.Stato.TERMINATA);
 
-      Opera opera = operaDao.doRetrieveById(asta.getOpera().getId());
+      final Opera opera = operaDao.doRetrieveById(asta.getOpera().getId());
 
-      Partecipazione miglioreOfferta = bestOffer(asta);
-      Utente artista = utenteDao.doRetrieveById(opera.getArtista().getId());
+      final Partecipazione miglioreOfferta = bestOffer(asta);
+      final Utente artista = utenteDao.doRetrieveById(opera.getArtista().getId());
       if (miglioreOfferta == null) {
         opera.setStato(Opera.Stato.PREVENDITA);
 
       } else {
-        Utente vincitore = utenteDao.doRetrieveById(miglioreOfferta.getUtente().getId());
+        final Utente vincitore = utenteDao.doRetrieveById(miglioreOfferta.getUtente().getId());
         opera.setStato(Opera.Stato.IN_POSSESSO);
         opera.setPossessore(vincitore);
         artista.setSaldo(artista.getSaldo() + miglioreOfferta.getOfferta());
-        Notifica notifica =
+        final Notifica notifica =
             new Notifica(vincitore, asta, new Rivendita(), Notifica.Tipo.VITTORIA, "", false);
         notificaDao.doCreate(notifica);
         utenteDao.doUpdate(vincitore);
@@ -633,7 +623,7 @@ public class AstaServiceImpl implements AstaService, TimerService {
    */
   @Override
   public void executeTimedTask(TimedObject item) {
-    Asta asta = astaDao.doRetrieveById((Integer) item.getAttribute());
+    final Asta asta = astaDao.doRetrieveById((Integer) item.getAttribute());
     if (asta.getStato().equals(Asta.Stato.ELIMINATA)) {
       return;
     }
@@ -652,8 +642,8 @@ public class AstaServiceImpl implements AstaService, TimerService {
    * @return il numero di followers dell'utente
    */
 
-  private int getNumberOfFollowers(Utente utente) {
-    List<Utente> followers = utenteDao.doRetrieveFollowersByUserId(utente.getId());
+  private int getNumberOfFollowers(final Utente utente) {
+    final List<Utente> followers = utenteDao.doRetrieveFollowersByUserId(utente.getId());
     return followers != null ? followers.size() : 0;
   }
 

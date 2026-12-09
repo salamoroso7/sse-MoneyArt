@@ -1,6 +1,7 @@
 package unit.utils.timers;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import it.unisa.c02.moneyart.utils.timers.TimedObject;
@@ -15,6 +16,7 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -50,10 +52,17 @@ class TimerSchedulerUnitTest {
 
     timerScheduler = (TimerScheduler) constructor.newInstance();
     timerScheduler.setTimedObjectDao(timedObjectDao);
+    AtomicInteger id = new AtomicInteger();
+    when(timedObjectDao.doCreate(any())).thenAnswer(invocation -> {
+      TimedObject timedObject = invocation.getArgument(0);
+      timedObject.setId(id.incrementAndGet());
+      return true;
+    });
   }
 
   @AfterEach
   void tearDown() {
+    timerScheduler.shutdownTimers();
   }
 
   @Test

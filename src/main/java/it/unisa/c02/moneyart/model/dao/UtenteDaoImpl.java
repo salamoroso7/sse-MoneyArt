@@ -295,6 +295,47 @@ public class UtenteDaoImpl implements UtenteDao {
     return utente;
   }
 
+  @Override
+  public Utente doRetrieveCredentialsByUsername(final String username) {
+    return retrieveCredentials("username", username);
+  }
+
+  @Override
+  public Utente doRetrieveCredentialsByEmail(final String email) {
+    return retrieveCredentials("email", email);
+  }
+
+  private Utente retrieveCredentials(final String identifierColumn, final String identifier) {
+    final String sql = "SELECT id, id_seguito, email, pwd, username, nome, cognome, saldo FROM "
+        + TABLE_NAME + " WHERE " + identifierColumn + " = ?";
+    try (final Connection connection = ds.getConnection();
+         final PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+      preparedStatement.setString(1, identifier);
+      try (final ResultSet resultSet = preparedStatement.executeQuery()) {
+        if (!resultSet.next()) {
+          return null;
+        }
+        final Utente utente = new Utente();
+        utente.setId(resultSet.getObject("id", Integer.class));
+        final Integer followedId = resultSet.getObject("id_seguito", Integer.class);
+        if (followedId != null) {
+          final Utente seguito = new Utente();
+          seguito.setId(followedId);
+          utente.setSeguito(seguito);
+        }
+        utente.setEmail(resultSet.getString("email"));
+        utente.setPassword(resultSet.getBytes("pwd"));
+        utente.setUsername(resultSet.getString("username"));
+        utente.setNome(resultSet.getString("nome"));
+        utente.setCognome(resultSet.getString("cognome"));
+        utente.setSaldo(resultSet.getObject("saldo", Double.class));
+        return utente;
+      }
+    } catch (final SQLException e) {
+      throw new IllegalStateException("Unable to retrieve login credentials", e);
+    }
+  }
+
   /**
    * Metodo privato per restituire un singolo oggetto Notifica dopo aver
    * effettuato un'interrogazione al db.
