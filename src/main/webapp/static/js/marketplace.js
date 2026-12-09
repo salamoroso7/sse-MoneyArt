@@ -41,8 +41,8 @@ $(document).ready(function() {
                     `<div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3">` +
                         `<div class="thumb-wrapper">` +
                             `<div class="img-box">` +
-                                `<img src="` + ctx + `/artworkPicture?id=` + rivendita.opera.id + `"`  +
-                                `class="img-responsive">` +
+                                `<img src="` + ctx + `/artworkPicture?id=` + rivendita.opera.id + `&width=340"`  +
+                                ` class="img-responsive" loading="lazy" decoding="async" width="340" height="340" alt="Immagine dell'opera">` +
                             `</div>` +
                             `<div class="thumb-content">` +
                                 `<h4>` + rivendita.opera.nome +`</h4>` +
@@ -79,8 +79,8 @@ $(document).ready(function() {
                     `<div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-3">` +
                     `<div class="thumb-wrapper">` +
                     `<div class="img-box">` +
-                    `<img src="` + ctx + `/artworkPicture?id=` + rivendita.opera.id + `"`  +
-                    `class="img-responsive">` +
+                    `<img src="` + ctx + `/artworkPicture?id=` + rivendita.opera.id + `&width=340"`  +
+                    ` class="img-responsive" loading="lazy" decoding="async" width="340" height="340" alt="Immagine dell'opera">` +
                     `</div>` +
                     `<div class="thumb-content">` +
                     `<h4>` + rivendita.opera.nome +`</h4>` +

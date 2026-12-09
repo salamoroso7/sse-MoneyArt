@@ -59,7 +59,7 @@ $(document).ready(function (){
         const $card = $('<div>', {class: 'thumb-wrapper'});
         const $image = $('<img>', {
             class: 'img-responsive',
-            src: ctx + '/artworkPicture?id=' + encodeURIComponent(asta.opera.id) + '&width=396',
+            src: ctx + '/artworkPicture?id=' + encodeURIComponent(asta.opera.id) + '&width=340',
             loading: 'lazy',
             decoding: 'async',
             alt: "Immagine dell'opera"

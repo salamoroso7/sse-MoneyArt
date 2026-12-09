@@ -18,8 +18,8 @@
     <div class="container-fluid asta-container d-flex flex-wrap mb-3" data-auction-id="<c:out value="${asta.id}"/>">
         <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
             <div class="img-wrapper d-flex justify-content-center">
-                <img src="${pageContext.servletContext.contextPath}/artworkPicture?id=${asta.opera.id}&amp;width=396"
-                     class="img-responsive" width="396" height="396" decoding="async" alt="Immagine dell'opera">
+                <img src="${pageContext.servletContext.contextPath}/artworkPicture?id=${asta.opera.id}&amp;width=340"
+                     class="img-responsive" width="340" height="340" decoding="async" alt="Immagine dell'opera">
             </div>
         </div>
         <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
