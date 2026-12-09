@@ -1,0 +1,16 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1796574914532,1840,GET aste attive,200,,Richieste elenco aste 1-1,text,true,,13315316,198,1,1,http://localhost:8080/MoneyArt-1.0-SNAPSHOT/getAuctions?action=inCorso,1806,0,16
+1796574916380,1839,GET aste attive,200,,Richieste elenco aste 1-1,text,true,,13315316,198,1,1,http://localhost:8080/MoneyArt-1.0-SNAPSHOT/getAuctions?action=inCorso,1806,0,0
+1796574918220,1927,GET aste attive,200,,Richieste elenco aste 1-1,text,true,,13315316,198,1,1,http://localhost:8080/MoneyArt-1.0-SNAPSHOT/getAuctions?action=inCorso,1884,0,0
+1796574920146,1879,GET aste attive,200,,Richieste elenco aste 1-1,text,true,,13315316,198,1,1,http://localhost:8080/MoneyArt-1.0-SNAPSHOT/getAuctions?action=inCorso,1825,0,0
+1796574922026,1909,GET aste attive,200,,Richieste elenco aste 1-1,text,true,,13315316,198,1,1,http://localhost:8080/MoneyArt-1.0-SNAPSHOT/getAuctions?action=inCorso,1863,0,0
+1796574923936,1836,GET aste attive,200,,Richieste elenco aste 1-1,text,true,,13315316,198,1,1,http://localhost:8080/MoneyArt-1.0-SNAPSHOT/getAuctions?action=inCorso,1797,0,0
+1796574925773,1924,GET aste attive,200,,Richieste elenco aste 1-1,text,true,,13315316,198,1,1,http://localhost:8080/MoneyArt-1.0-SNAPSHOT/getAuctions?action=inCorso,1868,0,0
+1796574927698,1791,GET aste attive,200,,Richieste elenco aste 1-1,text,true,,13315316,198,1,1,http://localhost:8080/MoneyArt-1.0-SNAPSHOT/getAuctions?action=inCorso,1753,0,0
+1796574929490,2254,GET aste attive,200,,Richieste elenco aste 1-1,text,true,,13315316,198,1,1,http://localhost:8080/MoneyArt-1.0-SNAPSHOT/getAuctions?action=inCorso,2211,0,0
+1796574931749,2745,GET aste attive,200,,Richieste elenco aste 1-1,text,true,,13315316,198,1,1,http://localhost:8080/MoneyArt-1.0-SNAPSHOT/getAuctions?action=inCorso,2690,0,0
+1796574934494,2411,GET aste attive,200,,Richieste elenco aste 1-1,text,true,,13315316,198,1,1,http://localhost:8080/MoneyArt-1.0-SNAPSHOT/getAuctions?action=inCorso,2339,0,0
+1796574936906,1935,GET aste attive,200,,Richieste elenco aste 1-1,text,true,,13315316,198,1,1,http://localhost:8080/MoneyArt-1.0-SNAPSHOT/getAuctions?action=inCorso,1891,0,0
+1796574938842,1723,GET aste attive,200,,Richieste elenco aste 1-1,text,true,,13315316,198,1,1,http://localhost:8080/MoneyArt-1.0-SNAPSHOT/getAuctions?action=inCorso,1678,0,0
+1796574940565,1876,GET aste attive,200,,Richieste elenco aste 1-1,text,true,,13315316,198,1,1,http://localhost:8080/MoneyArt-1.0-SNAPSHOT/getAuctions?action=inCorso,1843,0,0
+1796574942442,2059,GET aste attive,200,,Richieste elenco aste 1-1,text,true,,13315316,198,1,1,http://localhost:8080/MoneyArt-1.0-SNAPSHOT/getAuctions?action=inCorso,2020,0,0
