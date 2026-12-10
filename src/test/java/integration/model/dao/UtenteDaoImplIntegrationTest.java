@@ -1,6 +1,6 @@
 package integration.model.dao;
 
-import static com.google.inject.internal.util.ImmutableList.of;
+import static java.util.List.of;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import hthurow.tomcatjndi.TomcatJNDI;

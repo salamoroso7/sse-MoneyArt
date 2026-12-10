@@ -68,7 +68,7 @@ class ListingDaoProjectionUnitTest {
     assertEquals(endDate, result.get(0).getDataFine());
     assertEquals(11, result.get(0).getOpera().getId());
     assertEquals("artista", result.get(0).getOpera().getArtista().getUsername());
-    assertEquals(3, result.get(0).getOpera().getArtista().getnFollowers());
+    assertEquals(3, result.get(0).getOpera().getArtista().getNumFollowers());
     assertNull(result.get(0).getPrezzoCorrente());
     verify(preparedStatement).setString(1, "IN_CORSO");
 

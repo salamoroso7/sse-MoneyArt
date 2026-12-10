@@ -233,7 +233,7 @@ public class RivenditaServiceImpl implements RivenditaService {
       comparator = Comparator.comparingDouble(ResaleListItemDto::getPrezzo);
     } else if ("Followers".equals(criteria)) {
       comparator = Comparator.comparingInt(
-          rivendita -> rivendita.getOpera().getArtista().getnFollowers()
+          rivendita -> rivendita.getOpera().getArtista().getNumFollowers()
       );
     } else {
       return rivendite;
