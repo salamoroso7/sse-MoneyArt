@@ -9,11 +9,15 @@ import it.unisa.c02.moneyart.model.dao.AstaDaoImpl;
 import it.unisa.c02.moneyart.model.dao.OperaDaoImpl;
 import it.unisa.c02.moneyart.model.dao.PartecipazioneDaoImpl;
 import it.unisa.c02.moneyart.model.dao.UtenteDaoImpl;
+import it.unisa.c02.moneyart.model.dto.ArtistSummaryDto;
+import it.unisa.c02.moneyart.model.dto.ArtworkSummaryDto;
+import it.unisa.c02.moneyart.model.dto.AuctionListItemDto;
 import it.unisa.c02.moneyart.utils.locking.AstaLockingSingleton;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.concurrent.TimeUnit;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
@@ -43,7 +47,14 @@ public class AstaServiceBenchmark {
     @Param({"ASC", "DESC"})
     private String sortOrder;
 
+    @Param({"Prezzo", "Followers", "Scadenza"})
+    private String sortCriteria;
+
+    @Param({"10", "25"})
+    private int pageSize;
+
     private AstaServiceImpl astaService;
+    private List<AuctionListItemDto> auctionListItems;
 
     @Setup(Level.Trial)
     public void setup() {
@@ -65,25 +76,51 @@ public class AstaServiceBenchmark {
             asteList.add(asta);
         }
 
+        this.auctionListItems = asteList.stream()
+                .map(asta -> {
+                    Utente artist = asta.getOpera().getArtista();
+                    ArtistSummaryDto artistSummary = new ArtistSummaryDto(
+                            artist.getId(), artist.getUsername(), artist.getnFollowers());
+                    ArtworkSummaryDto artworkSummary = new ArtworkSummaryDto(
+                            asta.getOpera().getId(), asta.getOpera().getNome(), artistSummary);
+                    Double currentPrice = asta.getPartecipazioni().isEmpty()
+                            ? null
+                            : asta.getPartecipazioni().get(0).getOfferta();
+                    return new AuctionListItemDto(
+                            asta.getId(), asta.getDataFine(), asta.getStato(), artworkSummary,
+                            currentPrice);
+                })
+                .collect(Collectors.toList());
+
         Utente dummyFollower = new Utente("F", "L", null, "f@test.it", "fol", null, new byte[]{1}, 10.0);
         dummyFollower.setId(999);
         UtenteDaoImpl uDao = new UtenteDaoImpl(null) {
-            @Override public Utente doRetrieveById(int id) { return dummyFollower; }
+            @Override public Utente doRetrieveById(int id) {
+                return asteList.get(id - 1).getOpera().getArtista();
+            }
             @Override public List<Utente> doRetrieveFollowersByUserId(int id) {
-                return Collections.singletonList(dummyFollower);
+                int count = asteList.get(id - 1).getOpera().getArtista().getnFollowers();
+                return Collections.nCopies(count, dummyFollower);
             }
         };
         OperaDaoImpl oDao = new OperaDaoImpl(null) {
-            @Override public Opera doRetrieveById(int id) { return asteList.get(0).getOpera(); }
+            @Override public Opera doRetrieveById(int id) { return asteList.get(id - 1).getOpera(); }
         };
         AstaDaoImpl aDao = new AstaDaoImpl(null) {
             @Override public List<Asta> doRetrieveAll(String f) { return new ArrayList<>(asteList); }
             @Override public List<Asta> doRetrieveByStato(Asta.Stato s) { return new ArrayList<>(asteList); }
             @Override public List<Asta> doRetrieveByOperaId(int id) { return new ArrayList<>(asteList); }
+            @Override
+            public List<AuctionListItemDto> doRetrieveList(
+                    Asta.Stato state, String criteria, String order, int limit, int offset) {
+                int start = Math.min(offset, auctionListItems.size());
+                int end = Math.min(start + limit, auctionListItems.size());
+                return new ArrayList<>(auctionListItems.subList(start, end));
+            }
         };
         PartecipazioneDaoImpl pDao = new PartecipazioneDaoImpl(null) {
             @Override public List<Partecipazione> doRetrieveAllByAuctionId(int id) {
-                return asteList.get(0).getPartecipazioni();
+                return asteList.get(id - 1).getPartecipazioni();
             }
         };
 
@@ -99,5 +136,17 @@ public class AstaServiceBenchmark {
     @Benchmark
     public void baseline_getAuctionsSortedByArtistFollowers(Blackhole bh) {
         bh.consume(astaService.getAuctionsSortedByArtistFollowers(sortOrder, Asta.Stato.IN_CORSO));
+    }
+
+    @Benchmark
+    public void baseline_getAuctionsSortedByExpirationTime(Blackhole bh) {
+        bh.consume(astaService.getAuctionsSortedByExpirationTime(sortOrder, Asta.Stato.IN_CORSO));
+    }
+
+    // The DAO is stubbed: this measures service dispatch and page copying, not SQL execution.
+    @Benchmark
+    public void benchmark_getAuctionListPage(Blackhole bh) {
+        bh.consume(astaService.getAuctionList(
+                Asta.Stato.IN_CORSO, sortCriteria, sortOrder, pageSize, 0));
     }
 }
